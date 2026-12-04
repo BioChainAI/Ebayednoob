@@ -1239,15 +1239,18 @@ async function renderUsers() {
     let q = "";
     let filter = "all";
 
+    // The admin button for one user row (a helper, so the HTML check scans these templates too).
+    function userAction(u, email, role) {
+        if (!email) return `<span class="text-xs text-gray-500" title="No email on this profile yet; it fills in at their next sign-in.">No email</span>`;
+        if (role === "owner") return `<span class="text-xs text-gray-500">Set in firestore.rules</span>`;
+        if (role === "admin") return `<button data-revoke="${esc(email)}" data-uid="${esc(u.uid)}" class="btn btn-ghost btn-sm">Revoke admin</button>`;
+        return `<button data-grant="${esc(email)}" data-uid="${esc(u.uid)}" class="btn btn-primary btn-sm">Make admin</button>`;
+    }
+
     const userRow = (u) => {
         const email = normalizeEmail(u.email);
         const role = email ? roleOf(email) : "member";
         const g = grants.get(email);
-        let action;
-        if (!email) action = `<span class="text-xs text-gray-500" title="No email on this profile yet; it fills in at their next sign-in.">No email</span>`;
-        else if (role === "owner") action = `<span class="text-xs text-gray-500">Set in firestore.rules</span>`;
-        else if (role === "admin") action = `<button data-revoke="${esc(email)}" data-uid="${esc(u.uid)}" class="btn btn-ghost btn-sm">Revoke admin</button>`;
-        else action = `<button data-grant="${esc(email)}" data-uid="${esc(u.uid)}" class="btn btn-primary btn-sm">Make admin</button>`;
         return `<tr class="border-t border-gray-700/60 align-top">
             <td class="py-2.5 pr-3">
                 <div class="text-gray-100 font-medium">${u.username ? `@${esc(u.username)}` : `<span class="text-gray-500">no username</span>`}</div>
@@ -1258,7 +1261,7 @@ async function renderUsers() {
             <td class="py-2.5 pr-3 text-gray-400 text-sm">${esc((u.providers || []).map(providerLabel).join(", ") || "—")}</td>
             <td class="py-2.5 pr-3 text-gray-400 text-sm whitespace-nowrap">${esc(fmtDate(tsToDate(u.createdAt)))}</td>
             <td class="py-2.5 pr-3 text-gray-400 text-sm whitespace-nowrap">${u.lastLoginAt ? esc(timeAgo(tsToDate(u.lastLoginAt))) : "—"}</td>
-            <td class="py-2.5 text-right whitespace-nowrap">${action}</td>
+            <td class="py-2.5 text-right whitespace-nowrap">${userAction(u, email, role)}</td>
         </tr>`;
     };
 
