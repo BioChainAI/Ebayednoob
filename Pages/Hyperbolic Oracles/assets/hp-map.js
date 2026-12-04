@@ -145,7 +145,12 @@
           refs: 'Pages/Engram Minds Eye', href: '../Engram%20Minds%20Eye/index.html' },
         { id: 'lexicon', used: true, col: 3, row: 16.5, kind: 'artifact', status: 'design', label: 'Hyperbolic Lexicon', sub: 'another system · Phase 0 · analysis and claims',
           desc: 'A staged hyperbolic BERT front end on these cores, loaded unchanged: hyperbolic_core.js for the norm-5 tree (its reduced words become exact, training-free addresses of WordNet concepts; the generators are the LPS p = 5 set) and the shared Rng; decoder3d.js for exact placement and decoding in H³ (TreeEmbedding3D, nearestExact, certifyWord); fence.js for dyadic snapping of learned tables. Phase 0 holds the analysis, seven measurement spikes and eleven preregistered claims; no code tests a claim yet.',
-          refs: 'Pages/Hyperbolic Lexicon', href: '../Hyperbolic%20Lexicon/index.html' }
+          refs: 'Pages/Hyperbolic Lexicon', href: '../Hyperbolic%20Lexicon/index.html' },
+
+        // ---- shared kernels (shared: true draws their band)
+        { id: 'rtrig', shared: true, col: 1, row: 18, kind: 'math', status: 'done', label: 'Rational replacements', sub: 'eqs. 85–88 · no sin, cos, tan or √',
+          desc: 'Section 12.1 of the operator specification, verified exactly and live: cos, sin² and tan² from a quadrance (85), the rotation Rot(u) without square roots, which is the Cayley map (86), symmedian and Apollonius points as sine ratios (87), the ghost kernel Q_h = sinh² d and the exact Gibbs composition that replaces the second-order drift sum (88). The Cayley map now uses its closed form, and the calculator keypad its half-angle kernel. Every transcendental call in both systems is audited.',
+          refs: 'rational_trig.js · rational_trig.py · scripts/trig-audit', explainer: 'explainers/rational-replacements.html', href: 'explainers/rational-replacements.html' }
     ];
     const EDGES = [
         ['paper', 'clock'], ['paper', 'pump'], ['paper', 'ghost'], ['paper', 'klein'], ['paper', 'rapidity'], ['paper', 'tracks'], ['paper', 'limits'],
@@ -163,7 +168,8 @@
         ['ghost', 'fencecore'], ['fencelemmas', 'fencecore'], ['fencelemmas', 'guard'], ['fencecore', 'fencecode'], ['guard', 'fencecode'],
         ['decoder3d', 'fencecode'], ['jscore', 'fencecode'], ['fencecode', 'fencepage'], ['fencecode', 'fence3d'], ['twin', 'fence3d'],
         ['jscore', 'engram'], ['decoder3d', 'engram'], ['twin', 'engram'], ['coupler', 'engram'], ['fencecode', 'engram'], ['guard', 'engram'],
-        ['jscore', 'lexicon'], ['decoder3d', 'lexicon'], ['fencecode', 'lexicon']
+        ['jscore', 'lexicon'], ['decoder3d', 'lexicon'], ['fencecode', 'lexicon'],
+        ['ghost', 'rtrig'], ['lemmas', 'rtrig'], ['rtrig', 'jscore'], ['rtrig', 'fencecore']
     ];
     const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
     const ins = id => EDGES.filter(e => e[1] === id).map(e => byId[e[0]]);
@@ -254,6 +260,11 @@
         if (used.length) {
             const yb = Math.min(...used.map(n => n.y)) - 18;
             s += `<line x1="14" x2="1062" y1="${yb}" y2="${yb}" stroke="#334155" stroke-dasharray="6 5"/><text x="14" y="${yb - 7}" fill="#34d399" font-family="Fira Code, monospace" font-size="10.5" letter-spacing="2">USED BY · OTHER SYSTEMS BUILT ON THESE CORES</text>`;
+        }
+        const sh = NODES.filter(n => n.shared);
+        if (sh.length) {
+            const yb = Math.min(...sh.map(n => n.y)) - 18;
+            s += `<line x1="14" x2="1062" y1="${yb}" y2="${yb}" stroke="#334155" stroke-dasharray="6 5"/><text x="14" y="${yb - 7}" fill="#34d399" font-family="Fira Code, monospace" font-size="10.5" letter-spacing="2">SHARED KERNELS · RATIONAL REPLACEMENTS FOR SIN, COS, TAN AND ROTATION</text>`;
         }
         EDGES.forEach(([a, b]) => { const A = byId[a], B = byId[b]; s += `<path class="map-edge" data-a="${a}" data-b="${b}" d="${edgePath(A, B)}" stroke="${KIND[A.kind].color}" stroke-opacity="0.55" marker-end="url(#hp-arrow)"/>`; });
         NODES.forEach(n => { s += nodeSVG(n, n.x, n.y); });
