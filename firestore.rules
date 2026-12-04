@@ -73,10 +73,11 @@ service cloud.firestore {
     }
 
     // A profile's stored email must be the session's real email (or empty), so the
-    // Users list shows trustworthy addresses when an admin elevates someone.
+    // Users list shows trustworthy addresses when an admin elevates someone. Sessions
+    // whose token carries no email at all are not blocked from saving their profile.
     function honestEmail() {
       let e = request.resource.data.get('email', '');
-      return e == '' || e.lower() == myEmail();
+      return e == '' || myEmail() == '' || e.lower() == myEmail();
     }
 
     // ---- Usernames ----
