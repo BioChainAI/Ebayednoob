@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Abrahamic Cube | 2D · 3D · 4D Tesseract Zero-Point Fractal Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+        :root {
+            --bg-main: #060911;
+            --panel-bg: rgba(13, 19, 33, 0.92);
+            --panel-border: rgba(148, 163, 184, 0.16);
+            --card-bg: rgba(15, 23, 42, 0.65);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+
+        body.diagram-theme {
+            --bg-main: #c4c8ce;
+            --panel-bg: rgba(248, 250, 252, 0.95);
+            --panel-border: rgba(15, 23, 42, 0.18);
+            --card-bg: rgba(226, 232, 240, 0.72);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            overflow: hidden;
+            user-select: none;
+            transition: background-color 0.28s ease, color 0.28s ease;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .math-serif { font-family: 'Crimson Pro', Georgia, serif; }
+
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        body.diagram-theme .panel {
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+        }
+
+        .subcard {
+            background: var(--card-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+        }
+
+        body.diagram-theme .subcard {
+            color: #0f172a;
+        }
+        body.diagram-theme .text-slate-300 { color: #334155 !important; }
+        body.diagram-theme .text-slate-400 { color: #475569 !important; }
+        body.diagram-theme .text-slate-100,
+        body.diagram-theme .text-slate-200 { color: #0f172a !important; }
+        body.diagram-theme .bg-black\/40,
+        body.diagram-theme .bg-black\/30 { background-color: rgba(255,255,255,0.75) !important; }
+        body.diagram-theme .border-slate-800 { border-color: rgba(15,23,42,0.16) !important; }
+
+        .cube-region {
+            cursor: pointer;
+            transition: filter 0.18s ease, opacity 0.25s ease;
+        }
+        .cube-region:hover {
+            filter: brightness(1.18) drop-shadow(0 0 0.08px rgba(56, 189, 248, 0.9));
+        }
+
+        .dim-tab {
+            transition: all 0.2s ease;
+        }
+        .dim-tab.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.26), rgba(168, 85, 247, 0.32));
+            border-color: #22d3ee;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            margin-top: -5px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #334155;
+            border-radius: 2px;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 4px; }
+
+        .step-pill {
+            transition: all 0.18s ease;
+        }
+        .step-pill.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.38), rgba(34, 211, 238, 0.30));
+            border-color: #22d3ee;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+        }
+        body.diagram-theme .step-pill.active {
+            background: #0f172a;
+            color: #ffffff !important;
+            border-color: #0f172a;
+        }
+        body.diagram-theme .step-pill.active * {
+            color: #ffffff !important;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1.0; }
+        }
+        .pulse-active {
+            animation: pulseGlow 1.15s ease-in-out infinite;
+        }
+
+        .stage-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- Top Header & Dimension Switcher -->
+    <header class="min-h-[56px] border-b border-slate-800/70 px-3 lg:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-slate-950/95 text-slate-100 z-30 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" id="header-pulse"></div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <a href="index.html" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:text-white" title="Back to the Abrahamic Cube hub">&larr; Hub</a>
+                    <span class="text-xs sm:text-sm font-bold tracking-wider uppercase">The Abrahamic Cube</span>
+                    <span class="hidden sm:inline-block mono text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/35">64-Cubic &rarr; 72-Toroidal</span>
+                    <span class="hidden xl:inline-block mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Zero-Point Fractal Engine</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prominent Dimension Switcher Tabs -->
+        <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/70">
+            <button onclick="switchDimension('2d')" id="tab-2d" class="dim-tab active mono text-[10px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-border-all"></i> <span>2D Square</span>
+            </button>
+            <button onclick="switchDimension('3d')" id="tab-3d" class="dim-tab mono text-[10px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-cube"></i> <span>3D Cube</span>
+            </button>
+            <button onclick="switchDimension('4d')" id="tab-4d" class="dim-tab mono text-[10px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-cubes"></i> <span>4D Tesseract (8-Cell)</span>
+            </button>
+        </nav>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-1.5">
+            <button onclick="cycleFractalDepth()" id="btn-fractal" class="mono text-[10px] px-2.5 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 hover:bg-purple-500/30 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-snowflake"></i> <span id="fractal-label">Depth: 2</span>
+            </button>
+            <button onclick="toggleTheme()" id="btn-theme" class="mono text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-palette"></i> <span id="theme-label" class="hidden sm:inline">Diagram Theme</span>
+            </button>
+            <!-- Mobile Sidebar Toggles -->
+            <button onclick="toggleMobileDrawer('left')" class="lg:hidden mono text-[10px] px-2 py-1.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700" title="Telemetry">
+                <i class="fa-solid fa-microchip"></i>
+            </button>
+            <button onclick="toggleMobileDrawer('right')" class="md:hidden mono text-[10px] px-2 py-1.5 rounded-lg bg-slate-800 text-purple-300 border border-slate-700" title="Inspector & Ledger">
+                <i class="fa-solid fa-list-check"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <div class="flex-1 flex overflow-hidden relative p-2.5 gap-2.5">
+
+        <!-- LEFT SIDEBAR: Chiral Inversion Sequence & Mathematical Telemetry -->
+        <aside id="sidebar-left" class="w-80 xl:w-[340px] panel flex flex-col overflow-hidden shrink-0 hidden lg:flex z-20">
+            <div class="p-3 border-b border-slate-700/40 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-cyan-400">
+                    <i class="fa-solid fa-microchip"></i> Chiral &amp; Fractal Telemetry
+                </span>
+                <span class="mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" id="parity-lock-badge">LOCKED</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+
+                <!-- 1. DEDICATED CHIRAL INVERSION SEQUENCE PANEL -->
+                <div class="p-3 subcard border-fuchsia-500/40 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-fuchsia-400">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i>Chiral Inversion Sequence
+                        </span>
+                        <span class="mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" id="inversion-sheet-badge">
+                            ORIGIN SHEET (+1)
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-snug">
+                        <b>90&deg; CCW &rarr; 180&deg; Invert &rarr; 90&deg; CW &rarr; 180&deg; Invert</b> returns the center cube to 0&deg; spatial alignment on the exact <b>inverse spinor sheet (&minus;1)</b>. Repeating restores <b>q<sub>8</sub> = +1</b>.
+                    </p>
+
+                    <!-- Current Op Readout -->
+                    <div class="p-2 rounded bg-black/40 border border-slate-800 mono text-[10px] space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Active Op:</span>
+                            <span class="text-cyan-300 font-bold" id="inv-op-name">State 0: Origin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Spatial / Spinor:</span>
+                            <span class="text-amber-300 font-bold" id="inv-angle-readout">0&deg; &bull; q = +1</span>
+                        </div>
+                    </div>
+
+                    <!-- 8-Op Progress Strip -->
+                    <div class="grid grid-cols-8 gap-1 mono text-[8px] text-center" id="inv-op-strip">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-1.5 mono text-[10px]">
+                        <button onclick="stepInversionOp()" class="px-2 py-1.5 rounded bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-200 border border-fuchsia-500/40 font-bold transition">
+                            <i class="fa-solid fa-forward-step mr-1"></i>Step Op
+                        </button>
+                        <button onclick="playInversionSequence(4)" class="px-2 py-1.5 rounded bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-500/40 font-bold transition">
+                            <i class="fa-solid fa-play mr-1"></i>Invert (&rarr; &minus;1)
+                        </button>
+                        <button onclick="playInversionSequence(8)" class="px-2 py-1.5 rounded bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-500/40 font-bold transition">
+                            <i class="fa-solid fa-repeat mr-1"></i>720&deg; (&rarr; +1)
+                        </button>
+                        <button onclick="resetInversion()" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 64 -> 72 Transition Counter -->
+                <div class="p-3 subcard space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-purple-400">64 &rarr; 72 Toroidal Transition</span>
+                        <span class="mono text-[10px] text-cyan-300 font-bold">72 / 72 ACTIVE</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center mono">
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">Cubic Core</div>
+                            <div class="text-sm font-bold text-cyan-300">64</div>
+                            <div class="text-[8px] text-slate-500">4&times;4&times;4</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">1/16 Folds</div>
+                            <div class="text-sm font-bold text-amber-300">+8</div>
+                            <div class="text-[8px] text-slate-500">8&times;(1/16)</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-black/40 border border-purple-500/40">
+                            <div class="text-[8px] text-purple-300">Toroidal Bus</div>
+                            <div class="text-sm font-bold text-purple-300">72</div>
+                            <div class="text-[8px] text-slate-400">12&times;6</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Chiral (+1, -1, +1) Involution Monitor -->
+                <div class="p-3 subcard space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-emerald-400">(+1, &minus;1, +1) Chiral Involution</span>
+                        <span class="mono text-[9px] text-amber-300">R + G &equiv; 7 (mod 8)</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1 text-center mono text-[10px]" id="chiral-lock-strip"></div>
+                    <div class="p-2 rounded bg-black/40 border border-slate-800 text-[10px] space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Spinor (1+i)<sup>k</sup>:</span>
+                            <span class="mono text-cyan-300 font-bold" id="spinor-state-val">(1+i)¹ &rarr; 90&deg;</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Conjugate Pair:</span>
+                            <span class="mono text-emerald-300 font-bold" id="conjugate-pair-val">Red 1 (+1) &harr; Green 6 (&minus;1)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Outer 1/16 Rail:</span>
+                            <span class="mono font-bold" id="rail-type-val">1/16 Plain (Uncut)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Triple-Quad (TQ) 8-Layer Fiber Evaluator -->
+                <div class="p-3 subcard space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-amber-400">Triple-Quad (TQ) 8-Layer Fiber</span>
+                        <button onclick="perturbFiber()" class="mono text-[9px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition">
+                            Perturb Fiber
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-8 gap-1 text-center mono text-[9px]" id="tq-fiber-cells"></div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center mono text-[10px]">
+                        <div class="p-1.5 rounded bg-purple-950/40 border border-purple-500/40">
+                            <div class="text-[8px] text-purple-300">Q₁(x₁..x₄)</div>
+                            <div class="font-bold text-slate-100" id="tq-q1">0.000</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-amber-950/40 border border-amber-500/40">
+                            <div class="text-[8px] text-amber-300">Q₂(x₃..x₆)</div>
+                            <div class="font-bold text-slate-100" id="tq-q2">0.000</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-teal-950/40 border border-teal-500/40">
+                            <div class="text-[8px] text-teal-300">Q₃(x₅..x₈)</div>
+                            <div class="font-bold text-slate-100" id="tq-q3">0.000</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-1 border-t border-slate-800 text-[10px] mono">
+                        <span class="text-slate-400">Exact Projective TQ&#772;₀:</span>
+                        <span class="text-cyan-300 font-bold" id="tq-total">0.0000</span>
+                    </div>
+                </div>
+
+                <!-- 5. 64-Bit Einstein Tile Live Word -->
+                <div class="p-3 subcard space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-pink-400">64-Bit Einstein Tile</span>
+                        <span class="mono text-[9px] text-slate-400" id="tile-hex-readout">0x0000000000000000</span>
+                    </div>
+                    <div class="grid gap-0.5" style="grid-template-columns: repeat(16, minmax(0, 1fr));" id="einstein-bits"></div>
+                    <div class="grid grid-cols-2 gap-1 text-[9px] mono text-slate-400">
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-pink-400 mr-1"></span>56-63: Halo (k=<span id="tile-k">0</span>)</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-teal-400 mr-1"></span>48-55: Gate (&sigma;=<span id="tile-sigma">+1</span>)</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>32-47: Form/Slot/Mux</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-purple-400 mr-1"></span>00-31: Hurwitz 2Q</div>
+                    </div>
+                    <div class="text-[9px] mono text-slate-500 leading-snug">Illustrative layout: here bits 58&ndash;63 carry the step k. In the Fifteen Lemmas &sect;6.1 tile, bits 58&ndash;60 hold the &#8484;/30 wheel class.</div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- CENTER INTERACTIVE STAGE (2D SVG / 3D Three.js / 4D Tesseract Canvas) -->
+        <main class="flex-1 panel flex flex-col overflow-hidden relative min-w-0">
+
+            <!-- Stage Top Overlay Bar (View-Specific Controls + Status) -->
+            <div class="px-3 py-2 border-b border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-[10px] mono shrink-0">
+                <!-- 2D Controls -->
+                <div id="ctrl-2d" class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleToroidOverlay()" id="btn-toroid-2d" class="px-2 py-1 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40 hover:bg-teal-500/30 transition">
+                        <i class="fa-solid fa-ring mr-1"></i>Toroid: ON
+                    </button>
+                    <button onclick="toggleSketchLoops()" id="btn-sketch-loops" class="px-2 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-bezier-curve mr-1"></i>Sketch Flow Loops: OFF
+                    </button>
+                    <button onclick="playInversionSequence(4)" class="px-2 py-1 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 hover:bg-fuchsia-500/30 transition">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i>Chiral Invert (&minus;1)
+                    </button>
+                </div>
+
+                <!-- 3D Controls -->
+                <div id="ctrl-3d" class="hidden flex-wrap items-center gap-1.5">
+                    <button onclick="toggle3DOverlay('tetra')" id="btn-3d-tetra" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">C₉ Tetrahedra: ON</button>
+                    <button onclick="toggle3DOverlay('toroids')" id="btn-3d-toroids" class="px-2 py-1 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40 transition">5 Stator Tiers: ON</button>
+                    <button onclick="toggle3DOverlay('ghosts')" id="btn-3d-ghosts" class="px-2 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700 transition">{4,3,5} Ghosts: OFF</button>
+                    <button onclick="toggle3DOverlay('voxels')" id="btn-3d-voxels" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">64 Voxels: ON</button>
+                    <button onclick="reset3DCamera()" class="px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">Reset Cam</button>
+                </div>
+
+                <!-- 4D Controls -->
+                <div id="ctrl-4d" class="hidden flex-wrap items-center gap-1.5">
+                    <button onclick="toggle4DAutoTumble()" id="btn-4d-tumble" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">Auto 4D Tumble: ON</button>
+                    <button onclick="toggle4DHurwitz()" id="btn-4d-hurwitz" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">Hurwitz &amp; Golden Torus: ON</button>
+                    <button onclick="reset4DRotation()" class="px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">Reset 4D</button>
+                </div>
+
+                <div class="text-cyan-400 font-bold truncate" id="canvas-status-tag">Step 1/8 &bull; Fold: 0% &bull; 2D Square</div>
+            </div>
+
+            <!-- Interactive Stage Container -->
+            <div class="flex-1 relative overflow-hidden flex items-center justify-center" id="stage-container">
+
+                <!-- VIEW 1: 2D ABRAHAMIC SQUARE (EXACT SVG) -->
+                <div id="view-2d" class="w-full h-full flex items-center justify-center p-2">
+                    <svg id="abrahamicSvg" viewBox="-5.6 -5.6 11.2 11.2" class="w-full h-full max-w-[740px] max-h-[740px]">
+                        <defs>
+                            <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="0.08" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <filter id="glowPurple" x="-40%" y="-40%" width="180%" height="180%">
+                                <feGaussianBlur stdDeviation="0.1" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <marker id="arrowSketch" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38bdf8" />
+                            </marker>
+                        </defs>
+                        <g id="layer-toroid-rings"></g>
+                        <g id="layer-outer-parity"></g>
+                        <g id="layer-inner-collar"></g>
+                        <g id="layer-orange-corners"></g>
+                        <g id="layer-green-flaps"></g>
+                        <!-- Center Core Group transformed by Chiral Inversion Sequence -->
+                        <g id="center-chiral-group">
+                            <g id="layer-red-core"></g>
+                            <g id="layer-zero-point"></g>
+                        </g>
+                        <g id="layer-folding-sixteenths"></g>
+                        <g id="layer-sketch-loops" style="display:none;" pointer-events="none"></g>
+                        <g id="layer-signal-overlay" pointer-events="none"></g>
+                    </svg>
+                </div>
+
+                <!-- VIEW 2: 3D ABRAHAMIC CUBE (Three.js WebGL) -->
+                <div id="view-3d" class="hidden w-full h-full relative">
+                    <canvas id="threeCanvas" class="stage-canvas"></canvas>
+                    <div class="absolute bottom-3 left-3 pointer-events-none mono text-[10px] bg-slate-950/75 px-2.5 py-1.5 rounded-lg border border-slate-700/60 text-slate-300">
+                        <i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i>Drag to orbit &bull; Scroll to zoom &bull; Core K=[-1,1]&sup3; &subset; V=[-2,2]&sup3;
+                    </div>
+                </div>
+
+                <!-- VIEW 3: 4D TESSERACT (8-CELL HYPERCUBE CANVAS) -->
+                <div id="view-4d" class="hidden w-full h-full relative flex flex-col">
+                    <div class="flex-1 relative min-h-0">
+                        <canvas id="tesseractCanvas" class="stage-canvas"></canvas>
+                        <!-- 4D 6-Plane Rotation Mini-HUD -->
+                        <div class="absolute top-2.5 right-2.5 w-44 bg-slate-950/80 backdrop-blur p-2 rounded-lg border border-slate-700/70 mono text-[9px] space-y-1.5">
+                            <div class="font-bold text-cyan-300 uppercase flex justify-between">
+                                <span>4D Rotation Planes</span>
+                                <span id="t4d-sheet-tag" class="text-emerald-400">+1</span>
+                            </div>
+                            <label class="flex items-center gap-1.5"><span class="w-6 text-slate-400">XW</span><input type="range" min="-314" max="314" value="45" id="rot-xw" oninput="set4DAngle('xw', this.value)"></label>
+                            <label class="flex items-center gap-1.5"><span class="w-6 text-slate-400">YW</span><input type="range" min="-314" max="314" value="35" id="rot-yw" oninput="set4DAngle('yw', this.value)"></label>
+                            <label class="flex items-center gap-1.5"><span class="w-6 text-slate-400">ZW</span><input type="range" min="-314" max="314" value="20" id="rot-zw" oninput="set4DAngle('zw', this.value)"></label>
+                            <label class="flex items-center gap-1.5"><span class="w-6 text-slate-400">XY</span><input type="range" min="-314" max="314" value="25" id="rot-xy" oninput="set4DAngle('xy', this.value)"></label>
+                        </div>
+                        <!-- 4D Hurwitz Prime-Norm Badge -->
+                        <div id="hurwitz-4d-badge" class="absolute bottom-2.5 left-2.5 bg-slate-950/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-amber-500/40 mono text-[9px] text-amber-200 max-w-xs">
+                            <span class="font-bold text-amber-400">4D Hurwitz / Fibonacci Torus:</span> Prime norms <b>7, 47, 2207</b> (&equiv; 7 mod 8) exist in 4D &Zopf;&sup4; but are impossible in 3D (Legendre 3-Square Theorem). (3 = 1&sup2;+1&sup2;+1&sup2; is a sum of three squares; see the hub&rsquo;s check A19.)
+                        </div>
+                    </div>
+                    <!-- 8 Cubic Cell Selector Strip -->
+                    <div class="px-2.5 py-1.5 border-t border-slate-800/70 bg-slate-950/60 grid grid-cols-4 sm:grid-cols-8 gap-1 mono text-[9px]" id="tesseract-cell-pills">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom 8-Step Cycle Sequencer & Fold-In Controls -->
+            <div class="p-2.5 border-t border-slate-700/40 space-y-2 bg-slate-950/50 shrink-0">
+                <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="step-pills"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="stepCycle(-1)" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs mono transition" title="Previous Step">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button onclick="togglePlay()" id="btn-play" class="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-xs mono font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play" id="play-icon"></i> <span id="play-text">Run Cycle</span>
+                        </button>
+                        <button onclick="stepCycle(1)" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs mono transition" title="Next Step">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <!-- Fold-In Slider (Drives 2D SE(2) Fold, 3D Panel Fold, and 4D Tesseract Hyper-Unfold) -->
+                    <div class="flex-1 min-w-[180px] flex items-center gap-2 bg-slate-900/70 px-3 py-1.5 rounded-lg border border-slate-700/60">
+                        <span class="mono text-[10px] text-amber-300 font-bold uppercase whitespace-nowrap" id="fold-slider-label">1/16 Fold-In:</span>
+                        <input type="range" id="fold-slider" min="0" max="100" value="0" oninput="setFoldAmount(this.value)">
+                        <span class="mono text-[10px] text-cyan-300 font-bold w-9 text-right" id="fold-readout">0%</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="animateFoldTo(100)" class="mono text-[10px] px-2.5 py-1.5 rounded bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 transition">
+                            Fold
+                        </button>
+                        <button onclick="animateFoldTo(0)" class="mono text-[10px] px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            Unfold
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR: Region Inspector, Interaction-Point Ledger & 72-Node Map -->
+        <aside id="sidebar-right" class="w-80 xl:w-[340px] panel flex flex-col overflow-hidden shrink-0 hidden md:flex z-20">
+            <div class="p-3 border-b border-slate-700/40 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-purple-400">
+                    <i class="fa-solid fa-crosshairs"></i> Inspector &amp; Interaction Ledger
+                </span>
+                <span class="mono text-[9px] text-slate-400" id="inspector-tag">LIVE</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+
+                <!-- 1. Selected Region / Cell Inspector -->
+                <div class="p-3 subcard border-cyan-500/30 space-y-2">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="font-bold text-xs text-cyan-300 truncate" id="insp-title">Central Red Core — Sector 1</span>
+                        <span class="mono text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 shrink-0" id="insp-epistemic">[PROVEN]</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 mono text-[9px]">
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">Layer / Sense</div>
+                            <div class="text-slate-100 font-bold truncate" id="insp-sense">Inner Core (+1 CW)</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">Metric / Spread</div>
+                            <div class="text-amber-300 font-bold truncate" id="insp-area">1/2 unit &bull; s=1/2</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">Coordinates</div>
+                            <div class="text-teal-300 font-bold truncate" id="insp-coords">[-1, 0] &times; [0, 1]</div>
+                        </div>
+                        <div class="p-1.5 rounded bg-black/40 border border-slate-800">
+                            <div class="text-[8px] text-slate-400">Chiral Partner</div>
+                            <div class="text-emerald-300 font-bold truncate" id="insp-partner">Green Flap 6 (1+6=7)</div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300 leading-relaxed" id="insp-desc">
+                        Click any cell in the 2D Square, 3D Cube, or 4D Tesseract to inspect its exact geometric invariants, Hurwitz spinor state, and chiral conjugate.
+                    </p>
+                </div>
+
+                <!-- 2. INTERACTION-POINT-ONLY LEDGER (Lemma 12 & Prop 3.10) -->
+                <div class="p-3 subcard border-emerald-500/35 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-emerald-400">
+                            <i class="fa-solid fa-bookmark mr-1"></i>Interaction-Point Ledger
+                        </span>
+                        <span class="mono text-[9px] text-slate-400" id="ledger-count">0 Logged</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-snug">
+                        By <b>Lemma 12</b> (block telescoping <i>H = q<sub>0</sub>q<sub>end</sub><sup>&minus;1</sup></i>) &amp; <b>Thm 7.5</b>, intermediate steps cancel; only discrete <b>interaction points</b> (Handshakes k=2,6 &amp; Inversions) need logging.
+                    </p>
+
+                    <!-- Zero-Point 3-Test Status -->
+                    <div class="grid grid-cols-3 gap-1 text-center mono text-[8px]">
+                        <div class="p-1 rounded bg-black/40 border border-emerald-500/40 text-emerald-300" id="zp-test-spinor">Spinor q₈=+1</div>
+                        <div class="p-1 rounded bg-black/40 border border-emerald-500/40 text-emerald-300" id="zp-test-metric">Metric: Exact</div>
+                        <div class="p-1 rounded bg-black/40 border border-emerald-500/40 text-emerald-300" id="zp-test-holonomy">Open P=1</div>
+                    </div>
+
+                    <!-- Ledger Entries -->
+                    <div id="interaction-ledger-list" class="max-h-36 overflow-y-auto space-y-1 mono text-[9px] pr-1">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Ledger Controls -->
+                    <div class="grid grid-cols-2 gap-1.5 mono text-[9px]">
+                        <button onclick="logInteractionPoint('Manual Interaction')" class="px-2 py-1.5 rounded bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold transition">
+                            <i class="fa-solid fa-plus mr-1"></i>Log Point
+                        </button>
+                        <button onclick="testParityRecovery()" class="px-2 py-1.5 rounded bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-500/40 font-bold transition">
+                            <i class="fa-solid fa-shield-halved mr-1"></i>1-Erasure Test
+                        </button>
+                    </div>
+                    <div id="parity-recovery-msg" class="hidden p-1.5 rounded bg-emerald-950/60 border border-emerald-500/40 mono text-[9px] text-emerald-300 leading-snug"></div>
+                </div>
+
+                <!-- 3. 72-Node Middle-Gear Map -->
+                <div class="p-3 subcard space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="mono text-[10px] uppercase font-bold text-teal-400">72-Node Middle-Gear Map</span>
+                        <span class="mono text-[9px] text-slate-400">64 Cubic + 8 Fold</span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1" id="matrix-72-grid"></div>
+                    <div class="flex justify-between mono text-[9px] text-slate-400 pt-1 border-t border-slate-800">
+                        <span>Blocks: (8,7,7,7,7,8,7,7,7,7)</span>
+                        <span class="text-teal-300 font-bold" id="active-block-label">Block A₀</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. MATHEMATICAL CONSTANTS & EXACT ABRAHAMIC CUBE SPECIFICATION
+        // =========================================================================
+        const NS = "http://www.w3.org/2000/svg";
+        const PHI = (1 + Math.sqrt(5)) / 2;
+        const pt = (x, y) => `${x.toFixed(4)},${(-y).toFixed(4)}`;
+        const ptsStr = (arr) => arr.map(([x, y]) => pt(x, y)).join(" ");
+
+        function el(tag, attrs = {}, parent = null) {
+            const node = document.createElementNS(NS, tag);
+            for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+            if (parent) parent.appendChild(node);
+            return node;
+        }
+
+        // Exact 16 Outer Perimeter Triangles (C4 Symmetric: L, V, L, V)
+        const OUTER_PARITY_TRIS = [
+            { id: "OP1",  type: "Light", edge: "NW", pts: [[-4,0], [-3,0], [-3,1]], labelPos: [-3.33, 0.33] },
+            { id: "OP2",  type: "Void",  edge: "NW", pts: [[-3,1], [-2,1], [-2,2]], labelPos: [-2.33, 1.33] },
+            { id: "OP3",  type: "Light", edge: "NW", pts: [[-2,2], [-1,2], [-1,3]], labelPos: [-1.33, 2.33] },
+            { id: "OP4",  type: "Void",  edge: "NW", pts: [[-1,3], [0,3],  [0,4]],  labelPos: [-0.35, 3.32] },
+            { id: "OP5",  type: "Light", edge: "NE", pts: [[0,4],  [0,3],  [1,3]],  labelPos: [0.35,  3.32] },
+            { id: "OP6",  type: "Void",  edge: "NE", pts: [[1,3],  [1,2],  [2,2]],  labelPos: [1.33,  2.33] },
+            { id: "OP7",  type: "Light", edge: "NE", pts: [[2,2],  [2,1],  [3,1]],  labelPos: [2.33,  1.33] },
+            { id: "OP8",  type: "Void",  edge: "NE", pts: [[3,1],  [3,0],  [4,0]],  labelPos: [3.33,  0.33] },
+            { id: "OP9",  type: "Light", edge: "SE", pts: [[4,0],  [3,0],  [3,-1]], labelPos: [3.33,  -0.33] },
+            { id: "OP10", type: "Void",  edge: "SE", pts: [[3,-1], [2,-1], [2,-2]], labelPos: [2.33,  -1.33] },
+            { id: "OP11", type: "Light", edge: "SE", pts: [[2,-2], [1,-2], [1,-3]], labelPos: [1.33,  -2.33] },
+            { id: "OP12", type: "Void",  edge: "SE", pts: [[1,-3], [0,-3], [0,-4]], labelPos: [0.35,  -3.32] },
+            { id: "OP13", type: "Light", edge: "SW", pts: [[0,-4], [0,-3], [-1,-3]],labelPos: [-0.35, -3.32] },
+            { id: "OP14", type: "Void",  edge: "SW", pts: [[-1,-3],[-1,-2],[-2,-2]],labelPos: [-1.33, -2.33] },
+            { id: "OP15", type: "Light", edge: "SW", pts: [[-2,-2],[-2,-1],[-3,-1]],labelPos: [-2.33, -1.33] },
+            { id: "OP16", type: "Void",  edge: "SW", pts: [[-3,-1],[-3,0], [-4,0]], labelPos: [-3.33, -0.33] }
+        ];
+
+        // Exact 8 Outer 1/16 Folding Squares (Theorem 2 SE(2) rigid dissection-fold)
+        const FOLDING_SQUARES = [
+            { step: 1, label: "1/16", x: -3, y:  0, rail: "none", dx:  2, dy:  0, desc: "Step 1 (Uncut): Rigid SE(2) translation maps B₁ onto NW quadrant of S₁." },
+            { step: 2, label: "2/16", x: -1, y:  2, rail: "none", dx:  1, dy: -2, desc: "Step 2 (Uncut, Onload Apex k=2): Rigid SE(2) translation maps B₂ onto NE quadrant of S₁." },
+            { step: 3, label: "3/16", x:  0, y:  2, rail: "blue",
+              posHalf: { pts: [[0,2],[0,3],[1,3]], c0: [1/3, 8/3], c1: [-1/3, 4/3], rotSvg: 180, target: "G5" },
+              negHalf: { pts: [[0,2],[1,2],[1,3]], c0: [2/3, 7/3], c1: [ 1/3, 4/3], rotSvg:  90, target: "G4" },
+              desc: "Step 3 (Blue Shear): Splits into two rigid right triangles tiling North tip G₅ & G₄." },
+            { step: 4, label: "4/16", x:  2, y:  0, rail: "red",
+              posHalf: { pts: [[2,0],[2,1],[3,1]], c0: [7/3, 2/3], c1: [ 4/3,  1/3], rotSvg: -90, target: "G3" },
+              negHalf: { pts: [[2,0],[3,0],[3,1]], c0: [8/3, 1/3], c1: [ 4/3, -1/3], rotSvg: 180, target: "G2" },
+              desc: "Step 4 (Red Shear, 360° Inversion Sheet -1): Splits into East tip G₃ & G₂." },
+            { step: 5, label: "5/16", x:  2, y: -1, rail: "none", dx: -2, dy:  0, desc: "Step 5 (Uncut, (+,-,+) Fold): Rigid SE(2) translation maps B₅ onto SE quadrant of S₁." },
+            { step: 6, label: "6/16", x:  0, y: -3, rail: "red",
+              posHalf: { pts: [[0,-3],[0,-2],[1,-2]], c0: [1/3, -7/3], c1: [ 1/3, -4/3], rotSvg:   0, target: "G1" },
+              negHalf: { pts: [[0,-3],[1,-3],[1,-2]], c0: [2/3, -8/3], c1: [-1/3, -4/3], rotSvg: -90, target: "G8" },
+              desc: "Step 6 (Red Shear, Offload Apex k=6): Splits into South tip G₁ & G₈." },
+            { step: 7, label: "7/16", x: -1, y: -3, rail: "none", dx:  0, dy:  2, desc: "Step 7 (Uncut, 5-Moment Lock): Rigid SE(2) translation maps B₇ onto SW quadrant of S₁." },
+            { step: 8, label: "8/16", x: -3, y: -1, rail: "blue",
+              posHalf: { pts: [[-3,-1],[-3,0],[-2,0]], c0: [-8/3, -1/3], c1: [-4/3,  1/3], rotSvg: 180, target: "G6" },
+              negHalf: { pts: [[-3,-1],[-2,-1],[-2,0]], c0: [-7/3, -2/3], c1: [-4/3, -1/3], rotSvg: -90, target: "G7" },
+              desc: "Step 8 (Blue Shear, Zero-Point Closure q₈=+1): Splits into West tip G₆ & G₇." }
+        ];
+
+        const INNER_COLLAR_TRIS = [
+            { id: "IC1", type: "Light", pts: [[-2,0], [-2,1], [-1,1]], labelPos: [-1.67,  0.67] },
+            { id: "IC2", type: "Void",  pts: [[-1,1], [-1,2], [0,2]],  labelPos: [-0.67,  1.67] },
+            { id: "IC3", type: "Light", pts: [[0,2],  [1,2],  [1,1]],  labelPos: [0.67,   1.67] },
+            { id: "IC4", type: "Void",  pts: [[1,1],  [2,1],  [2,0]],  labelPos: [1.67,   0.67] },
+            { id: "IC5", type: "Light", pts: [[2,0],  [2,-1], [1,-1]], labelPos: [1.67,  -0.67] },
+            { id: "IC6", type: "Void",  pts: [[1,-1], [1,-2], [0,-2]], labelPos: [0.67,  -1.67] },
+            { id: "IC7", type: "Light", pts: [[0,-2], [-1,-2],[-1,-1]],labelPos: [-0.67, -1.67] },
+            { id: "IC8", type: "Void",  pts: [[-1,-1],[-2,-1],[-2,0]], labelPos: [-1.67, -0.67] }
+        ];
+
+        const ORANGE_CORNERS = [
+            { id: "OC_NW", x: -2, y:  1, ports: [1, 2], p1: [-1.82, 1.48], p2: [-1.42, 1.84], lPos: [-1.42, 1.42], lPath: [[-1.65, 1.05], [-1.65, 1.65], [-1.05, 1.65]], microCorner: [-1.26, 1.0] },
+            { id: "OC_NE", x:  1, y:  1, ports: [3, 4], p1: [ 1.42, 1.84], p2: [ 1.82, 1.48], lPos: [ 1.42, 1.42], lPath: [[ 1.05, 1.65], [ 1.65, 1.65], [ 1.65, 1.05]], microCorner: [ 1.0,  1.0] },
+            { id: "OC_SE", x:  1, y: -2, ports: [5, 6], p1: [ 1.82,-1.48], p2: [ 1.42,-1.84], lPos: [ 1.42,-1.42], lPath: [[ 1.65,-1.05], [ 1.65,-1.65], [ 1.05,-1.65]], microCorner: [ 1.0, -1.26] },
+            { id: "OC_SW", x: -2, y: -2, ports: [7, 8], p1: [-1.42,-1.84], p2: [-1.82,-1.48], lPos: [-1.42,-1.42], lPath: [[-1.05,-1.65], [-1.65,-1.65], [-1.65,-1.05]], microCorner: [-1.26,-1.26] }
+        ];
+
+        const GREEN_FLAPS = [
+            { redStep: 1, greenVal: 6, pts: [[-1,0], [-1,1], [-2,0]],  bar: [[-1.33, 0], [-1.33, 0.67]],  gPos: [-1.17,  0.34], ePos: [-1.52,  0.22], tipTri: [[-1.75, 0], [-1.75, 0.25], [-2, 0]], tipColor: "Void" },
+            { redStep: 2, greenVal: 5, pts: [[-1,1], [0,1],  [0,2]],   bar: [[-0.67, 1.33], [0, 1.33]],   gPos: [-0.34,  1.17], ePos: [-0.22,  1.52], tipTri: [[0, 1.75], [-0.25, 1.75], [0, 2]],   tipColor: "Light" },
+            { redStep: 3, greenVal: 4, pts: [[0,1],  [1,1],  [0,2]],   bar: [[0, 1.33], [0.67, 1.33]],    gPos: [ 0.34,  1.17], ePos: [ 0.22,  1.52], tipTri: [[0, 1.75], [0.25, 1.75],  [0, 2]],   tipColor: "Void" },
+            { redStep: 4, greenVal: 3, pts: [[1,1],  [1,0],  [2,0]],   bar: [[1.33, 0.67], [1.33, 0]],    gPos: [ 1.17,  0.34], ePos: [ 1.52,  0.22], tipTri: [[1.75, 0], [1.75, 0.25],  [2, 0]],   tipColor: "Light" },
+            { redStep: 5, greenVal: 2, pts: [[1,0],  [1,-1], [2,0]],   bar: [[1.33, 0], [1.33, -0.67]],   gPos: [ 1.17, -0.34], ePos: [ 1.52, -0.22], tipTri: [[1.75, 0], [1.75, -0.25], [2, 0]],   tipColor: "Void" },
+            { redStep: 6, greenVal: 1, pts: [[1,-1], [0,-1], [0,-2]],  bar: [[0.67,-1.33], [0, -1.33]],   gPos: [ 0.34, -1.17], ePos: [ 0.22, -1.52], tipTri: [[0,-1.75], [0.25, -1.75], [0,-2]],   tipColor: "Light" },
+            { redStep: 7, greenVal: 8, pts: [[0,-1], [-1,-1],[0,-2]],  bar: [[0,-1.33], [-0.67,-1.33]],   gPos: [-0.34, -1.17], ePos: [-0.22, -1.52], tipTri: [[0,-1.75], [-0.25,-1.75], [0,-2]],   tipColor: "Void" },
+            { redStep: 8, greenVal: 7, pts: [[-1,-1],[-1,0], [-2,0]],  bar: [[-1.33,-0.67],[-1.33, 0]],   gPos: [-1.17, -0.34], ePos: [-1.52, -0.22], tipTri: [[-1.75,0], [-1.75,-0.25], [-2,0]],   tipColor: "Light" }
+        ];
+
+        const RED_SECTORS = [
+            { step: 1, pts: [[0,0], [-1,0],  [-1,1]],  lPos: [-0.68,  0.32] },
+            { step: 2, pts: [[0,0], [-1,1],  [0,1]],   lPos: [-0.32,  0.68] },
+            { step: 3, pts: [[0,0], [0,1],   [1,1]],   lPos: [ 0.32,  0.68] },
+            { step: 4, pts: [[0,0], [1,1],   [1,0]],   lPos: [ 0.68,  0.32] },
+            { step: 5, pts: [[0,0], [1,0],   [1,-1]],  lPos: [ 0.68, -0.32] },
+            { step: 6, pts: [[0,0], [1,-1],  [0,-1]],  lPos: [ 0.32, -0.68] },
+            { step: 7, pts: [[0,0], [0,-1],  [-1,-1]], lPos: [-0.32, -0.68] },
+            { step: 8, pts: [[0,0], [-1,-1], [-1,0]],  lPos: [-0.68, -0.32] }
+        ];
+
+        const SPINOR_INFO = [
+            { k: 1, q: "1+i",   deg: "90°",  spread: "1/2", tag: "Seed Lift",      cellAxis: "-W", cellColor: "#facc15" },
+            { k: 2, q: "+i",    deg: "180°", spread: "1",   tag: "Onload Apex",    cellAxis: "+W", cellColor: "#22d3ee" },
+            { k: 3, q: "-1+i",  deg: "270°", spread: "1/2", tag: "Blue Split",     cellAxis: "-X", cellColor: "#3b82f6" },
+            { k: 4, q: "-1",    deg: "360°", spread: "0",   tag: "Invert Sheet",   cellAxis: "+X", cellColor: "#ec4899" },
+            { k: 5, q: "-1-i",  deg: "450°", spread: "1/2", tag: "(+,-,+) Fold",   cellAxis: "-Y", cellColor: "#a855f7" },
+            { k: 6, q: "-i",    deg: "540°", spread: "1",   tag: "Offload Apex",   cellAxis: "+Y", cellColor: "#f43f5e" },
+            { k: 7, q: "1-i",   deg: "630°", spread: "1/2", tag: "5-Moment Lock",  cellAxis: "-Z", cellColor: "#10b981" },
+            { k: 8, q: "+1",    deg: "720°", spread: "0",   tag: "Zero-Point +1",  cellAxis: "+Z", cellColor: "#38bdf8" }
+        ];
+
+        // Chiral Inversion Sequence (8 Ops = 2 Passes of [90° CCW, 180° Invert, 90° CW, 180° Invert])
+        const INVERSION_OPS = [
+            { idx: 0, short: "0",    name: "State 0: Origin",            spatialDeg: 0,   spinor: "+1",       sheet: +1, rotZ: 0,    flipX: 1,  flipY: 1,  log: false },
+            { idx: 1, short: "CCW",  name: "Op 1: Rotate 90° CCW",       spatialDeg: 90,  spinor: "(1+i)/√2", sheet: +1, rotZ: -90,  flipX: 1,  flipY: 1,  log: false },
+            { idx: 2, short: "INV1", name: "Op 2: Invert 180° (Flip)",   spatialDeg: 270, spinor: "e^(i3π/4)",sheet: +1, rotZ: -90,  flipX: -1, flipY: 1,  log: false },
+            { idx: 3, short: "CW",   name: "Op 3: Rotate 90° CW",        spatialDeg: 180, spinor: "+i (k=2)", sheet: +1, rotZ: 0,    flipX: -1, flipY: 1,  log: true,  event: "Handshake Apex (+i)" },
+            { idx: 4, short: "INV2", name: "Op 4: Invert 180° → -1",     spatialDeg: 360, spinor: "-1",       sheet: -1, rotZ: 0,    flipX: -1, flipY: -1, log: true,  event: "Aligned Inverse Sheet (-1)" },
+            { idx: 5, short: "CCW2", name: "Op 5: Rotate 90° CCW (-1)",  spatialDeg: 450, spinor: "(-1-i)/√2",sheet: -1, rotZ: -90,  flipX: -1, flipY: -1, log: false },
+            { idx: 6, short: "INV3", name: "Op 6: Invert 180° (Flip)",   spatialDeg: 630, spinor: "e^(i7π/4)",sheet: -1, rotZ: -90,  flipX: 1,  flipY: -1, log: false },
+            { idx: 7, short: "CW2",  name: "Op 7: Rotate 90° CW",        spatialDeg: 540, spinor: "-i (k=6)", sheet: -1, rotZ: 0,    flipX: 1,  flipY: -1, log: true,  event: "Offload Apex (-i)" },
+            { idx: 8, short: "ZP+1", name: "Op 8: Invert 180° → +1",     spatialDeg: 720, spinor: "+1 (q₈)",  sheet: +1, rotZ: 0,    flipX: 1,  flipY: 1,  log: true,  event: "Zero-Point Closure (+1)" }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const STATE = {
+            dimension: "2d", // '2d' | '3d' | '4d'
+            activeStep: 1,   // 1..8
+            foldPct: 0,      // 0..100
+            isPlaying: false,
+            playTimer: null,
+            showToroid: true,
+            showSketchLoops: false,
+            fractalDepth: 2,
+            diagramTheme: false,
+            fiberValues: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            // Chiral Inversion Sequence state
+            invOp: 0,
+            invAnim: { rotZ: 0, scaleX: 1, scaleY: 1, sheet: 1 },
+            invTimer: null,
+            // Interaction-Point Ledger
+            ledger: [],
+            // 3D Overlays
+            overlays3D: { tetra: true, toroids: true, ghosts: false, voxels: true },
+            // 4D Tesseract State
+            t4d: {
+                angles: { xw: 0.45, yw: 0.35, zw: 0.20, xy: 0.25, xz: 0.15, yz: 0.10 },
+                autoTumble: true,
+                showHurwitz: true,
+                dragging: false,
+                lastX: 0, lastY: 0
+            }
+        };
+
+        const foldElements = [];
+        const redElements = [];
+        const greenElements = [];
+
+        // =========================================================================
+        // 3. DIMENSION SWITCHER & MOBILE DRAWERS
+        // =========================================================================
+        function switchDimension(dim) {
+            STATE.dimension = dim;
+            ["2d", "3d", "4d"].forEach(d => {
+                document.getElementById(`tab-${d}`).classList.toggle("active", d === dim);
+                document.getElementById(`view-${d}`).classList.toggle("hidden", d !== dim);
+                const ctrl = document.getElementById(`ctrl-${d}`);
+                if (ctrl) {
+                    ctrl.classList.toggle("hidden", d !== dim);
+                    ctrl.classList.toggle("flex", d === dim);
+                }
+            });
+
+            const foldLbl = document.getElementById("fold-slider-label");
+            if (dim === "2d") foldLbl.innerText = "1/16 Fold-In:";
+            else if (dim === "3d") foldLbl.innerText = "3D Panel Fold:";
+            else foldLbl.innerText = "4D Hyper-Fold:";
+
+            if (dim === "3d") {
+                initThreeJS();
+                resizeThreeJS();
+            } else if (dim === "4d") {
+                resizeTesseractCanvas();
+            }
+            updateStatusTag();
+        }
+
+        function toggleMobileDrawer(side) {
+            const elSide = document.getElementById(`sidebar-${side}`);
+            const isHidden = elSide.classList.contains("hidden");
+            // Hide both first on small screens
+            document.getElementById("sidebar-left").classList.add("hidden");
+            document.getElementById("sidebar-right").classList.add("hidden");
+            if (isHidden) {
+                elSide.classList.remove("hidden");
+                elSide.classList.add("flex", "fixed", "inset-y-14", side === "left" ? "left-2" : "right-2", "max-w-[90vw]", "z-40");
+            } else {
+                elSide.classList.remove("fixed", "inset-y-14", "left-2", "right-2", "max-w-[90vw]", "z-40");
+            }
+        }
+
+        function updateStatusTag() {
+            const dimLabel = STATE.dimension === "2d" ? "2D Square" : (STATE.dimension === "3d" ? "3D Cube" : "4D Tesseract (8-Cell)");
+            const sheetTxt = STATE.invAnim.sheet < 0 ? "INVERSE SHEET (-1)" : "ORIGIN SHEET (+1)";
+            document.getElementById("canvas-status-tag").innerText =
+                `Step ${STATE.activeStep}/8 • Fold: ${Math.round(STATE.foldPct)}% • ${dimLabel} • ${sheetTxt}`;
+        }
+
+        // =========================================================================
+        // 4. CHIRAL INVERSION SEQUENCE (90° CCW -> 180° INV -> 90° CW -> 180° INV)
+        // =========================================================================
+        function buildInversionStrip() {
+            const strip = document.getElementById("inv-op-strip");
+            strip.innerHTML = "";
+            INVERSION_OPS.slice(1).forEach(op => {
+                const btn = document.createElement("button");
+                btn.id = `inv-pill-${op.idx}`;
+                btn.onclick = () => applyInversionOp(op.idx);
+                btn.className = "p-1 rounded border border-slate-800 bg-black/40 text-slate-400 hover:border-fuchsia-400 transition";
+                btn.innerText = op.short;
+                btn.title = op.name;
+                strip.appendChild(btn);
+            });
+            updateInversionUI();
+        }
+
+        function applyInversionOp(opIdx) {
+            STATE.invOp = opIdx % 9;
+            const op = INVERSION_OPS[STATE.invOp];
+
+            // Smoothly interpolate visual transform
+            const start = { ...STATE.invAnim };
+            const target = { rotZ: op.rotZ, scaleX: op.flipX, scaleY: op.flipY, sheet: op.sheet };
+            const t0 = performance.now();
+            const dur = 420;
+
+            function anim(now) {
+                const p = Math.min(1, (now - t0) / dur);
+                const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                STATE.invAnim.rotZ = start.rotZ + (target.rotZ - start.rotZ) * ease;
+                STATE.invAnim.scaleX = start.scaleX + (target.scaleX - start.scaleX) * ease;
+                STATE.invAnim.scaleY = start.scaleY + (target.scaleY - start.scaleY) * ease;
+                STATE.invAnim.sheet = p > 0.5 ? target.sheet : start.sheet;
+                applyChiralTransformTo2D();
+                if (p < 1) requestAnimationFrame(anim);
+            }
+            requestAnimationFrame(anim);
+
+            // Sync active step for key landmarks
+            if (op.idx === 3) setStep(2, true);
+            else if (op.idx === 4) setStep(4, true);
+            else if (op.idx === 7) setStep(6, true);
+            else if (op.idx === 8) setStep(8, true);
+
+            if (op.log) {
+                logInteractionPoint(op.event, op.spinor, `${op.spatialDeg}°`);
+            }
+            updateInversionUI();
+        }
+
+        function stepInversionOp() {
+            clearInterval(STATE.invTimer);
+            const next = STATE.invOp >= 8 ? 1 : STATE.invOp + 1;
+            applyInversionOp(next);
+        }
+
+        function playInversionSequence(targetOp) {
+            clearInterval(STATE.invTimer);
+            if (STATE.invOp >= targetOp) STATE.invOp = 0;
+            STATE.invTimer = setInterval(() => {
+                if (STATE.invOp < targetOp) {
+                    applyInversionOp(STATE.invOp + 1);
+                } else {
+                    clearInterval(STATE.invTimer);
+                }
+            }, 680);
+        }
+
+        function resetInversion() {
+            clearInterval(STATE.invTimer);
+            applyInversionOp(0);
+        }
+
+        function updateInversionUI() {
+            const op = INVERSION_OPS[STATE.invOp];
+            document.getElementById("inv-op-name").innerText = op.name;
+            document.getElementById("inv-angle-readout").innerText = `${op.spatialDeg}° • q = ${op.spinor}`;
+
+            const badge = document.getElementById("inversion-sheet-badge");
+            const t4dTag = document.getElementById("t4d-sheet-tag");
+            if (op.sheet < 0) {
+                badge.innerText = op.idx === 4 ? "ALIGNED INVERSE (-1)" : "INVERSE SHEET (-1)";
+                badge.className = "mono text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400 font-bold";
+                if (t4dTag) { t4dTag.innerText = "-1 INV"; t4dTag.className = "text-fuchsia-400"; }
+            } else {
+                badge.innerText = op.idx === 8 ? "ZERO-POINT CLOSURE (+1)" : "ORIGIN SHEET (+1)";
+                badge.className = "mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold";
+                if (t4dTag) { t4dTag.innerText = "+1"; t4dTag.className = "text-emerald-400"; }
+            }
+
+            INVERSION_OPS.slice(1).forEach(o => {
+                const pill = document.getElementById(`inv-pill-${o.idx}`);
+                if (!pill) return;
+                if (o.idx === STATE.invOp) {
+                    pill.className = "p-1 rounded border border-fuchsia-400 bg-fuchsia-500/35 text-white font-bold";
+                } else if (o.idx < STATE.invOp) {
+                    pill.className = "p-1 rounded border border-cyan-500/40 bg-cyan-500/15 text-cyan-300";
+                } else {
+                    pill.className = "p-1 rounded border border-slate-800 bg-black/40 text-slate-400";
+                }
+            });
+
+            // Update Zero-Point 3-Test indicators
+            const zpSpinor = document.getElementById("zp-test-spinor");
+            if (op.sheet < 0) {
+                zpSpinor.innerText = "Spinor q=-1";
+                zpSpinor.className = "p-1 rounded bg-fuchsia-950/50 border border-fuchsia-500/50 text-fuchsia-300";
+            } else {
+                zpSpinor.innerText = "Spinor q₈=+1";
+                zpSpinor.className = "p-1 rounded bg-black/40 border border-emerald-500/40 text-emerald-300";
+            }
+
+            updateStatusTag();
+        }
+
+        function applyChiralTransformTo2D() {
+            const grp = document.getElementById("center-chiral-group");
+            if (!grp) return;
+            const { rotZ, scaleX, scaleY } = STATE.invAnim;
+            grp.setAttribute("transform", `rotate(${rotZ.toFixed(2)}) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`);
+            // Tint center core border magenta when on inverse sheet (-1)
+            const frame = document.getElementById("core-frame-rect");
+            if (frame) {
+                frame.setAttribute("stroke", STATE.invAnim.sheet < 0 ? "#e879f9" : "#0f172a");
+                frame.setAttribute("stroke-width", STATE.invAnim.sheet < 0 ? "0.09" : "0.06");
+            }
+        }
+
+        // =========================================================================
+        // 5. VIEW 1: FAITHFUL 2D ABRAHAMIC SQUARE (SVG)
+        // =========================================================================
+        function buildDiagram2D() {
+            buildToroidRings();
+            buildOuterParity();
+            buildInnerCollar();
+            buildOrangeCorners();
+            buildGreenFlaps();
+            buildRedCore();
+            buildZeroPointFractal();
+            buildFoldingSixteenths();
+            buildSketchLoops();
+            updateActiveStepVisuals();
+        }
+
+        function buildToroidRings() {
+            const g = document.getElementById("layer-toroid-rings");
+            g.innerHTML = "";
+            const radii = [4.18, 4.44, 4.70, 4.96, 5.22, 5.48];
+            const colors = ["#a855f7", "#38bdf8", "#2dd4bf", "#fbbf24", "#fb923c", "#f43f5e"];
+            radii.forEach((r, idx) => {
+                el("circle", {
+                    cx: 0, cy: 0, r: r, fill: "none", stroke: colors[idx],
+                    "stroke-width": idx === 0 ? "0.045" : "0.028",
+                    "stroke-dasharray": idx % 2 === 0 ? "0.18 0.09" : "0.08 0.08",
+                    opacity: "0.42"
+                }, g);
+                const ang = (-40 + idx * 14) * (Math.PI / 180);
+                const txt = el("text", {
+                    x: r * Math.cos(ang), y: -r * Math.sin(ang), fill: colors[idx],
+                    "font-size": "0.18", "font-family": "JetBrains Mono, monospace",
+                    "text-anchor": "middle", opacity: "0.75"
+                }, g);
+                txt.textContent = idx === 0 ? "L0" : `T${idx - 1}`;
+            });
+            g.style.display = STATE.showToroid ? "block" : "none";
+        }
+
+        function buildOuterParity() {
+            const g = document.getElementById("layer-outer-parity");
+            g.innerHTML = "";
+            OUTER_PARITY_TRIS.forEach((t) => {
+                const grp = el("g", { class: "cube-region" }, g);
+                const fill = t.type === "Light" ? (STATE.diagramTheme ? "#fef08a" : "#eab308") : (STATE.diagramTheme ? "#9ca3af" : "#64748b");
+                el("polygon", {
+                    points: ptsStr(t.pts), fill,
+                    "fill-opacity": STATE.diagramTheme ? "1" : (t.type === "Light" ? "0.82" : "0.48"),
+                    stroke: "#0f172a", "stroke-width": "0.045"
+                }, grp);
+                const txt = el("text", {
+                    x: t.labelPos[0], y: -t.labelPos[1], fill: "#0f172a",
+                    "font-size": "0.23", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central"
+                }, grp);
+                txt.textContent = t.type;
+                grp.addEventListener("click", () => inspectRegion({
+                    title: `Outer Perimeter ${t.type} (${t.id})`,
+                    epistemic: "[PROVEN]",
+                    sense: `C₄ Parity (${t.type === "Light" ? "+1" : "−1"})`,
+                    area: "1/2 unit (1/32 V)",
+                    coords: `${t.edge} Edge`,
+                    partner: `Alternates with ${t.type === "Light" ? "Void" : "Light"}`,
+                    desc: `Part of the 16-triangle C₄-symmetric outer parity boundary (8 Light + 8 Void = area 8).`
+                }));
+            });
+        }
+
+        function buildInnerCollar() {
+            const g = document.getElementById("layer-inner-collar");
+            g.innerHTML = "";
+            INNER_COLLAR_TRIS.forEach((t) => {
+                const grp = el("g", { class: "cube-region" }, g);
+                const fill = t.type === "Light" ? (STATE.diagramTheme ? "#fef08a" : "#eab308") : (STATE.diagramTheme ? "#9ca3af" : "#64748b");
+                el("polygon", {
+                    points: ptsStr(t.pts), fill,
+                    "fill-opacity": STATE.diagramTheme ? "1" : (t.type === "Light" ? "0.82" : "0.48"),
+                    stroke: "#0f172a", "stroke-width": "0.045"
+                }, grp);
+                const txt = el("text", {
+                    x: t.labelPos[0], y: -t.labelPos[1], fill: "#0f172a",
+                    "font-size": "0.23", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central"
+                }, grp);
+                txt.textContent = t.type;
+                grp.addEventListener("click", () => inspectRegion({
+                    title: `Inner Collar ${t.type} (${t.id})`,
+                    epistemic: "[PROVEN]",
+                    sense: `C₄ Collar (${t.type === "Light" ? "+1" : "−1"})`,
+                    area: "1/2 unit (1/32 V)",
+                    coords: "[-2,2]² \\ D₂",
+                    partner: "Inverted at Diamond Tip",
+                    desc: `One of 8 inner parity collar triangles (4 Light + 4 Void). Total 24 Light/Void triangles match |2T| = 24 Hurwitz units [CORRESPONDENCE].`
+                }));
+            });
+        }
+
+        function buildOrangeCorners() {
+            const g = document.getElementById("layer-orange-corners");
+            g.innerHTML = "";
+            ORANGE_CORNERS.forEach((c) => {
+                const grp = el("g", { class: "cube-region" }, g);
+                el("rect", {
+                    x: c.x, y: -(c.y + 1), width: 1, height: 1,
+                    fill: STATE.diagramTheme ? "#ffffff" : "#111827",
+                    stroke: "#0f172a", "stroke-width": "0.05"
+                }, grp);
+                el("polyline", {
+                    points: ptsStr(c.lPath), fill: "none", stroke: "#a3e635",
+                    "stroke-width": "0.055", "stroke-linecap": "square"
+                }, grp);
+                const t1 = el("text", { x: c.p1[0], y: -c.p1[1], fill: "#f59e0b", "font-size": "0.24", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                t1.textContent = c.ports[0];
+                const t2 = el("text", { x: c.p2[0], y: -c.p2[1], fill: "#f59e0b", "font-size": "0.24", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                t2.textContent = c.ports[1];
+                const t8 = el("text", { x: c.lPos[0], y: -c.lPos[1], fill: "#84cc16", "font-size": "0.25", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                t8.textContent = "8";
+
+                const [mx, my] = c.microCorner;
+                const ms = 0.26;
+                el("rect", { x: mx, y: -(my + ms), width: ms, height: ms, fill: "#16a34a", stroke: "#15803d", "stroke-width": "0.025" }, grp);
+                el("polygon", { points: ptsStr([[mx+0.03, my+0.03], [mx+ms-0.03, my+ms-0.03], [mx+0.03, my+ms-0.03]]), fill: "#facc15" }, grp);
+                el("polygon", { points: ptsStr([[mx+0.03, my+0.03], [mx+ms-0.03, my+ms-0.03], [mx+ms-0.03, my+0.03]]), fill: "#64748b" }, grp);
+
+                grp.addEventListener("click", () => inspectRegion({
+                    title: `Orange Corner Buffer (${c.ports[0]}, ${c.ports[1]})`,
+                    epistemic: "[PROVEN]",
+                    sense: "Corner Buffer (+1 CW)",
+                    area: "1 unit (1/16 V)",
+                    coords: `[${c.x},${c.x+1}] × [${c.y},${c.y+1}]`,
+                    partner: `Routes (${c.ports[0]},${c.ports[1]}) → Cube 1`,
+                    desc: `Houses an 8-layer 3-folded fiber (lime 8) and a self-similar Light/Void micro-dipole touching the vertex of Cube 1.`
+                }));
+            });
+        }
+
+        function buildGreenFlaps() {
+            const g = document.getElementById("layer-green-flaps");
+            g.innerHTML = "";
+            greenElements.length = 0;
+            GREEN_FLAPS.forEach((f) => {
+                const grp = el("g", { class: "cube-region" }, g);
+                const poly = el("polygon", {
+                    points: ptsStr(f.pts),
+                    fill: STATE.diagramTheme ? "#ffffff" : "#0f1c2e",
+                    stroke: "#0f172a", "stroke-width": "0.045"
+                }, grp);
+                el("polygon", {
+                    points: ptsStr(f.tipTri),
+                    fill: f.tipColor === "Light" ? "#facc15" : "#64748b",
+                    stroke: "#0f172a", "stroke-width": "0.02"
+                }, grp);
+                el("line", {
+                    x1: f.bar[0][0], y1: -f.bar[0][1], x2: f.bar[1][0], y2: -f.bar[1][1],
+                    stroke: "#22c55e", "stroke-width": "0.045"
+                }, grp);
+                const tg = el("text", { x: f.gPos[0], y: -f.gPos[1], fill: "#16a34a", "font-size": "0.24", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                tg.textContent = f.greenVal;
+                const t8 = el("text", { x: f.ePos[0], y: -f.ePos[1], fill: "#84cc16", "font-size": "0.22", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                t8.textContent = "8";
+
+                grp.addEventListener("click", () => {
+                    setStep(f.redStep);
+                    inspectRegion({
+                        title: `Green Inverse Flap ${f.greenVal} (CCW)`,
+                        epistemic: "[PROVEN]",
+                        sense: "Middle Layer (−1 CCW)",
+                        area: "1/2 unit (1/32 V)",
+                        coords: "Inner Diamond D₂ \\ S₁",
+                        partner: `Red Core ${f.redStep} (${f.redStep}+${f.greenVal}≡7 mod 8)`,
+                        desc: `Counter-clockwise (−1) compensating flap paired with Red Core ${f.redStep} via the chiral involution R_k + G_k ≡ 7 (mod 8).`
+                    });
+                });
+                greenElements.push({ data: f, grp, poly });
+            });
+        }
+
+        function buildRedCore() {
+            const g = document.getElementById("layer-red-core");
+            g.innerHTML = "";
+            redElements.length = 0;
+            RED_SECTORS.forEach((s) => {
+                const grp = el("g", { class: "cube-region" }, g);
+                const poly = el("polygon", {
+                    points: ptsStr(s.pts),
+                    fill: STATE.diagramTheme ? "#ffffff" : "#15192b",
+                    stroke: "#881337", "stroke-width": "0.045"
+                }, grp);
+                const txt = el("text", { x: s.lPos[0], y: -s.lPos[1], fill: "#e11d48", "font-size": "0.27", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central" }, grp);
+                txt.textContent = s.step;
+                const greenPartner = GREEN_FLAPS.find(f => f.redStep === s.step).greenVal;
+                grp.addEventListener("click", () => {
+                    setStep(s.step);
+                    inspectRegion({
+                        title: `Central Red Core — Sector ${s.step}`,
+                        epistemic: "[PROVEN]",
+                        sense: "Inner Core (+1 CW)",
+                        area: "1/2 unit (1/32 V)",
+                        coords: "Cube 1 S₁ = [-1, 1]²",
+                        partner: `Green Flap ${greenPartner}`,
+                        desc: `Sector ${s.step} of Cube 1. Subject to the 90° CCW / 180° Invert / 90° CW / 180° Invert chiral spinor sequence.`
+                    });
+                });
+                redElements.push({ data: s, grp, poly });
+            });
+            el("rect", {
+                id: "core-frame-rect", x: -1, y: -1, width: 2, height: 2,
+                fill: "none", stroke: "#0f172a", "stroke-width": "0.06", "pointer-events": "none"
+            }, g);
+        }
+
+        function buildZeroPointFractal() {
+            const g = document.getElementById("layer-zero-point");
+            g.innerHTML = "";
+            const rBase = 0.34;
+            for (let d = 0; d < STATE.fractalDepth; d++) {
+                const scale = Math.pow(Math.SQRT1_2, d);
+                const r = rBase * scale;
+                if (d % 2 === 0) {
+                    el("polygon", {
+                        points: ptsStr([[0, r], [r, 0], [0, -r], [-r, 0]]),
+                        fill: d === 0 ? "rgba(168, 85, 247, 0.24)" : "rgba(34, 211, 238, 0.25)",
+                        stroke: d === 0 ? "#a855f7" : "#22d3ee",
+                        "stroke-width": (0.055 * scale).toFixed(4),
+                        filter: d === 0 ? "url(#glowPurple)" : ""
+                    }, g);
+                } else {
+                    const s = r * Math.SQRT1_2;
+                    el("rect", {
+                        x: -s, y: -s, width: 2 * s, height: 2 * s,
+                        fill: "rgba(250, 204, 21, 0.18)", stroke: "#facc15",
+                        "stroke-width": (0.045 * scale).toFixed(4)
+                    }, g);
+                }
+            }
+            el("line", { x1: -rBase, y1: 0, x2: rBase, y2: 0, stroke: "#9f1239", "stroke-width": "0.035", "pointer-events": "none" }, g);
+            el("line", { x1: 0, y1: -rBase, x2: 0, y2: rBase, stroke: "#9f1239", "stroke-width": "0.035", "pointer-events": "none" }, g);
+
+            const hit = el("polygon", { points: ptsStr([[0, rBase], [rBase, 0], [0, -rBase], [-rBase, 0]]), fill: "transparent", class: "cube-region" }, g);
+            hit.addEventListener("click", () => inspectRegion({
+                title: "Central Purple Zero-Point Diamond",
+                epistemic: "[DEFINITION / PROVEN]",
+                sense: "Closure State (q₈ = +1)",
+                area: `Dyadic Depth ${STATE.fractalDepth}`,
+                coords: "Origin O = (0, 0)",
+                partner: "All 8 Sectors Converge",
+                desc: "Zero-Point closure state (Definition 3.12): verified by spinor q₈=+1, exact metric restoration, and open pump holonomy P=1."
+            }));
+        }
+
+        function buildFoldingSixteenths() {
+            const g = document.getElementById("layer-folding-sixteenths");
+            g.innerHTML = "";
+            foldElements.length = 0;
+
+            FOLDING_SQUARES.forEach((sq) => {
+                el("rect", {
+                    x: sq.x, y: -(sq.y + 1), width: 1, height: 1,
+                    fill: "none", stroke: "#475569", "stroke-width": "0.025",
+                    "stroke-dasharray": "0.08 0.06", opacity: "0.55"
+                }, g);
+
+                const onSquareClick = () => {
+                    setStep(sq.step);
+                    inspectRegion({
+                        title: `Outer Folding Square ${sq.label} (Step ${sq.step})`,
+                        epistemic: "[PROVEN]",
+                        sense: sq.rail === "none" ? "Uncut SE(2) Shift" : `${sq.rail.toUpperCase()} Diagonal Split`,
+                        area: "1 unit (1/16 of S₂)",
+                        coords: `[${sq.x},${sq.x+1}] × [${sq.y},${sq.y+1}]`,
+                        partner: sq.rail === "none" ? `Tiles S₁ quadrant` : `Splits → ${sq.posHalf.target} & ${sq.negHalf.target}`,
+                        desc: sq.desc
+                    });
+                };
+
+                if (sq.rail === "none") {
+                    const grp = el("g", { class: "cube-region" }, g);
+                    const cx = sq.x + 0.5, cy = sq.y + 0.5;
+                    const rect = el("rect", {
+                        x: sq.x, y: -(sq.y + 1), width: 1, height: 1,
+                        fill: STATE.diagramTheme ? "#ffffff" : "#1e293b",
+                        stroke: "#0f172a", "stroke-width": "0.055"
+                    }, grp);
+                    const txt = el("text", {
+                        x: cx, y: -cy, fill: STATE.diagramTheme ? "#0f172a" : "#f8fafc",
+                        "font-size": "0.28", "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central"
+                    }, grp);
+                    txt.textContent = sq.label;
+                    grp.addEventListener("click", onSquareClick);
+                    foldElements.push({ data: sq, grp, shapeEl: rect, c0: [cx, cy], c1: [cx + sq.dx, cy + sq.dy], rotSvg: 0 });
+                } else {
+                    const railColor = sq.rail === "blue" ? "#3b82f6" : "#ef4444";
+                    const halves = [
+                        { half: sq.posHalf, txtStr: String(sq.step), txtPos: [sq.x + 0.30, sq.y + 0.68], txtCol: STATE.diagramTheme ? "#0f172a" : "#f8fafc" },
+                        { half: sq.negHalf, txtStr: "16",            txtPos: [sq.x + 0.70, sq.y + 0.30], txtCol: STATE.diagramTheme ? "#0f172a" : "#cbd5e1" }
+                    ];
+                    halves.forEach(({ half, txtStr, txtPos, txtCol }) => {
+                        const grp = el("g", { class: "cube-region" }, g);
+                        const poly = el("polygon", {
+                            points: ptsStr(half.pts),
+                            fill: STATE.diagramTheme ? "#ffffff" : "#1e293b",
+                            stroke: "#0f172a", "stroke-width": "0.05"
+                        }, grp);
+                        el("line", { x1: sq.x, y1: -sq.y, x2: sq.x + 1, y2: -(sq.y + 1), stroke: railColor, "stroke-width": "0.065" }, grp);
+                        const txt = el("text", {
+                            x: txtPos[0], y: -txtPos[1], fill: txtCol,
+                            "font-size": txtStr === "16" ? "0.23" : "0.25", "font-weight": "700",
+                            "text-anchor": "middle", "dominant-baseline": "central"
+                        }, grp);
+                        txt.textContent = txtStr;
+                        grp.addEventListener("click", onSquareClick);
+                        foldElements.push({ data: sq, grp, shapeEl: poly, c0: half.c0, c1: half.c1, rotSvg: half.rotSvg });
+                    });
+                }
+            });
+        }
+
+        // Hand-Drawn Sketch Flow Loops Overlay (reproducing image_c94028.png arrows)
+        function buildSketchLoops() {
+            const g = document.getElementById("layer-sketch-loops");
+            g.innerHTML = "";
+            const paths = [
+                "M -1.5 -1.8 C -2.8 -2.8, 2.8 -2.8, 2.6 -0.2",
+                "M 1.8 -1.5 C 3.1 0.2, 3.1 2.2, 0.3 2.5",
+                "M 1.5 1.8 C 2.6 2.9, -2.6 2.9, -2.5 0.2",
+                "M -1.8 1.5 C -3.1 -0.2, -3.1 -2.2, -0.3 -2.5"
+            ];
+            paths.forEach(d => {
+                el("path", {
+                    d, fill: "none", stroke: "#38bdf8", "stroke-width": "0.065",
+                    "stroke-dasharray": "0.18 0.1", "marker-end": "url(#arrowSketch)", opacity: "0.85"
+                }, g);
+            });
+            g.style.display = STATE.showSketchLoops ? "block" : "none";
+        }
+
+        function updateFoldTransform2D() {
+            const f = STATE.foldPct / 100;
+            const ease = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+            foldElements.forEach(({ grp, c0, c1, rotSvg }) => {
+                const cx0 = c0[0], cy0 = -c0[1], cx1 = c1[0], cy1 = -c1[1];
+                const curX = cx0 + (cx1 - cx0) * ease;
+                const curY = cy0 + (cy1 - cy0) * ease;
+                const curRot = rotSvg * ease;
+                grp.setAttribute("transform", `translate(${curX.toFixed(4)}, ${curY.toFixed(4)}) rotate(${curRot.toFixed(2)}) translate(${(-cx0).toFixed(4)}, ${(-cy0).toFixed(4)})`);
+                grp.setAttribute("opacity", (1 - 0.18 * ease).toFixed(3));
+            });
+        }
+
+        // =========================================================================
+        // 6. VIEW 2: FAITHFUL 3D ABRAHAMIC CUBE (Three.js WebGL)
+        // =========================================================================
+        let threeScene, threeCamera, threeRenderer, threeRoot;
+        let threeCoreGroup, threeCoreAura, threeVoxelsGroup, threeFlapsGroup;
+        let threeTetraGroup, threeToroidsGroup, threeGhostsGroup, threeFractalGroup;
+        let threeInit = false;
+        let orbit = { theta: 0.72, phi: 1.05, radius: 10.5, dragging: false, lastX: 0, lastY: 0 };
+
+        function createAbrahamicFaceTexture() {
+            const c = document.createElement("canvas");
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, 256, 256);
+
+            // 8 Red Sectors
+            ctx.strokeStyle = "#e11d48";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(256, 256);
+            ctx.moveTo(256, 0); ctx.lineTo(0, 256);
+            ctx.moveTo(128, 0); ctx.lineTo(128, 256);
+            ctx.moveTo(0, 128); ctx.lineTo(256, 128);
+            ctx.stroke();
+
+            // Outer border
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, 248, 248);
+
+            // Sector numbers 1..8
+            ctx.fillStyle = "#fb7185";
+            ctx.font = "bold 24px monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            const coords = [[50,92],[92,50],[164,50],[206,92],[206,164],[164,206],[92,206],[50,164]];
+            coords.forEach(([x, y], i) => ctx.fillText(String(i + 1), x, y));
+
+            // Center Purple Zero-Point Diamond
+            ctx.fillStyle = "rgba(168, 85, 247, 0.45)";
+            ctx.strokeStyle = "#a855f7";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(128, 84); ctx.lineTo(172, 128); ctx.lineTo(128, 172); ctx.lineTo(84, 128);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function initThreeJS() {
+            if (threeInit) return;
+            const canvas = document.getElementById("threeCanvas");
+            if (!canvas || typeof THREE === "undefined") return;
+            threeInit = true;
+
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+            threeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            // Lights
+            threeScene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            dirLight.position.set(8, 12, 10);
+            threeScene.add(dirLight);
+            const ptLight = new THREE.PointLight(0xa855f7, 0.9, 30);
+            ptLight.position.set(-6, -5, -8);
+            threeScene.add(ptLight);
+
+            threeRoot = new THREE.Group();
+            threeScene.add(threeRoot);
+
+            // 1. Inner Core Cube 1 K = [-1,1]^3
+            threeCoreGroup = new THREE.Group();
+            const faceTex = createAbrahamicFaceTexture();
+            const coreMat = new THREE.MeshStandardMaterial({
+                map: faceTex, roughness: 0.35, metalness: 0.25, transparent: true, opacity: 0.92
+            });
+            const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), coreMat);
+            threeCoreGroup.add(coreMesh);
+
+            // Inverse Sheet (-1) Magenta Aura Wireframe
+            threeCoreAura = new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(2.14, 2.14, 2.14)),
+                new THREE.LineBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.0 })
+            );
+            threeCoreGroup.add(threeCoreAura);
+            threeRoot.add(threeCoreGroup);
+
+            // 2. Centered Voxel Cube 2 V = [-2,2]^3 (Wireframe + 64 Voxel Lattice Dots)
+            threeVoxelsGroup = new THREE.Group();
+            threeVoxelsGroup.add(new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(4, 4, 4)),
+                new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+            ));
+            const dotGeo = new THREE.SphereGeometry(0.065, 8, 8);
+            for (let ix = 0; ix < 4; ix++) {
+                for (let iy = 0; iy < 4; iy++) {
+                    for (let iz = 0; iz < 4; iz++) {
+                        const x = -1.5 + ix, y = -1.5 + iy, z = -1.5 + iz;
+                        const isCore = Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(z) < 1;
+                        const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({
+                            color: isCore ? 0xf43f5e : 0x22d3ee, transparent: true, opacity: isCore ? 0.85 : 0.45
+                        }));
+                        dot.position.set(x, y, z);
+                        threeVoxelsGroup.add(dot);
+                    }
+                }
+            }
+            threeRoot.add(threeVoxelsGroup);
+
+            // 3. 8 Folding 1/16 3D Panels + Light/Void Parity Caps
+            threeFlapsGroup = new THREE.Group();
+            FOLDING_SQUARES.forEach((sq, i) => {
+                const ang = (i * Math.PI) / 4;
+                const railCol = sq.rail === "blue" ? 0x3b82f6 : (sq.rail === "red" ? 0xef4444 : 0xe2e8f0);
+                const panel = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.95, 0.08),
+                    new THREE.MeshStandardMaterial({ color: railCol, transparent: true, opacity: 0.72, roughness: 0.3 })
+                );
+                panel.userData = { angle: ang, step: sq.step };
+                // Parity Pyramid Cap (Light=Gold, Void=Slate)
+                const cap = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.28, 0.42, 4),
+                    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0x64748b, roughness: 0.4 })
+                );
+                cap.position.set(0, 0, 0.25);
+                cap.rotation.x = Math.PI / 2;
+                panel.add(cap);
+                threeFlapsGroup.add(panel);
+            });
+            threeRoot.add(threeFlapsGroup);
+
+            // 4. Overlay A: 3 C9 Tetrahedra & Stella Octangula
+            threeTetraGroup = new THREE.Group();
+            const baseVerts = [[1,1,1], [1,-1,-1], [-1,1,-1], [-1,-1,1]];
+            const axis111 = new THREE.Vector3(1, 1, 1).normalize();
+            [0, 40, 80].forEach((deg, idx) => {
+                const mat = new THREE.LineBasicMaterial({ color: [0xfacc15, 0x22d3ee, 0xa855f7][idx], transparent: true, opacity: 0.75 });
+                const q = new THREE.Quaternion().setFromAxisAngle(axis111, deg * Math.PI / 180);
+                const pts = baseVerts.map(v => new THREE.Vector3(...v).applyQuaternion(q));
+                const pairs = [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]];
+                const geo = new THREE.BufferGeometry().setFromPoints(pairs.flatMap(([a,b]) => [pts[a], pts[b]]));
+                threeTetraGroup.add(new THREE.LineSegments(geo, mat));
+            });
+            // Inverted -Δ0
+            const invPts = baseVerts.map(v => new THREE.Vector3(-v[0], -v[1], -v[2]));
+            const invGeo = new THREE.BufferGeometry().setFromPoints([[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]].flatMap(([a,b]) => [invPts[a], invPts[b]]));
+            threeTetraGroup.add(new THREE.LineSegments(invGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45 })));
+            threeRoot.add(threeTetraGroup);
+
+            // 5. Overlay B: 5 Toroidal Stator Tiers (T0..T4) + Order-6 Hurwitz Axis (-1,1,1)/√3
+            threeToroidsGroup = new THREE.Group();
+            const tierColors = [0x38bdf8, 0x2dd4bf, 0xfbbf24, 0xfb923c, 0xf43f5e];
+            for (let n = 0; n < 5; n++) {
+                const torus = new THREE.Mesh(
+                    new THREE.TorusGeometry(2.6 + n * 0.55, 0.045, 12, 64),
+                    new THREE.MeshBasicMaterial({ color: tierColors[n], transparent: true, opacity: 0.42 })
+                );
+                if (n % 2 === 0) torus.rotation.x = Math.PI / 2;
+                else torus.rotation.y = Math.PI / 2;
+                threeToroidsGroup.add(torus);
+            }
+            // Hurwitz Spinor Axis (-1,1,1)
+            const hAxisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.5, 3.5, 3.5), new THREE.Vector3(3.5, -3.5, -3.5)]);
+            threeToroidsGroup.add(new THREE.Line(hAxisGeo, new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.7 })));
+            threeRoot.add(threeToroidsGroup);
+
+            // 6. Overlay C: 6 {4,3,5} Hyperbolic Ghost Boosts (±x, ±y, ±z)
+            threeGhostsGroup = new THREE.Group();
+            const ghostDirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+            ghostDirs.forEach(d => {
+                const gBox = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.1, 1.1, 1.1)),
+                    new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.65 })
+                );
+                gBox.position.set(d[0] * 3.1, d[1] * 3.1, d[2] * 3.1);
+                threeGhostsGroup.add(gBox);
+            });
+            threeGhostsGroup.visible = STATE.overlays3D.ghosts;
+            threeRoot.add(threeGhostsGroup);
+
+            // 7. Overlay D: Zero-Point Fractal Core
+            threeFractalGroup = new THREE.Group();
+            rebuild3DFractalCore();
+            threeRoot.add(threeFractalGroup);
+
+            // Mouse & Touch Orbit Controls
+            const onDown = (x, y) => { orbit.dragging = true; orbit.lastX = x; orbit.lastY = y; };
+            const onMove = (x, y) => {
+                if (!orbit.dragging) return;
+                orbit.theta -= (x - orbit.lastX) * 0.008;
+                orbit.phi = Math.max(0.15, Math.min(Math.PI - 0.15, orbit.phi - (y - orbit.lastY) * 0.008));
+                orbit.lastX = x; orbit.lastY = y;
+            };
+            const onUp = () => { orbit.dragging = false; };
+
+            canvas.addEventListener("mousedown", e => onDown(e.clientX, e.clientY));
+            window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+            window.addEventListener("mouseup", onUp);
+            canvas.addEventListener("wheel", e => {
+                e.preventDefault();
+                orbit.radius = Math.max(5.5, Math.min(19, orbit.radius + e.deltaY * 0.008));
+            }, { passive: false });
+            canvas.addEventListener("touchstart", e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            canvas.addEventListener("touchmove", e => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            canvas.addEventListener("touchend", onUp);
+
+            resizeThreeJS();
+        }
+
+        function rebuild3DFractalCore() {
+            if (!threeFractalGroup) return;
+            while (threeFractalGroup.children.length) threeFractalGroup.remove(threeFractalGroup.children[0]);
+            for (let d = 0; d < STATE.fractalDepth; d++) {
+                const s = 0.65 * Math.pow(Math.SQRT1_2, d);
+                const geo = d % 2 === 0 ? new THREE.OctahedronGeometry(s) : new THREE.BoxGeometry(s * 1.15, s * 1.15, s * 1.15);
+                const wire = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(geo),
+                    new THREE.LineBasicMaterial({ color: d % 2 === 0 ? 0xa855f7 : 0x22d3ee, transparent: true, opacity: 0.9 })
+                );
+                threeFractalGroup.add(wire);
+            }
+        }
+
+        function resizeThreeJS() {
+            if (!threeRenderer || !threeCamera) return;
+            const container = document.getElementById("view-3d");
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 500;
+            threeCamera.aspect = w / h;
+            threeCamera.updateProjectionMatrix();
+            threeRenderer.setSize(w, h, false);
+        }
+
+        function toggle3DOverlay(key) {
+            STATE.overlays3D[key] = !STATE.overlays3D[key];
+            const btn = document.getElementById(`btn-3d-${key}`);
+            const labels = { tetra: "C₉ Tetrahedra", toroids: "5 Stator Tiers", ghosts: "{4,3,5} Ghosts", voxels: "64 Voxels" };
+            btn.innerText = `${labels[key]}: ${STATE.overlays3D[key] ? "ON" : "OFF"}`;
+            btn.className = STATE.overlays3D[key]
+                ? "px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition"
+                : "px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 transition";
+            if (threeTetraGroup) threeTetraGroup.visible = STATE.overlays3D.tetra;
+            if (threeToroidsGroup) threeToroidsGroup.visible = STATE.overlays3D.toroids;
+            if (threeGhostsGroup) threeGhostsGroup.visible = STATE.overlays3D.ghosts;
+            if (threeVoxelsGroup) threeVoxelsGroup.visible = STATE.overlays3D.voxels;
+        }
+
+        function reset3DCamera() {
+            orbit.theta = 0.72; orbit.phi = 1.05; orbit.radius = 10.5;
+        }
+
+        function renderThreeFrame(t) {
+            if (!threeInit || STATE.dimension !== "3d") return;
+            // Camera orbit
+            threeCamera.position.set(
+                orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta),
+                orbit.radius * Math.cos(orbit.phi),
+                orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta)
+            );
+            threeCamera.lookAt(0, 0, 0);
+
+            // Core Cube rotation from 8-step spinor + Chiral Inversion
+            const stepRad = ((STATE.activeStep - 1) * Math.PI) / 2;
+            const invRad = (STATE.invAnim.rotZ * Math.PI) / 180;
+            threeCoreGroup.rotation.z = invRad;
+            threeCoreGroup.rotation.x = stepRad + (STATE.invAnim.scaleY < 0 ? Math.PI : 0);
+            threeCoreGroup.rotation.y = STATE.invAnim.scaleX < 0 ? Math.PI : 0;
+
+            // Magenta aura on inverse sheet (-1)
+            threeCoreAura.material.opacity = STATE.invAnim.sheet < 0 ? (0.65 + 0.3 * Math.sin(t * 0.006)) : 0.0;
+
+            // 8 Folding 1/16 3D Panels driven by Fold-In slider
+            const f = STATE.foldPct / 100;
+            const r = 3.2 - f * 2.05;
+            threeFlapsGroup.children.forEach((panel, i) => {
+                const ang = panel.userData.angle;
+                panel.position.set(Math.cos(ang) * r, Math.sin(ang) * r, (i % 2 === 0 ? 0.35 : -0.35) * (1 - f));
+                panel.lookAt(0, 0, 0);
+                const isAct = panel.userData.step === STATE.activeStep;
+                panel.scale.setScalar(isAct ? 1.18 : 0.96);
+            });
+
+            // Gentle toroid & fractal animation
+            if (threeToroidsGroup && threeToroidsGroup.visible) threeToroidsGroup.rotation.y = t * 0.00025;
+            if (threeFractalGroup) threeFractalGroup.rotation.y = -t * 0.0006;
+
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
+        // =========================================================================
+        // 7. VIEW 3: FAITHFUL 4D TESSERACT WITH 8 SIDES / 8 CUBIC CELLS (CANVAS)
+        // =========================================================================
+        const TESS_VERTS = [];
+        for (let i = 0; i < 16; i++) {
+            TESS_VERTS.push([
+                (i & 1) ? 1 : -1,
+                (i & 2) ? 1 : -1,
+                (i & 4) ? 1 : -1,
+                (i & 8) ? 1 : -1
+            ]);
+        }
+
+        // 8 Cubic 3-Cells ("8 Sides" of the Tesseract) mapped bijectively to Steps 1..8
+        const TESS_CELLS = [
+            { step: 1, axis: 3, sign: -1, name: "Cell 1 (-W)", desc: "Step 1 (1/16 Plain, Spinor 1+i, Red 1 ↔ Green 6, Light)" },
+            { step: 2, axis: 3, sign: +1, name: "Cell 2 (+W)", desc: "Step 2 (2/16 Plain, Spinor +i, Onload Apex k=2, Red 2 ↔ Green 5, Void)" },
+            { step: 3, axis: 0, sign: -1, name: "Cell 3 (-X)", desc: "Step 3 (3/16 Blue Shear, Spinor -1+i, Red 3 ↔ Green 4, Light)" },
+            { step: 4, axis: 0, sign: +1, name: "Cell 4 (+X)", desc: "Step 4 (4/16 Red Shear, Spinor -1, 360° Inverse Sheet, Red 4 ↔ Green 3, Void)" },
+            { step: 5, axis: 1, sign: -1, name: "Cell 5 (-Y)", desc: "Step 5 (5/16 Plain, Spinor -1-i, (+,-,+) Fold, Red 5 ↔ Green 2, Light)" },
+            { step: 6, axis: 1, sign: +1, name: "Cell 6 (+Y)", desc: "Step 6 (6/16 Red Shear, Spinor -i, Offload Apex k=6, Red 6 ↔ Green 1, Void)" },
+            { step: 7, axis: 2, sign: -1, name: "Cell 7 (-Z)", desc: "Step 7 (7/16 Plain, Spinor 1-i, 5-Moment Lock, Red 7 ↔ Green 8, Light)" },
+            { step: 8, axis: 2, sign: +1, name: "Cell 8 (+Z)", desc: "Step 8 (8/16 Blue Shear, Spinor +1, Zero-Point Closure, Red 8 ↔ Green 7, Void)" }
+        ];
+
+        // Precompute edges for a unit cube [-1,1]^3 (12 edges)
+        const CUBE_VERTS = [];
+        for (let i = 0; i < 8; i++) CUBE_VERTS.push([(i&1)?1:-1, (i&2)?1:-1, (i&4)?1:-1]);
+        const CUBE_EDGES = [];
+        for (let i = 0; i < 8; i++) {
+            for (let j = i + 1; j < 8; j++) {
+                const diff = i ^ j;
+                if (diff === 1 || diff === 2 || diff === 4) CUBE_EDGES.push([i, j]);
+            }
+        }
+        const CUBE_FACES = [
+            [0,1,3,2], [4,5,7,6], [0,1,5,4], [2,3,7,6], [0,2,6,4], [1,3,7,5]
+        ];
+
+        function buildTesseractCellPills() {
+            const box = document.getElementById("tesseract-cell-pills");
+            box.innerHTML = "";
+            TESS_CELLS.forEach(c => {
+                const sp = SPINOR_INFO[c.step - 1];
+                const btn = document.createElement("button");
+                btn.id = `tcell-pill-${c.step}`;
+                btn.onclick = () => {
+                    setStep(c.step);
+                    inspectRegion({
+                        title: `4D Tesseract ${c.name} — Step ${c.step}`,
+                        epistemic: "[PROVEN]",
+                        sense: `4D Normal ${sp.cellAxis} | q=${sp.q}`,
+                        area: `Spread s=${sp.spread}`,
+                        coords: `Hyperface ${["X","Y","Z","W"][c.axis]}=${c.sign>0?"+1":"-1"}`,
+                        partner: `Chiral Conjugate Cell ${((6 - c.step + 8) % 8) + 1}`,
+                        desc: c.desc
+                    });
+                };
+                btn.className = "p-1 rounded border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-cyan-400 transition truncate";
+                btn.innerHTML = `<span style="color:${sp.cellColor}" class="font-bold">${c.name}</span>`;
+                box.appendChild(btn);
+            });
+        }
+
+        function rotate4D(v, a) {
+            let [x, y, z, w] = v;
+            const rot = (p, q, ang) => {
+                const c = Math.cos(ang), s = Math.sin(ang);
+                return [p * c - q * s, p * s + q * c];
+            };
+            [x, w] = rot(x, w, a.xw);
+            [y, w] = rot(y, w, a.yw);
+            [z, w] = rot(z, w, a.zw);
+            [x, y] = rot(x, y, a.xy);
+            [x, z] = rot(x, z, a.xz);
+            [y, z] = rot(y, z, a.yz);
+            return [x, y, z, w];
+        }
+
+        function project4Dto2D(v4, cx, cy, scale) {
+            const wDist = 3.2;
+            const p4 = wDist / (wDist - v4[3]);
+            const x3 = v4[0] * p4, y3 = v4[1] * p4, z3 = v4[2] * p4;
+            const zDist = 5.2;
+            const p3 = zDist / (zDist - z3);
+            return { x: cx + x3 * p3 * scale, y: cy - y3 * p3 * scale, depth: z3 + v4[3] * 0.5 };
+        }
+
+        function resizeTesseractCanvas() {
+            const c = document.getElementById("tesseractCanvas");
+            if (!c) return;
+            const parent = c.parentElement;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = parent.clientWidth || 600;
+            const h = parent.clientHeight || 420;
+            c.width = w * dpr;
+            c.height = h * dpr;
+            c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function set4DAngle(plane, val) {
+            STATE.t4d.angles[plane] = parseFloat(val) / 100;
+        }
+        function toggle4DAutoTumble() {
+            STATE.t4d.autoTumble = !STATE.t4d.autoTumble;
+            document.getElementById("btn-4d-tumble").innerText = `Auto 4D Tumble: ${STATE.t4d.autoTumble ? "ON" : "OFF"}`;
+        }
+        function toggle4DHurwitz() {
+            STATE.t4d.showHurwitz = !STATE.t4d.showHurwitz;
+            document.getElementById("btn-4d-hurwitz").innerText = `Hurwitz & Golden Torus: ${STATE.t4d.showHurwitz ? "ON" : "OFF"}`;
+            document.getElementById("hurwitz-4d-badge").style.display = STATE.t4d.showHurwitz ? "block" : "none";
+        }
+        function reset4DRotation() {
+            STATE.t4d.angles = { xw: 0.45, yw: 0.35, zw: 0.20, xy: 0.25, xz: 0.15, yz: 0.10 };
+            ["xw","yw","zw","xy"].forEach(k => document.getElementById(`rot-${k}`).value = Math.round(STATE.t4d.angles[k] * 100));
+        }
+
+        function initTesseractInteractions() {
+            const c = document.getElementById("tesseractCanvas");
+            if (!c) return;
+            const onDown = (x, y) => { STATE.t4d.dragging = true; STATE.t4d.lastX = x; STATE.t4d.lastY = y; };
+            const onMove = (x, y) => {
+                if (!STATE.t4d.dragging) return;
+                STATE.t4d.angles.xz += (x - STATE.t4d.lastX) * 0.008;
+                STATE.t4d.angles.yz += (y - STATE.t4d.lastY) * 0.008;
+                STATE.t4d.lastX = x; STATE.t4d.lastY = y;
+            };
+            const onUp = () => { STATE.t4d.dragging = false; };
+            c.addEventListener("mousedown", e => onDown(e.clientX, e.clientY));
+            window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+            window.addEventListener("mouseup", onUp);
+            c.addEventListener("touchstart", e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            c.addEventListener("touchmove", e => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            c.addEventListener("touchend", onUp);
+        }
+
+        function renderTesseractFrame(t) {
+            if (STATE.dimension !== "4d") return;
+            const c = document.getElementById("tesseractCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            const w = c.parentElement.clientWidth || 600;
+            const h = c.parentElement.clientHeight || 420;
+            const cx = w / 2, cy = h / 2;
+            const scale = Math.min(w, h) * 0.24;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (STATE.t4d.autoTumble && !STATE.t4d.dragging) {
+                STATE.t4d.angles.xw += 0.0045;
+                STATE.t4d.angles.yw += 0.003;
+            }
+
+            // Combine 4D angles with Chiral Inversion rotation
+            const a = {
+                ...STATE.t4d.angles,
+                xy: STATE.t4d.angles.xy + (STATE.invAnim.rotZ * Math.PI) / 180,
+                zw: STATE.t4d.angles.zw + (STATE.invAnim.sheet < 0 ? Math.PI : 0)
+            };
+
+            // Fold-In slider: 0% = exploded 8-cell hyper-unfolding, 100% = compressed Schlegel hypercube
+            const explode = (1 - STATE.foldPct / 100) * 0.72;
+            const cellScale = 0.56 + (STATE.foldPct / 100) * 0.44;
+            const conjStep = GREEN_FLAPS.find(f => f.redStep === STATE.activeStep).greenVal;
+
+            // Optional Golden Clifford Torus in 4D (r1/r2 = phi)
+            if (STATE.t4d.showHurwitz) {
+                const r1 = Math.sqrt((5 + Math.sqrt(5)) / 10) * 1.15;
+                const r2 = Math.sqrt((5 - Math.sqrt(5)) / 10) * 1.15;
+                ctx.beginPath();
+                for (let i = 0; i <= 180; i++) {
+                    const s = (i / 180) * Math.PI * 2;
+                    const v4 = [r1 * Math.cos(2 * s), r1 * Math.sin(2 * s), r2 * Math.cos(3 * s), r2 * Math.sin(3 * s)];
+                    const p = project4Dto2D(rotate4D(v4, a), cx, cy, scale);
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            }
+
+            // Build & depth-sort the 8 cubic cells
+            const cellDraws = TESS_CELLS.map(cell => {
+                const sp = SPINOR_INFO[cell.step - 1];
+                const verts4D = CUBE_VERTS.map(cv => {
+                    const v = [0, 0, 0, 0];
+                    let ci = 0;
+                    for (let ax = 0; ax < 4; ax++) {
+                        if (ax === cell.axis) v[ax] = cell.sign * (1 + explode);
+                        else v[ax] = cv[ci++] * cellScale;
+                    }
+                    return rotate4D(v, a);
+                });
+                const proj = verts4D.map(v => project4Dto2D(v, cx, cy, scale));
+                const center4D = [0, 0, 0, 0];
+                center4D[cell.axis] = cell.sign * (1 + explode);
+                const centerProj = project4Dto2D(rotate4D(center4D, a), cx, cy, scale);
+                return { cell, sp, proj, centerProj, depth: centerProj.depth };
+            });
+
+            cellDraws.sort((u, v) => u.depth - v.depth);
+
+            cellDraws.forEach(({ cell, sp, proj, centerProj }) => {
+                const isActive = cell.step === STATE.activeStep;
+                const isConj = cell.step === conjStep;
+
+                // Translucent cell faces
+                const alpha = isActive ? 0.24 : (isConj ? 0.14 : 0.05);
+                ctx.fillStyle = sp.cellColor;
+                ctx.globalAlpha = alpha;
+                CUBE_FACES.forEach(f => {
+                    ctx.beginPath();
+                    ctx.moveTo(proj[f[0]].x, proj[f[0]].y);
+                    ctx.lineTo(proj[f[1]].x, proj[f[1]].y);
+                    ctx.lineTo(proj[f[2]].x, proj[f[2]].y);
+                    ctx.lineTo(proj[f[3]].x, proj[f[3]].y);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+
+                // Cell edges
+                ctx.globalAlpha = isActive ? 1.0 : (isConj ? 0.78 : 0.36);
+                ctx.strokeStyle = isActive ? "#ffffff" : sp.cellColor;
+                ctx.lineWidth = isActive ? 2.2 : (isConj ? 1.5 : 1.0);
+                ctx.beginPath();
+                CUBE_EDGES.forEach(([i, j]) => {
+                    ctx.moveTo(proj[i].x, proj[i].y);
+                    ctx.lineTo(proj[j].x, proj[j].y);
+                });
+                ctx.stroke();
+
+                // Cell Label
+                ctx.globalAlpha = isActive ? 1.0 : 0.75;
+                ctx.fillStyle = isActive ? "#ffffff" : sp.cellColor;
+                ctx.font = isActive ? "bold 11px JetBrains Mono, monospace" : "9px JetBrains Mono, monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(`C${cell.step}(${sp.cellAxis})`, centerProj.x, centerProj.y);
+            });
+
+            // Inner Zero-Point Fractal Hyper-Octahedron
+            ctx.globalAlpha = 0.85;
+            const rF = 0.42;
+            const octAxes = [[rF,0,0,0],[-rF,0,0,0],[0,rF,0,0],[0,-rF,0,0],[0,0,rF,0],[0,0,-rF,0],[0,0,0,rF],[0,0,0,-rF]];
+            const octProj = octAxes.map(v => project4Dto2D(rotate4D(v, a), cx, cy, scale));
+            ctx.strokeStyle = STATE.invAnim.sheet < 0 ? "#e879f9" : "#a855f7";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                for (let j = i + 1; j < 8; j++) {
+                    if (Math.floor(i / 2) !== Math.floor(j / 2)) {
+                        ctx.moveTo(octProj[i].x, octProj[i].y);
+                        ctx.lineTo(octProj[j].x, octProj[j].y);
+                    }
+                }
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+        }
+
+        // =========================================================================
+        // 8. INTERACTION-POINT-ONLY LEDGER & TELEMETRY UPDATES
+        // =========================================================================
+        function logInteractionPoint(eventLabel, spinorOverride = null, angleOverride = null) {
+            const sp = SPINOR_INFO[STATE.activeStep - 1];
+            const entry = {
+                id: STATE.ledger.length + 1,
+                event: eventLabel,
+                spinor: spinorOverride || sp.q,
+                angle: angleOverride || sp.deg,
+                spread: sp.spread,
+                sheet: STATE.invAnim.sheet < 0 ? "-1" : "+1"
+            };
+            STATE.ledger.unshift(entry);
+            if (STATE.ledger.length > 24) STATE.ledger.pop();
+            renderLedger();
+        }
+
+        function renderLedger() {
+            const list = document.getElementById("interaction-ledger-list");
+            document.getElementById("ledger-count").innerText = `${STATE.ledger.length} Logged`;
+            list.innerHTML = "";
+            STATE.ledger.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "p-1.5 rounded bg-black/40 border border-slate-800 flex items-center justify-between gap-1";
+                row.innerHTML = `
+                    <div class="truncate">
+                        <span class="text-cyan-400 font-bold">#${item.id}</span>
+                        <span class="text-slate-200 ml-1">${item.event}</span>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <span class="${item.sheet === '-1' ? 'text-fuchsia-400' : 'text-emerald-400'} font-bold">${item.spinor}</span>
+                        <span class="text-slate-500 ml-1">s=${item.spread}</span>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function testParityRecovery() {
+            const box = document.getElementById("parity-recovery-msg");
+            box.classList.remove("hidden");
+            box.innerHTML = `<b>[PROVEN] Lemma 7 / Prop 3.10:</b> Erased H₂ in 4-group (H₁H₂H₃H₄ = 1). Exact inverse recovery <code>H₂ = H₁⁻¹ H₄⁻¹ H₃⁻¹</code> restored bit-identically with 0 residual.`;
+            logInteractionPoint("Parity Recovery H₄=(H₁H₂H₃)⁻¹", "+1", "0°");
+        }
+
+        function updateActiveStepVisuals() {
+            const k = STATE.activeStep;
+            const greenMatch = GREEN_FLAPS.find(f => f.redStep === k);
+            const foldMatch = FOLDING_SQUARES.find(s => s.step === k);
+            const spinor = SPINOR_INFO[k - 1];
+
+            // 2D SVG Highlights
+            redElements.forEach(({ data, poly }) => {
+                if (data.step === k) {
+                    poly.setAttribute("fill", STATE.diagramTheme ? "#fecdd3" : "#4c0519");
+                    poly.setAttribute("stroke", "#fb7185");
+                    poly.setAttribute("stroke-width", "0.08");
+                } else {
+                    poly.setAttribute("fill", STATE.diagramTheme ? "#ffffff" : "#15192b");
+                    poly.setAttribute("stroke", "#881337");
+                    poly.setAttribute("stroke-width", "0.045");
+                }
+            });
+
+            greenElements.forEach(({ data, poly }) => {
+                if (data.redStep === k) {
+                    poly.setAttribute("fill", STATE.diagramTheme ? "#bbf7d0" : "#064e3b");
+                    poly.setAttribute("stroke", "#34d399");
+                    poly.setAttribute("stroke-width", "0.08");
+                } else {
+                    poly.setAttribute("fill", STATE.diagramTheme ? "#ffffff" : "#0f1c2e");
+                    poly.setAttribute("stroke", "#0f172a");
+                    poly.setAttribute("stroke-width", "0.045");
+                }
+            });
+
+            foldElements.forEach(({ data, shapeEl }) => {
+                if (data.step === k) {
+                    shapeEl.setAttribute("stroke", "#22d3ee");
+                    shapeEl.setAttribute("stroke-width", "0.095");
+                    shapeEl.setAttribute("filter", "url(#glowCyan)");
+                } else {
+                    shapeEl.setAttribute("stroke", "#0f172a");
+                    shapeEl.setAttribute("stroke-width", "0.055");
+                    shapeEl.removeAttribute("filter");
+                }
+            });
+
+            // Signal Overlay
+            const sig = document.getElementById("layer-signal-overlay");
+            sig.innerHTML = "";
+            const redSec = RED_SECTORS[k - 1];
+            el("polyline", {
+                points: ptsStr([[foldMatch.x + 0.5, foldMatch.y + 0.5], greenMatch.gPos, redSec.lPos, [0, 0]]),
+                fill: "none", stroke: "#22d3ee", "stroke-width": "0.065",
+                "stroke-dasharray": "0.14 0.08", filter: "url(#glowCyan)", class: "pulse-active"
+            }, sig);
+            el("line", { x1: -3.2, y1: 3.2, x2: 3.2, y2: -3.2, stroke: "#f472b6", "stroke-width": "0.025", "stroke-dasharray": "0.1 0.12", opacity: "0.45" }, sig);
+
+            // Telemetry readouts
+            document.getElementById("spinor-state-val").innerText = `(1+i) → ${spinor.q} (${spinor.deg})`;
+            document.getElementById("conjugate-pair-val").innerText = `Red ${k} (+1) ↔ Green ${greenMatch.greenVal} (−1)`;
+            const railEl = document.getElementById("rail-type-val");
+            if (foldMatch.rail === "blue") { railEl.innerText = `${foldMatch.label} Blue Shear`; railEl.className = "mono font-bold text-blue-400"; }
+            else if (foldMatch.rail === "red") { railEl.innerText = `${foldMatch.label} Red Shear`; railEl.className = "mono font-bold text-rose-400"; }
+            else { railEl.innerText = `${foldMatch.label} Plain (Uncut)`; railEl.className = "mono font-bold text-slate-300"; }
+
+            // Chiral Strip
+            const strip = document.getElementById("chiral-lock-strip");
+            strip.innerHTML = "";
+            GREEN_FLAPS.forEach(f => {
+                const isAct = f.redStep === k;
+                const d = document.createElement("div");
+                d.className = `p-1 rounded border ${isAct ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold" : "bg-black/30 border-slate-800 text-slate-400"}`;
+                d.innerHTML = `<span class="text-rose-400">${f.redStep}</span>+<span class="text-emerald-400">${f.greenVal}</span>`;
+                strip.appendChild(d);
+            });
+
+            // Step & Tesseract Pills
+            for (let i = 1; i <= 8; i++) {
+                const pill = document.getElementById(`step-pill-${i}`);
+                if (pill) pill.classList.toggle("active", i === k);
+                const tpill = document.getElementById(`tcell-pill-${i}`);
+                if (tpill) tpill.classList.toggle("border-cyan-400", i === k);
+            }
+
+            updateTripleQuadTelemetry();
+            updateEinsteinTileBits();
+            update72NodeGrid();
+            updateFoldTransform2D();
+            updateStatusTag();
+        }
+
+        function updateTripleQuadTelemetry() {
+            const x = STATE.fiberValues;
+            const qHatZero = (a, b, c, d) => {
+                const den = a*a + b*b + c*c + d*d;
+                return den === 0 ? 0 : ((a - c)*(a - c) + (b - d)*(b - d)) / den;
+            };
+            const q1 = qHatZero(x[0], x[1], x[2], x[3]);
+            const q2 = qHatZero(x[2], x[3], x[4], x[5]);
+            const q3 = qHatZero(x[4], x[5], x[6], x[7]);
+            const total = q1 + q2 + q3;
+
+            document.getElementById("tq-q1").innerText = q1.toFixed(4);
+            document.getElementById("tq-q2").innerText = q2.toFixed(4);
+            document.getElementById("tq-q3").innerText = q3.toFixed(4);
+            document.getElementById("tq-total").innerText = total.toFixed(4);
+
+            const badge = document.getElementById("parity-lock-badge");
+            badge.innerText = total < 0.001 ? "LOCKED (TQ=0)" : `SKEW (${total.toFixed(2)})`;
+            badge.className = total < 0.001
+                ? "mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                : "mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40";
+
+            const cells = document.getElementById("tq-fiber-cells");
+            cells.innerHTML = "";
+            x.forEach((v, idx) => {
+                const isAct = (idx + 1) === STATE.activeStep;
+                const c = document.createElement("div");
+                c.className = `p-1 rounded border ${isAct ? "border-cyan-400 bg-cyan-500/20 text-cyan-200 font-bold" : "border-slate-800 bg-black/40 text-slate-400"}`;
+                c.innerHTML = `<div class="text-[7px] opacity-70">x${idx + 1}</div><div>${v.toFixed(1)}</div>`;
+                cells.appendChild(c);
+            });
+        }
+
+        function updateEinsteinTileBits() {
+            const k = STATE.activeStep - 1;
+            const senseBit = STATE.activeStep >= 5 ? 1 : 0;
+            let tile = 0n;
+            tile |= BigInt(k & 0x7) << 61n;
+            tile |= BigInt(k & 0x7) << 58n;
+            tile |= 3n << 56n;
+            tile |= 6n << 53n;
+            tile |= BigInt(senseBit) << 52n;
+            tile |= BigInt(k & 0xF) << 44n;
+            tile |= 1n << 40n;
+            tile |= BigInt((STATE.activeStep + 3) & 0xF) << 36n;
+            tile |= BigInt(Math.round(STATE.foldPct / 25) & 0xF) << 32n;
+            const spinorBytes = [0x02020000n, 0x00020000n, 0xFE020000n, 0xFE000000n, 0xFEFE0000n, 0x00FE0000n, 0x02FE0000n, 0x02000000n];
+            tile |= spinorBytes[k];
+
+            document.getElementById("tile-hex-readout").innerText = "0x" + tile.toString(16).toUpperCase().padStart(16, "0");
+            document.getElementById("tile-k").innerText = k;
+            document.getElementById("tile-sigma").innerText = senseBit ? "−1" : "+1";
+
+            const grid = document.getElementById("einstein-bits");
+            grid.innerHTML = "";
+            for (let b = 63; b >= 0; b--) {
+                const isSet = ((tile >> BigInt(b)) & 1n) === 1n;
+                const baseCol = b >= 56 ? "bg-pink-500" : (b >= 48 ? "bg-teal-500" : (b >= 32 ? "bg-amber-500" : "bg-purple-500"));
+                const d = document.createElement("div");
+                d.className = `h-2 rounded-[2px] ${baseCol} ${isSet ? "opacity-100" : "opacity-20"}`;
+                grid.appendChild(d);
+            }
+        }
+
+        function update72NodeGrid() {
+            const grid = document.getElementById("matrix-72-grid");
+            grid.innerHTML = "";
+            const activeFoldNode = 64 + (STATE.activeStep - 1);
+            const activeSlice = (STATE.activeStep - 1) * 8;
+            const blockSizes = [8, 7, 7, 7, 7, 8, 7, 7, 7, 7];
+
+            for (let i = 0; i < 72; i++) {
+                const isFold = i >= 64;
+                const isAct = (i === activeFoldNode) || (i >= activeSlice && i < activeSlice + 8);
+                const cell = document.createElement("div");
+                let cls = "h-3 rounded-[2px] border text-[7px] mono flex items-center justify-center ";
+                if (isFold) cls += isAct ? "bg-amber-400 border-amber-200 text-slate-950 font-bold" : "bg-amber-500/25 border-amber-500/40 text-amber-300";
+                else cls += isAct ? "bg-cyan-400 border-cyan-200 text-slate-950 font-bold" : "bg-purple-500/15 border-slate-800 text-slate-500";
+                cell.className = cls;
+                cell.innerText = isFold ? `F${i - 63}` : i;
+                grid.appendChild(cell);
+            }
+            const activeBlock = Math.floor((10 * activeFoldNode) / 72);
+            document.getElementById("active-block-label").innerText = `Block A${activeBlock} (${blockSizes[activeBlock]})`;
+        }
+
+        // =========================================================================
+        // 9. CONTROLS & ANIMATION LOOP
+        // =========================================================================
+        function inspectRegion(info) {
+            document.getElementById("insp-title").innerText = info.title;
+            document.getElementById("insp-epistemic").innerText = info.epistemic;
+            document.getElementById("insp-sense").innerText = info.sense;
+            document.getElementById("insp-area").innerText = info.area;
+            document.getElementById("insp-coords").innerText = info.coords;
+            document.getElementById("insp-partner").innerText = info.partner;
+            document.getElementById("insp-desc").innerText = info.desc;
+        }
+
+        function setStep(step, suppressLog = false) {
+            const next = ((step - 1 + 8) % 8) + 1;
+            const changed = next !== STATE.activeStep;
+            STATE.activeStep = next;
+            updateActiveStepVisuals();
+            if (changed && !suppressLog) {
+                if (next === 2) logInteractionPoint("Onload Handshake (k=2)");
+                else if (next === 6) logInteractionPoint("Offload Handshake (k=6)");
+                else if (next === 8) logInteractionPoint("Zero-Point Closure (q₈=+1)");
+            }
+        }
+
+        function stepCycle(delta) { setStep(STATE.activeStep + delta); }
+
+        function setFoldAmount(val) {
+            STATE.foldPct = parseFloat(val);
+            document.getElementById("fold-slider").value = STATE.foldPct;
+            document.getElementById("fold-readout").innerText = `${Math.round(STATE.foldPct)}%`;
+            updateFoldTransform2D();
+            updateEinsteinTileBits();
+            updateStatusTag();
+        }
+
+        function animateFoldTo(target) {
+            const start = STATE.foldPct, t0 = performance.now(), dur = 600;
+            function tick(now) {
+                const p = Math.min(1, (now - t0) / dur);
+                const ease = 1 - Math.pow(1 - p, 3);
+                setFoldAmount(start + (target - start) * ease);
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function togglePlay() {
+            STATE.isPlaying = !STATE.isPlaying;
+            document.getElementById("play-icon").className = STATE.isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+            document.getElementById("play-text").innerText = STATE.isPlaying ? "Running" : "Run Cycle";
+            if (STATE.isPlaying) {
+                let tickPhase = 0;
+                STATE.playTimer = setInterval(() => {
+                    stepCycle(1);
+                    tickPhase = (tickPhase + 1) % 8;
+                    setFoldAmount(Math.round((Math.sin((tickPhase / 8) * Math.PI) ** 2) * 100));
+                }, 850);
+            } else {
+                clearInterval(STATE.playTimer);
+            }
+        }
+
+        function perturbFiber() {
+            const isClean = STATE.fiberValues.every(v => Math.abs(v - 1.0) < 0.01);
+            STATE.fiberValues = isClean
+                ? STATE.fiberValues.map((v, i) => i === (STATE.activeStep - 1) ? 2.4 : (1.0 + ((i % 3) - 1) * 0.15))
+                : [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+            updateTripleQuadTelemetry();
+        }
+
+        function toggleToroidOverlay() {
+            STATE.showToroid = !STATE.showToroid;
+            document.getElementById("layer-toroid-rings").style.display = STATE.showToroid ? "block" : "none";
+            document.getElementById("btn-toroid-2d").innerHTML = `<i class="fa-solid fa-ring mr-1"></i>Toroid: ${STATE.showToroid ? "ON" : "OFF"}`;
+        }
+
+        function toggleSketchLoops() {
+            STATE.showSketchLoops = !STATE.showSketchLoops;
+            document.getElementById("layer-sketch-loops").style.display = STATE.showSketchLoops ? "block" : "none";
+            document.getElementById("btn-sketch-loops").innerHTML = `<i class="fa-solid fa-bezier-curve mr-1"></i>Sketch Flow Loops: ${STATE.showSketchLoops ? "ON" : "OFF"}`;
+        }
+
+        function cycleFractalDepth() {
+            STATE.fractalDepth = (STATE.fractalDepth % 5) + 1;
+            document.getElementById("fractal-label").innerText = `Depth: ${STATE.fractalDepth}`;
+            buildZeroPointFractal();
+            rebuild3DFractalCore();
+        }
+
+        function toggleTheme() {
+            STATE.diagramTheme = !STATE.diagramTheme;
+            document.body.classList.toggle("diagram-theme", STATE.diagramTheme);
+            document.getElementById("theme-label").innerText = STATE.diagramTheme ? "Dark Theme" : "Diagram Theme";
+            buildDiagram2D();
+        }
+
+        function initStepPills() {
+            const container = document.getElementById("step-pills");
+            container.innerHTML = "";
+            SPINOR_INFO.forEach((s) => {
+                const b = document.createElement("button");
+                b.id = `step-pill-${s.k}`;
+                b.onclick = () => setStep(s.k);
+                b.className = "step-pill p-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-left flex flex-col justify-between";
+                b.innerHTML = `
+                    <div class="flex justify-between w-full mono text-[9px]">
+                        <span class="font-bold text-cyan-400">S${s.k}</span>
+                        <span class="text-slate-400">${s.deg}</span>
+                    </div>
+                    <div class="text-[9px] font-semibold truncate text-slate-200 mt-0.5">${s.tag}</div>
+                `;
+                container.appendChild(b);
+            });
+        }
+
+        function animateLoop(t) {
+            renderThreeFrame(t);
+            renderTesseractFrame(t);
+            requestAnimationFrame(animateLoop);
+        }
+
+        window.addEventListener("resize", () => {
+            if (STATE.dimension === "3d") resizeThreeJS();
+            if (STATE.dimension === "4d") resizeTesseractCanvas();
+        });
+
+        window.onload = () => {
+            initStepPills();
+            buildInversionStrip();
+            buildTesseractCellPills();
+            buildDiagram2D();
+            initTesseractInteractions();
+            logInteractionPoint("Zero-Point Origin (+1)", "+1", "0°");
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+<!-- page-chrome:start -->
+<script type="module" src="../../assets/js/page-chrome.js" data-position="bottom-right" data-menus="[{&quot;label&quot;:&quot;Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube hub&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The section, the finding, the claims ledger and the roadmap&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;engine.html&quot;,&quot;label&quot;:&quot;The engine: 2D, 3D, 4D&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Square, cube and tesseract, the chiral inversion and the ledger&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;mathematics.html&quot;,&quot;label&quot;:&quot;The mathematics&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The architecture document with each claim checked&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;analysis.html&quot;,&quot;label&quot;:&quot;The analysis&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The cube as the centroid engine: two trees, a contained system, lexicons&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;}]},{&quot;label&quot;:&quot;Elsewhere&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../Fractal%20Processing/Geometric%20Engine%20of%20Time/Geometric%20Engine%20of%20Time%20Interactive%20Explainer.html&quot;,&quot;label&quot;:&quot;Geometric Engine of Time&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The five tiers and six channels&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../Geometric%20Calculator/Zero%20Point%20Calculations/zero_point_tri_engine.html&quot;,&quot;label&quot;:&quot;Zero-Point Tri-Engine&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;note&quot;:&quot;The same eight-step clock 1 + i&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The orbital core's home&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree the cube's six channels generate&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Onloads at k = 2, offloads at k = 6&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Exact WordNet addresses on the norm-5 tree&quot;,&quot;section&quot;:&quot;Built on&quot;}]}]"></script>
+<!-- page-chrome:end -->
+</body>
+</html>

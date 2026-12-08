@@ -2,8 +2,8 @@
 //
 //   node tests/run-all.cjs [--profile full|ci|cross-repo|quick] [-j N] [--allow-partial] [--strict] [--skip-tag TAG]... [--list]
 //
-// It gathers the checks of Pages/Hyperbolic Oracles/tests/all.cjs, Pages/Engram Minds Eye/tests/all.cjs and
-// Pages/Hyperbolic Lexicon/tests/all.cjs (a check two systems share runs once), the site checks (the site bar, page
+// It gathers the checks of Pages/Hyperbolic Oracles/tests/all.cjs, Pages/Engram Minds Eye/tests/all.cjs,
+// Pages/Hyperbolic Lexicon/tests/all.cjs and Pages/Abrahamic Cube/tests/all.cjs (a check two systems share runs once), the site checks (the site bar, page
 // policies, sinks, storage keys, the GitHub store, the rebuilt calculator pages), the core manifest
 // (scripts/check-cores.mjs) and the contracts (tests/contracts: the duplicated primitives, the census check word, the
 // calculator's tiers; against the sibling checkouts, the three strict verifiers on the Lexicon's L8, compat and L10
@@ -51,7 +51,7 @@ const SITE = [
 
 // every check once, in this order, by its command line
 const seen = new Set(), ALL = [];
-for (const run of [...suite('Hyperbolic Oracles'), ...SITE, ...suite('Engram Minds Eye'), ...suite('Hyperbolic Lexicon')]) {
+for (const run of [...suite('Hyperbolic Oracles'), ...SITE, ...suite('Engram Minds Eye'), ...suite('Hyperbolic Lexicon'), ...suite('Abrahamic Cube')]) {
     const key = run[2].join('\0');
     if (seen.has(key)) continue;
     seen.add(key); ALL.push(run);
