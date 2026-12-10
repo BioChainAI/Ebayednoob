@@ -14,6 +14,10 @@ Geometric Engine of Time: its six channels, five tiers and torsional one-way Mar
 | `reference/contained.py` | The finite quotients X^{p,q} on PGL2(F_q), q = 13, 17: spectra, girth, the non-backtracking walk, commutation (numpy) |
 | `reference/results/` | The committed outputs of both, read by the pages through `assets/ledger-data.js` |
 | `reference/mathematical_architecture.md` | The architecture document, as supplied |
+| `PREREGISTRATION.md` | The claims AC1–AC6, registered before any code that tests them, and their amendments |
+| `reference/acref/`, `reference/run_ac.py` | The Python reference that decides AC1–AC6 (`run_ac.py ac1 … ac6 [--dry]`, `check …`) |
+| `tests/ac_node.cjs` | AC1(d, f) and AC3(c): Node reproduces the reference's words and certificates |
+| `reference/results/ac/` | The decisive and dry-run records, and `RESULTS.md` (five supported, AC6 inconclusive) |
 | `reference/build_mathematics.py` | Rebuilds `mathematics.html` from the document and its check callouts (then run `node scripts/install-page-chrome.mjs`) |
 
 ## Checks

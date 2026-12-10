@@ -318,4 +318,26 @@ at or below 0. Inconclusive otherwise.
 
 ## Amendments
 
-None yet.
+### Amendment 1 · 2026-12-10, write-up: readings and errata
+
+Written after every decisive run, which ran under the registration as committed. No threshold, instance or arm was
+changed. It records readings the code had to make and three errors in the registration's reported diagnostics. The
+results are in `reference/results/ac/RESULTS.md`.
+
+1. **AC4's χ² diagnostic.** The registration said "the 25 depth-1 subtrees". That was wrong: entity.n.01 has 3 children
+   in both trees (physical_entity, abstraction, thing). The diagnostic was computed over those 3. It is reported and
+   decides nothing.
+2. **AC4's control 2, read.** "A verifier with children in reverse offset order" is read as a verifier whose
+   word-to-synset tables are built from the trees with each child list reversed. "Mismatch" is read as rejecting the
+   record or recomputing a different value. It rejected 199,967 of 200,000 records, because the two words then name
+   different synsets. Under a measure where every synset has the same mass, as (a) proves for this one, recomputing
+   the probability alone cannot see a wrong tree. The cross-check of the two words is what catches it. A future test
+   of a verifier should use a non-uniform measure.
+3. **Dry-run seeds and sizes.** The registration listed 4,000,000 + i for every dry run. AC4's dry run used
+   4,000,000 + i (T_first), 5,000,000 + i (T_last) and 7,000,000 + i (ranked words), with 10,000 walks per tree and
+   1,000 words. Dry runs decide nothing.
+4. **AC1's control 2.** It failed on 82,114 of 82,115 synsets, as required. The exception is entity.n.01, whose w7 is
+   the single letter [0]. An associate g·u left-divides exactly the quaternions g does, so a one-letter word still
+   peels; on longer words the unit rotates the remainder and the peel fails.
+5. **AC1(d), read.** The registration's "the same when Node computes it from `data/wordnet_nouns_v1.js`" is checked by
+   comparing Node's SHA-256 with the Python run's SHA-256 of `noun_words`. Both are `80373c79…`.
