@@ -1,0 +1,104 @@
+# AC1–AC6: results
+
+Decided on 2026-12-10 under `../../../PREREGISTRATION.md` (registered the same day, in its own commit, before any code
+that tests the claims) and its Amendment 1 (the write-up's readings and errata). The order was: registration; the
+Python reference (`../../acref/`, `../../run_ac.py`); each claim's dry run; its decisive run. The JSON records are in
+this folder (`dry/` for the dry runs). `python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" check ac1 ac2 ac4 ac5 ac6`
+reruns every decisive run and compares it with its record, ignoring timings.
+
+| # | Claim | Verdict | Deciding numbers |
+| --- | --- | --- | --- |
+| AC1 | One quaternion certifies both addresses | **supported** | (a)–(f): 0 failures on 82,115 nouns; Node reproduces every hash |
+| AC2 | Fewer letters for wide families, not fewer bits | **(a) supported, (b) supported** | R_L = 119,103/141,458 = 0.8420 ≤ 0.85; R_B = 1.0180 ≥ 0.95 |
+| AC3 | The order of recording does not matter | **supported** | γ57 = γ75 on all 82,115; the 2,213 multi-parent synsets name both parents |
+| AC4 | Exact probabilities in the ledger | **supported** | (a) 1/82,115 for every synset in both trees; (b) 200,000 walks and (c) 10,000 ranked words verified exactly |
+| AC5 | The contained system mixes at the Ramanujan rate | **supported** | TV_max(8) = 0.0139, 0.0232, 0.0488 for q = 13, 17, 29 (< 0.05) |
+| AC6 | The second relation and human similarity | **inconclusive** | ρ(P) − ρ(F) = −0.0009 [−0.0269, 0.0213]; ρ(P) − ρ(C) = −0.0019 [−0.0264, 0.0200] |
+
+## AC1 · One quaternion certifies both addresses: supported
+
+- (a) primitive with norm 5^|w5| · 7^|w7|, (b) both peels exact with one candidate per step, (c) injective, (e) the
+  T_last prefix property: 0 failures each on the 82,115 noun synsets.
+- (d) and (f), in Node (`tests/ac_node.cjs`, on `abrahamic_core.js` 1.0.0 unchanged):
+  - L3's words computed from the pinned view `data/wordnet_nouns_v1.js` have the same SHA-256 as the Lexicon's
+    `noun_words`: `80373c79…`.
+  - The certificate list matches: `55ee97f0…`.
+- Words: |w5| ≤ 36 letters, |w7| ≤ 29. Certificate coordinates ≤ 81 bits. 0.64 ms per certificate in Python; Node
+  computes both lists and decodes them in 37 s.
+- w7's parent differs from w5's on exactly the 2,213 multi-parent synsets.
+- Controls, all failing as required:
+  - No rewrite (canon(A·B)): the 7-first peel misses w7 on all 82,115.
+  - The associate generator: fails on 82,114. The exception is entity.n.01, whose w7 is the single letter [0]. An
+    associate left-divides the same quaternions, so a one-letter word still peels.
+  - The zero-letter sector rule: 6,184 collisions.
+
+## AC2 · Fewer letters, not fewer bits: (a) supported, (b) supported
+
+- Over the 3,291 nodes with more than 5 children (54,147 child edges): R_L = 0.841967 (exact 119103/141458), which is
+  within 0.85 by a margin of 0.008. R_B = 1.017991.
+- The sector rule writes wide families' child indices in 16% fewer letters and about 2% more bits.
+- Wide families by size: 1,084 with 6–7 children, 1,811 with 8–25, 263 with 26–49, 97 with 50–125, 30 with 126–343,
+  5 with 344–625, and 1 larger.
+- Over all synsets (reported, not decided): the sector rule on T_first uses 0.8293 of L3's letters and 1.0027 of its
+  bits. The longest words are 36 (L3) and 31 (sector rule) letters.
+- Control m7 := m5: R_L = 1, failing (a) as required.
+- Dry run (verbs, no decision): R_L = 0.8898, R_B = 1.0758.
+
+## AC3 · The order of recording does not matter: supported
+
+- γ57 = γ75 on all 82,115 nouns. Node reproduces the γ75 list (`55ee97f0…`, the same list).
+- Before canon, B·Ã was ±A·B̃ on every synset: no other unit was ever needed.
+- For each of the 2,213 multi-parent synsets, w5 names its first pointer and w7 its last, and they differ.
+- Controls: canon(B·A) and canon(A·B) each differ from the certificate on all 82,115 synsets.
+
+## AC4 · Exact probabilities in the ledger: supported
+
+- (a) Every synset has probability exactly 1/82,115 under the subtree-size measure of each tree.
+- (b) 100,000 walks per tree. The verifier rebuilt both words from each record's certificate alone, found the same
+  synset through both tries, and recomputed p_rec exactly every time.
+  - Stopping depths ran from 0 to 19; 4 walks stopped at entity.n.01.
+  - χ² diagnostic over entity's 3 children (2 degrees of freedom, not decided): 2.58 (T_first) and 0.45 (T_last).
+- (c) 10,000 ranked words of length 1–40 were each decoded from q7(word) alone and recomputed exactly. The largest
+  denominator has 155 bits.
+- Controls:
+  - The float ledger differs from the exact value on every walk (200,000) and every word (10,000).
+  - The verifier with reversed children rejects 199,967 of 200,000 records (see Amendment 1, item 2).
+
+## AC5 · The contained system mixes at the Ramanujan rate: supported
+
+TV_max(t) for t = 0–12, exact rationals shown to 4 places:
+
+| q | n | t = 3 | 4 | 5 | 6 | 7 | **8** | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 | 2,184 (bipartite) | 0.9607 | 0.7612 | 0.2648 | 0.0985 | 0.0354 | **0.0139** | 0.0052 | 0.0019 |
+| 17 | 4,896 (bipartite) | 0.9825 | 0.8884 | 0.4429 | 0.1588 | 0.0631 | **0.0232** | 0.0083 | 0.0027 |
+| 29 | 12,180 | 0.9965 | 0.9754 | 0.8361 | 0.3488 | 0.1337 | **0.0488** | 0.0182 | 0.0068 |
+
+- t₀ = 6 for all three graphs. (a) holds at t = 3 and (b) at t = 8.
+- q = 29 passes by a margin of 0.0012, the case the registration called uncertain.
+- The first t with TV_max ≤ 0.25 is 6, 6 and 7; the first with TV_max ≤ 0.05 is 7, 8 and 8.
+- The simple random walk (reported) is slower. At t = 8 its TV is 0.0547 (q = 13), 0.0926 (q = 17) and 0.1604
+  (q = 29).
+- Control: the circulant ℤ/2184 with ±1…±4 has TV_max(8) = 0.9782, failing as required.
+
+## AC6 · The second relation and human similarity: inconclusive
+
+- On SL's 666 noun pairs: ρ(P) = 0.588981, ρ(F) = 0.589921, ρ(C) = 0.590872.
+- Word-level intervals (V = 751 words):
+  - ρ(P) − ρ(F) = −0.000940, interval [−0.026906, 0.021286];
+  - ρ(P) − ρ(C) = −0.001891, interval [−0.026442, 0.020017].
+  Neither lies above 0, and neither lies entirely at or below 0.
+- Row-bootstrap intervals (reported): [−0.0148, 0.0120] and [−0.0152, 0.0107].
+- P's score differs from C's on 144 pairs and from F's on 632.
+- Controls:
+  - Gold shuffled: the mean ρ over 20 permutations is 0.0060 (P), 0.0052 (F) and 0.0057 (C), all within the
+    0.0434 band.
+  - Words shuffled: ρ(F) − ρ(F_shuffled) = 0.5892, interval [0.4328, 0.7391], above 0.
+- Dry run on MEN's 2,005 noun–noun pairs (no decision): ρ(P) = 0.4046, ρ(F) = 0.4030, ρ(C) = 0.4059.
+
+**Reading.**
+- The second hierarchy adds no measurable similarity signal on SimLex's nouns at this sample size. The point
+  estimates are slightly negative.
+- L3's letter distance alone reaches ρ = 0.590 on these pairs.
+- The second factor is exact bookkeeping (AC1, AC3, AC4). Whether it carries meaning a lexicon can use is not shown
+  here.

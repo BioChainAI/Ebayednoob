@@ -1,0 +1,343 @@
+# The Abrahamic Cube: preregistration
+
+Registered 2026-12-10, before any code that tests these claims exists. The claims, instances, controls, metrics,
+decision rules and predictions below are fixed. A later change is recorded as a dated amendment at the end of this
+file, with its reason. Results computed before an amendment are reported under the rules in force when they ran.
+
+The analysis page (`analysis.html` §7) drafted AC1–AC6 in one line each and said they would be preregistered with
+thresholds, corpora and controls before any experiment. This file is that registration. Where it changes a draft, the
+change and its reason are given under "Changes from the draft".
+
+## What was known before registration
+
+- The hub's ledger (`tests/verify.cjs`, A1–A23, B1–B16, X1–X2) and `reference/contained.py`. These are about the cube,
+  the two trees and the quotients X(p, q) for q = 13, 17. They touch no WordNet synset, no similarity set and no walk
+  profile.
+- Counts on WordNet 3.0 nouns, made on 2026-12-10 to design the claims (counting only; no address, certificate,
+  probability, distance or score was computed): 82,115 noun synsets; 2,213 have two or more `@`/`@i` pointers
+  (2,134 have two, 63 three, 12 four, 3 five, 1 six); in 21,524 synsets the chain to the root through each node's
+  *last* pointer differs from the chain through its *first*; the last-pointer forest has one root (entity.n.01),
+  3,299 nodes with more than 5 children and at most 511 children; the first-pointer forest (L3's spanning tree) has
+  3,291 nodes with more than 5 children, 396 with more than 25, and at most 659.
+- The Hyperbolic Lexicon's own Stage-2 results on SimLex-999 (its L15) are public in this repository. They use its
+  H3, H2 and flat arms. None of the arms below has been scored on any set.
+
+## Claims under test
+
+| # | Claim | Kind | Track |
+| --- | --- | --- | --- |
+| AC1 | One integer quaternion certifies both addresses of every WordNet noun synset: the L3 word and a second, norm-7 word | exact | CPU + Node |
+| AC2 | The sector rule writes the child indices of wide families in fewer letters than L3, but not in fewer bits | exact (counts) | CPU |
+| AC3 | The certificate does not depend on which of the two relations is recorded first | exact | CPU + Node |
+| AC4 | Rational Markov measures on the trees give every generated entry an exact probability that a verifier holding only the ledger record reproduces | exact | CPU |
+| AC5 | The contained system mixes as the Ramanujan property predicts: the non-backtracking walk on X(7, q) is near uniform two steps after ⌈log₇ 8n⌉ | exact (rational) | CPU |
+| AC6 | On SimLex-999's nouns, distance in the product of the two trees tracks human similarity better than the L3 tree alone and better than the same construction without the second relation | statistical | CPU |
+
+## Fixed design inputs
+
+- **E1** The work lives in `Pages/Abrahamic Cube/`. It loads, unchanged and read-only: `abrahamic_core.js` 1.0.0 (Node);
+  the Hyperbolic Lexicon's Python reference (`Pages/Hyperbolic Lexicon/reference/lexicon`: `wordnet`, `address`,
+  `senses`, `stage2data`, `stats2`) and the Hyperbolic Oracles' `hpstep` (its `prng.Rng` and `problems`), imported
+  with `python3 -B -I` and an explicit `sys.path`.
+- **E2** Generators and letters. S5 is `P.GENS` = (1 + 2i, 1 − 2i, 1 + 2j, 1 − 2j, 1 + 2k, 1 − 2k), letters 0–5, inverse
+  c ↦ c xor 1 (as in L3). S7 is the cube's sectors 1–8 as letters 0–7: 2+i+j+k, 2+i−j+k, 2+i−j−k, 2−i+j+k, 2−i+j−k,
+  2−i−j−k, 2−i−j+k, 2+i+j−k, inverse s ↦ G(s + 1) − 1 with G(R) = ((6 − R) mod 8) + 1 (letters 0↔5, 1↔4, 2↔3, 6↔7).
+  q5(w) and q7(w) are the products of a word's letters, left to right.
+- **E3** The two trees on WordNet nouns. *T_first* is L3's spanning tree: each synset's parent is the first `@` or `@i`
+  pointer of its data line. *T_last* uses the last such pointer. Both have entity.n.01 as their only root. Children are
+  ordered by synset offset in both.
+- **E4** The words.
+  - w5(s) is L3's word, computed by `lexicon.address.noun_words(wn)`, unchanged.
+  - w7(s) is the *sector rule* on T_last. entity.n.01 sits at the word [0]. Child k of a node with c children takes
+    m = max(1, ⌈log₇ c⌉) letters: the m base-7 digits of k, most significant first. Each digit d chooses the d-th of
+    the 7 forward letters at the current word, that is the letters 0–7 in order without the inverse of the word's
+    last letter.
+  - w7f(s) is the same sector rule on T_first. It is used only by AC2 and by AC6's control arm.
+- **E5** Peeling. Peel_p(x, S) repeats, while p divides N(x): find the g ∈ S with ḡx ≡ 0 (mod p) in every coordinate,
+  require exactly one, record its letter and replace x by ḡx/p. It returns the letters, or fails at the first step with
+  zero or several candidates.
+- **E6** The certificate. With A = q5(w5(s)) and B = q7(w7(s)):
+  - prim(x) is x divided by the gcd of its coordinates.
+  - B̃ is the 7-part of the 7-first factorization of prim(Ā·B·A): Peel_7 on it with S7, multiplied back in order.
+  - Ã is the 5-part of the 5-first factorization of prim(B̄·A·B): Peel_5 with S5, multiplied back.
+  - canon(x) is the lexicographically greatest of the eight coordinate tuples x·u, u ∈ {±1, ±i, ±j, ±k}.
+  - γ57(s) = canon(A·B̃) and γ75(s) = canon(B·Ã). The certificate is γ(s) = γ57(s).
+  Reading: x ↦ x·o is the action on the base vertices o5 of the 6-regular tree and o7 of the 8-regular tree. A norm-7
+  quaternion fixes o5 and a norm-5 one fixes o7, so A·B̃ sends (o5, o7) to (A·o5, B·o7): the pair of addresses.
+- **E7** Distances. The letter distance between two words of one tree is |u| + |v| − 2·|common prefix of u and v|.
+  The product distance is the sum of the two trees' letter distances (the ℓ1 metric of T6 × T8).
+- **E8** Authority. Exact claims are decided by the Python reference (`reference/acref/`, written after this
+  registration). Node reproduces AC1's and AC3's certificate lists by SHA-256 before either is shown as holding in the
+  browser.
+
+## Common rules
+
+- **Exact claims** are all-or-nothing. A claim is **supported** if every case passes and **refuted** by any single
+  failure, which is recorded as a counterexample.
+- **Controls.** Every test has at least one control, a deliberately broken variant that must show its weakness on at
+  least one case. If a control passes, the test is **void**, the claim stays open, and the test is repaired by
+  amendment.
+- **Randomness.** The shared generator `hpstep.prng.Rng` (= `hyperbolic_core.js` `Rng`). Seeds:
+  - AC4: walks on T_first 1,000,000 + i; walks on T_last 2,000,000 + i; ranked words 3,000,000 + i;
+  - dry runs: 4,000,000 + i;
+  - AC6: gold permutations 6,000 + i; the word-permutation control 6,100.
+  Bootstrap intervals use the Lexicon's `stats2` (numpy `default_rng(7)`, 10,000 resamples, 95% percentile).
+- **Dry runs.**
+  - AC1–AC4 dry-run on WordNet's verb forest: its roots hang under a virtual root at [1] in both rules, as in the
+    Lexicon's verb forest.
+  - AC5 dry-runs on q = 5.
+  - AC6 dry-runs on MEN's noun–noun pairs with the arms only, no decision.
+  Dry runs fix code, never a threshold.
+- **Reporting.** Every case and cell is reported. Nothing is dropped after a run.
+
+## Shared instances
+
+- **WordNet 3.0**, pinned exactly as in the Lexicon's preregistration: nltk_data `wordnet.zip`, SHA-256
+  `cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59`, `reference/golden/make_wordnet_v1.cjs --check`.
+- **SimLex-999**, pinned as in the Lexicon's `reference/golden/stage2_pins_v1.json` (`simlex`: SHA-256
+  `ca00ff8515a36cde32d13c2b83def23f5a167b67db93ebfcfb7dae039ba22c0b`, 44,050 bytes). SL is its 666 rows with POS `N`,
+  all covered in the 82,115 nouns. The gold is the `SimLex999` column. Senses are `lexicon.senses.senses(w, U_full)`.
+- **MEN** (dry run only), pinned the same way (`men`), its noun–noun rows as the Lexicon's L15 reads them.
+
+---
+
+## AC1 · One quaternion certifies both addresses
+
+**Claim.** For every WordNet 3.0 noun synset s:
+- (a) γ(s) is primitive and N(γ(s)) = 5^|w5(s)| · 7^|w7(s)|;
+- (b) Peel_5(γ(s), S5) returns exactly w5(s), and Peel_7(γ(s), S7) returns exactly w7(s), each with exactly one
+  candidate at every step;
+- (c) γ is injective on the 82,115 synsets;
+- (d) w5 is L3's word list: the SHA-256 of the list (`lexicon.address.words_sha256`) is the same when Node computes
+  it from `data/wordnet_nouns_v1.js` with the L3 rule;
+- (e) u is a T_last-ancestor of v exactly when w7(u) is a proper prefix of w7(v);
+- (f) Node computes the same certificate list, compared by the SHA-256 of its canonical text (one line per synset in
+  offset order: `offset a b c d`).
+
+**Instances.** All 82,115 noun synsets.
+
+**Metric.** Failures of each of (a)–(f). Reported:
+- the distributions of |w5|, |w7| and the certificate's coordinate bits;
+- the synsets where w7's parent differs from w5's (expected: the 2,213 multi-parent synsets);
+- milliseconds per certificate in Python and Node.
+
+**Controls that must fail.**
+1. *No rewrite:* canon(A·B) in place of γ. Peel_7 must fail to return w7(s) on at least one synset.
+2. *An associate generator:* S7 with 2+i+j+k replaced by its associate (2+i+j+k)·i = −1+2i+j−k. Peel_7 must fail on at
+   least one synset.
+3. *Zero-letter sector rule:* m = ⌈log₇ c⌉ without max(1, ·). It must break the injectivity of w7.
+
+**Decision.** Exact and all-or-nothing on (a)–(f); void if a control passes.
+
+**Prediction.** Supported.
+- A product of a primitive quaternion of norm 5^a and one of norm 7^b is primitive: 5 cannot divide it because the
+  norm-7^b factor is invertible mod 5, and likewise for 7. So it has a factorization for each order of the primes,
+  unique up to unit migration (Hurwitz; Conway and Smith, *On Quaternions and Octonions*, ch. 5).
+- S5 and S7 hold exactly one Lipschitz representative of each left-associate class, so each peel step has exactly
+  one candidate.
+- The 7-first peel returns w7 because γ75 = γ57·u for a unit u. Both send (o5, o7) to (A·o5, B·o7), and an element
+  fixing both base vertices with norm 1 is a unit.
+- Control 1 should fail on most multi-parent synsets.
+
+## AC2 · Fewer letters for wide families, not fewer bits
+
+**Claim.** Over the nodes v of T_first with c_v > 5 children (3,291 nodes), with m5(c) = max(1, ⌈log₅ c⌉) and
+m7(c) = max(1, ⌈log₇ c⌉):
+- (a) *letters:* R_L = Σ c_v·m7(c_v) / Σ c_v·m5(c_v) ≤ 0.85;
+- (b) *bits:* R_B = R_L · log₂7 / log₂5 ≥ 0.95. A letter of the sector tree carries log₂ 7 bits, a letter of L3's tree
+  log₂ 5.
+
+**Instances.** T_first, as counted by the Python reference. m5 and m7 are computed in integers: the least m ≥ 1 with
+base^m ≥ c.
+
+**Metric.** R_L and R_B as exact fractions (R_B reported to 6 decimals; its decision compares
+R_L·log₂7 ≥ 0.95·log₂5 in binary64 with a margin report). Reported:
+- the same two ratios over all 82,115 synsets, Σ|w7f| / Σ|w5|;
+- the histogram of c over the wide nodes;
+- the longest words.
+
+**Control that must fail.** m7 := m5 (the base not changed) must give R_L = 1 and fail (a).
+
+**Decision.** (a) and (b) are decided separately: each is supported if its inequality holds, refuted otherwise.
+
+**Prediction.**
+- (a) Uncertain. The continuous ratio ln 5 / ln 7 = 0.827 is just below 0.85, but ceilings move it. Families of 6–7
+  children halve their letters, while families of 8–25 keep 2 letters in both.
+- (b) Uncertain, leaning supported. Changing the base creates no information, but base 5 wastes more of its last
+  letter for some c (c = 6 takes 4.64 bits in L3 and 2.81 in the sector tree). If 6- and 7-child families dominate,
+  (b) is refuted and the sector rule saves bits where L3 rounds badly.
+
+## AC3 · The order of recording does not matter
+
+**Claim.** For every noun synset s:
+- (a) γ57(s) = γ75(s): the certificate built by recording the L3 path first equals the one built by recording the
+  second relation first;
+- (b) for each of the 2,213 multi-parent synsets, the parent named by w5(s) through L3's trie is its first pointer, the
+  parent named by w7(s) through T_last's trie is its last pointer, and the two differ;
+- (c) Node computes the same γ75 list, compared by SHA-256 as in AC1(f).
+
+**Instances.** All 82,115 noun synsets; (b) on the 2,213.
+
+**Metric.** Failures of (a)–(c). Reported: on how many synsets γ75 needed a unit other than ±1 before canon; on how many
+the unrewritten products differ.
+
+**Controls that must fail.**
+1. canon(B·A) must differ from γ57 on at least one synset.
+2. canon(A·B) must differ from γ57 on at least one synset.
+
+**Decision.** Exact and all-or-nothing; void if a control passes.
+
+**Prediction.** Supported, by AC1's argument. Both controls fail on many synsets: neither plain product is the
+certificate.
+
+## AC4 · Exact probabilities in the ledger
+
+**Claim.**
+- (a) Under the subtree-size measure on each tree, every noun synset has probability exactly 1/82,115. The measure
+  works as follows. s(v) is the number of synsets in v's subtree. At v the walk stops with probability 1/s(v), or
+  moves to child c with probability s(c)/s(v).
+- (b) *Walks.* 100,000 walks are run on T_first and 100,000 on T_last.
+  - At each node v, r = Rng.below(s(v)). r = 0 stops the walk. Otherwise the walk takes the child whose cumulative
+    range of s(c) values, in offset order, contains r − 1.
+  - The generator writes one record per walk: γ(s) of the synset where it stopped, the tree's name, and p_rec, the
+    product of the chosen transition probabilities multiplied as exact fractions during the walk.
+  - A verifier holding only the record peels γ to (w5, w7), maps both words to synsets through the two tries,
+    requires that they name the same synset, and recomputes the probability along the decoded path. It must equal
+    p_rec exactly.
+- (c) *Ranked measure.* On the sector tree, the first letter has weights 8, 7, …, 1 over 36 for letters 0–7. Each later
+  letter has weights 7, 6, …, 1 over 28 for the 7 forward letters in letter order.
+  - 10,000 words are drawn with lengths 1 + Rng.below(40), the letters by Rng.below over the integer weights. The
+    generator records q7(word) and the exact probability.
+  - The verifier peels q7(word) with S7 alone and recomputes the probability. It must match.
+
+**Instances.** As stated; the seeds of the common rules.
+
+**Metric.** Failures of (a)–(c). Reported:
+- the depth distribution of the walks;
+- a χ² diagnostic of the stops over the 25 depth-1 subtrees (not decided);
+- the largest denominator in (c).
+
+**Controls that must fail.**
+1. *A float ledger:* p_rec multiplied in binary64 and then converted exactly must differ from the exact value on at
+   least one walk of (b) and one word of (c).
+2. *A verifier with children in reverse offset order* must mismatch on at least one walk.
+
+**Decision.** Exact and all-or-nothing; void if a control passes.
+
+**Prediction.** Supported: (a) is a telescoping product, and (b) and (c) follow from AC1 and from B8 of the ledger.
+
+## AC5 · The contained system mixes at the Ramanujan rate
+
+**Claim.** For q ∈ {13, 17, 29}, build X(7, q) as `reference/contained.py` does: 2,184, 4,896 and 12,180 vertices, the
+first two bipartite on PGL₂(F_q) and the third on PSL₂(F₂₉).
+- The non-backtracking walk runs on the 8n directed states (v, s). From (v, s) it moves to one of the 7 states
+  (v·s, t) with t ≠ inv(s), each with probability 1/7.
+- TV(t) is the total variation distance after t steps, from a start state (identity, s₀), to the uniform distribution
+  on the states it can occupy at time t. For a bipartite graph, that is the 4n states whose vertex lies on the side of
+  parity t; otherwise all 8n. TV_max(t) is the largest over the 8 starts s₀.
+- With t₀ = ⌈log₇(8n)⌉ (6 for all three graphs):
+  - (a) TV_max(t₀ − 3) > 0.5;
+  - (b) TV_max(t₀ + 2) < 0.05.
+
+**Instances.** The three graphs. Exact path counts (integers), and TV as an exact rational.
+
+**Metric.** TV_max(t) for t = 0…12, exact, printed to 6 decimals. Reported:
+- the first t with TV_max ≤ 0.25 and the first with TV_max ≤ 0.05;
+- the simple random walk's profile measured the same way, on vertices.
+
+**Control that must fail.** The 8-regular circulant Cayley graph of ℤ/2184 with generators ±1, ±2, ±3, ±4, under the
+same non-backtracking walk and measure, must have TV_max(8) ≥ 0.05.
+
+**Decision.** Supported if (a) and (b) hold for every q; refuted by any failure; void if the control passes.
+
+**Prediction.**
+- (a) holds by counting: 7³ = 343 states are reachable at t = 3, far fewer than any class.
+- (b) Supported for q = 13 and 17; uncertain for q = 29. The Ramanujan bound gives
+  TV(t) ≲ ½·7^(−(t − log₇ M)/2) on M states, before polynomial factors. At t = 8 that is about 0.02 (q = 13), 0.03
+  (q = 17) and 0.065 (q = 29).
+- The source of the location is Lubetzky and Peres, *Cutoff on all Ramanujan graphs*, GAFA 2016: the
+  non-backtracking walk's cutoff is at log_{d−1}(dn).
+
+## AC6 · The second relation and human similarity
+
+**Claim.** On SL (666 SimLex-999 noun pairs), with each pair read by the maximum over its sense pairs of
+−(a distance) (Sym), let ρ(X) be Spearman's ρ of arm X against the gold:
+- **P** (product): the letter distance of w5 plus the letter distance of w7;
+- **F** (L3 alone): the letter distance of w5;
+- **C** (no second relation): the letter distance of w5 plus that of w7f (the sector rule on T_first).
+
+The claim is that P beats both: ρ(P) − ρ(F) > 0 and ρ(P) − ρ(C) > 0.
+
+**Instances.** SL and its gold as pinned. Senses in U_full.
+
+**Metric.** ρ on exact tie-class codes (`lexicon.stats2.rho`). The paired differences have word-level intervals
+(`lexicon.stats2.ci_rho`, seed 7, 10,000 resamples). Reported:
+- the row-bootstrap intervals (`ci_rho_rows`);
+- the number of SL pairs whose P and C scores differ;
+- ρ of each arm;
+- the dry run on MEN (not decided).
+
+**Controls that must fail.** If either fails as required, AC6 is void.
+1. *Gold shuffled.* For each arm, the 20 gold permutations `lexicon.stats2.permute_rows(gold, 6000 + i)` give
+   |mean ρ| ≤ 5/√(20·665) = 0.0434 (`gold_band_holds`).
+2. *Words shuffled.* The w5 words permuted among the 82,115 synsets by `Rng(6100).shuffle`, read as F. The interval of
+   ρ(F) − ρ(F_shuffled) must lie above 0, or SL does not see the tree.
+
+**Decision.** Supported if both intervals, ρ(P) − ρ(F) and ρ(P) − ρ(C), lie above 0. Refuted if either lies entirely
+at or below 0. Inconclusive otherwise.
+
+**Prediction.** Inconclusive is most likely.
+- A quarter of the nouns change their root chain in T_last, but a pair's score changes only when its best sense pair
+  sits under a multi-parent node.
+- Adding a second, mostly identical tree also rescales the scores.
+- A refutation against C is possible if the second relation adds noise.
+- This is the one claim that decides whether the second factor adds anything to a lexicon beyond exact bookkeeping.
+
+## Changes from the draft
+
+- **AC1.** The draft asked that the pair decode "from the quaternion pair alone". The pair of words already does that
+  (B8). The registered claim is stronger: one quaternion certifies both words, through both factorization orders.
+- **AC2.** The draft compared digits only. Letters of the two trees carry different bits, so (b) adds the bit ratio.
+  Without it a "shorter" address could be longer in bits.
+- **AC3.** "Identical address under both recording orders" is made exact as γ57 = γ75. The plain products in either
+  order are the controls, because they are not order-independent.
+- **AC4.** The registration adds the WordNet measure and the verifier's view. The ledger record is the certificate,
+  never the path.
+- **AC5.** On the bipartite graphs the walk is periodic, so the distance is taken to the uniform distribution on the
+  reachable parity class. The thresholds and t₀ = ⌈log₇ 8n⌉ are the draft's.
+- **AC6.** The draft scored "held-out WordNet glosses" by "a Markov measure fitted on the product tree". A tree measure
+  scores synsets, not text, so that test was not well defined. The registered test asks the same question, whether
+  the second factor adds information a lexicon can use, on human similarity. It uses a pinned set, arms without
+  fitted parameters, and a control arm that isolates the second relation.
+
+## What none of this decides
+
+- Whether the cube's geometry places words by meaning. Every address here comes from WordNet's hierarchy.
+- Whether a learned model benefits from product addresses. A learned model would need its own registration.
+- Whether the torsional pump's holonomy is the lattice's torsion (analysis §5, a correspondence).
+
+## Amendments
+
+### Amendment 1 · 2026-12-10, write-up: readings and errata
+
+Written after every decisive run, which ran under the registration as committed. No threshold, instance or arm was
+changed. It records readings the code had to make and three errors in the registration's reported diagnostics. The
+results are in `reference/results/ac/RESULTS.md`.
+
+1. **AC4's χ² diagnostic.** The registration said "the 25 depth-1 subtrees". That was wrong: entity.n.01 has 3 children
+   in both trees (physical_entity, abstraction, thing). The diagnostic was computed over those 3. It is reported and
+   decides nothing.
+2. **AC4's control 2, read.** "A verifier with children in reverse offset order" is read as a verifier whose
+   word-to-synset tables are built from the trees with each child list reversed. "Mismatch" is read as rejecting the
+   record or recomputing a different value. It rejected 199,967 of 200,000 records, because the two words then name
+   different synsets. Under a measure where every synset has the same mass, as (a) proves for this one, recomputing
+   the probability alone cannot see a wrong tree. The cross-check of the two words is what catches it. A future test
+   of a verifier should use a non-uniform measure.
+3. **Dry-run seeds and sizes.** The registration listed 4,000,000 + i for every dry run. AC4's dry run used
+   4,000,000 + i (T_first), 5,000,000 + i (T_last) and 7,000,000 + i (ranked words), with 10,000 walks per tree and
+   1,000 words. Dry runs decide nothing.
+4. **AC1's control 2.** It failed on 82,114 of 82,115 synsets, as required. The exception is entity.n.01, whose w7 is
+   the single letter [0]. An associate g·u left-divides exactly the quaternions g does, so a one-letter word still
+   peels; on longer words the unit rotates the remainder and the peel fails.
+5. **AC1(d), read.** The registration's "the same when Node computes it from `data/wordnet_nouns_v1.js`" is checked by
+   comparing Node's SHA-256 with the Python run's SHA-256 of `noun_words`. Both are `80373c79…`.
