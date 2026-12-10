@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeta Energy System — Hoard (2026i) Geometric Engine &amp; Torsional Markov Pump</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- KaTeX for Exact Mathematical Formula Rendering in HUD & Panels -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- =================================================================== -->
+    <!-- UPGRADED GLSL SHADERS: C_3 FOURIER SPLIT + SPINOR SPREAD s_k + ZETA -->
+    <!-- =================================================================== -->
+    <script type="x-shader/x-vertex" id="vertexShaderTube">
+        uniform float uTime;
+        uniform float uScale;
+        uniform float uLobeOffset;
+        uniform float uSpread;       // Exact rational spread s_k = sin^2(k*pi/4) in {0, 0.5, 1}
+        uniform float uGoldenBoost;  // {4,3,5} Golden cell half-width a = phi^(-3/2) = 0.485868
+        uniform float uSpikes[10];
+        varying float vScalarEnergy;
+        varying vec2 vUv;
+        varying vec3 vPhaseEnergies;
+        varying float vSpread;
+
+        #define PI 3.14159265359
+
+        // 30-Wheel Prime-Weighted Dirichlet/Zeta Proposer (Hoard 2026e/i)
+        float getZetaPrimeWheel(float t) {
+            float sum = 0.0;
+            float primes[10];
+            primes[0] = 1.0;  primes[1] = 2.0;  primes[2] = 3.0;  primes[3] = 5.0;  primes[4] = 7.0;
+            primes[5] = 11.0; primes[6] = 13.0; primes[7] = 17.0; primes[8] = 19.0; primes[9] = 23.0;
+            for(int i = 0; i < 10; i++) {
+                float p = primes[i];
+                sum += (1.0 / sqrt(p)) * cos(t * log(p));
+            }
+            return sum;
+        }
+
+        void main() {
+            vUv = uv;
+            vSpread = uSpread;
+            float t = (uv.x * 50.0) - (uTime * 8.0);
+            float branchPhase = uLobeOffset * (2.0 * PI / 3.0) * 15.915494;
+            float baseT = t + branchPhase;
+
+            float p1 = getZetaPrimeWheel(baseT);
+            float p2 = getZetaPrimeWheel(baseT + 20.94395);
+            float p3 = getZetaPrimeWheel(baseT + 41.88790);
+
+            float spikeSum = 0.0;
+            for(int i = 0; i < 10; i++) {
+                float delta = t - uSpikes[i];
+                spikeSum += 4.0 * exp(-delta * delta * 0.2);
+            }
+
+            float envelopeGain = 0.65 + 0.35 * uSpread;
+            float scalar = ((p1 + p2 + p3) / 3.0 + spikeSum) * envelopeGain;
+            vScalarEnergy = scalar * uScale;
+            vPhaseEnergies = vec3(p1, p2, p3);
+
+            vec3 pos = position;
+            float expansion = 1.0 + (vScalarEnergy * 0.22 * (1.0 + uGoldenBoost * 0.4));
+            pos += normal * (expansion - 1.0) * 0.5;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+    </script>
+
+    <script type="x-shader/x-fragment" id="fragmentShaderTube">
+        uniform float uTime;
+        uniform float uOpacityMod;
+        varying float vScalarEnergy;
+        varying vec3 vPhaseEnergies;
+        varying vec2 vUv;
+        varying float vSpread;
+        #define PI 3.14159265359
+
+        void main() {
+            float angle = vUv.y * 2.0 * PI;
+            float spiral = vUv.x * 30.0 - uTime * 5.0;
+            float l1 = smoothstep(0.78, 1.0, sin(angle + spiral));
+            float l2 = smoothstep(0.78, 1.0, sin(angle + spiral + 2.0 * PI / 3.0));
+            float l3 = smoothstep(0.78, 1.0, sin(angle + spiral + 4.0 * PI / 3.0));
+
+            vec3 internalColor = vec3(0.0);
+            internalColor += vec3(1.0, 0.25, 0.2) * l1 * (0.5 + 0.5 * vPhaseEnergies.x);
+            internalColor += vec3(0.15, 0.95, 0.45) * l2 * (0.5 + 0.5 * vPhaseEnergies.y);
+            internalColor += vec3(0.25, 0.55, 1.0) * l3 * (0.5 + 0.5 * vPhaseEnergies.z);
+
+            float scalarIntensity = smoothstep(-1.0, 3.0, vScalarEnergy);
+            vec3 apexGlow = mix(vec3(0.0, 0.12, 0.24), vec3(0.95, 0.72, 0.2), vSpread * 0.45);
+            vec3 shellColor = mix(apexGlow, vec3(0.45, 0.85, 1.0), scalarIntensity);
+
+            vec3 finalColor = internalColor + shellColor * 0.45;
+            float alpha = (0.55 + 0.15 * vSpread) * uOpacityMod;
+            alpha += (l1 + l2 + l3) * 0.2;
+            gl_FragColor = vec4(finalColor, alpha);
+        }
+    </script>
+
+    <!-- SHELL SHADERS -->
+    <script type="x-shader/x-vertex" id="vertexShaderShell">
+        varying vec2 vUv;
+        void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    </script>
+    <script type="x-shader/x-fragment" id="fragmentShaderShell">
+        uniform float uTime;
+        uniform float uScale;
+        uniform float uRotation;
+        uniform float uSpread;
+        uniform float uSpikes[10];
+        uniform float uOpacityMod;
+        varying vec2 vUv;
+        #define PI 3.14159265359
+
+        float getZetaReal_F(float t) {
+            float sum = 0.0;
+            for(float n = 1.0; n <= 10.0; n++) sum += (1.0 / sqrt(n)) * cos(t * log(n));
+            return sum;
+        }
+        void main() {
+            float angle = vUv.x * PI * 2.0;
+            float t = (vUv.y * 50.0) - (uTime * 8.0);
+            float combinedEnergy = 0.0;
+            for(int i = 0; i < 3; i++) {
+                float lobeAngle = (float(i) / 3.0) * PI * 2.0;
+                float currentAngle = lobeAngle + uRotation;
+                float diff = abs(mod(angle - currentAngle + PI, PI * 2.0) - PI);
+                float beam = exp(-diff * diff * 5.0);
+                float zeta = getZetaReal_F(t + (float(i) * 20.94395));
+                float spike = 0.0;
+                for(int k = 0; k < 10; k++) {
+                    float d = t - uSpikes[k];
+                    spike += 4.0 * exp(-d * d * 0.2);
+                }
+                combinedEnergy += smoothstep(0.5, 3.0, (zeta + spike) * uScale) * beam;
+            }
+            vec3 color = vec3(0.0, 0.02, 0.05);
+            vec3 patCol = mix(vec3(0.35, 0.7, 1.0), vec3(1.0, 0.8, 0.3), uSpread * 0.6);
+            if(combinedEnergy > 0.8) patCol = vec3(1.0, 1.0, 0.85);
+            color += patCol * combinedEnergy;
+            float grid = smoothstep(0.98, 1.0, sin(vUv.x * 24.0 * PI)) + smoothstep(0.98, 1.0, sin(vUv.y * 72.0));
+            color += vec3(0.14, 0.2, 0.28) * grid;
+            gl_FragColor = vec4(color, (0.18 + combinedEnergy * 0.78) * uOpacityMod);
+        }
+    </script>
+
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #05070c; color: #e2e8f0; font-family: 'Segoe UI', system-ui, monospace; }
+        h1 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 0 12px rgba(0, 255, 255, 0.45); }
+        button.action-btn {
+            background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(34, 211, 238, 0.6);
+            color: #67e8f9; padding: 6px 9px; border-radius: 6px; cursor: pointer;
+            font-size: 0.7rem; font-weight: 600; width: 100%; margin-top: 6px;
+            transition: all 0.18s; text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        button.action-btn:hover { background: #22d3ee; color: #05070c; }
+        .param-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        label { font-size: 10px; text-transform: uppercase; color: #7dd3fc; font-weight: 600; }
+        input[type=range] { width: 100%; accent-color: #22d3ee; cursor: pointer; }
+
+        /* Floating Window Dock (Re-Open / Focus / Reset Windows) */
+        #window-dock {
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            background: rgba(8, 13, 23, 0.92); border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 999px; padding: 5px 12px; z-index: 60;
+            backdrop-filter: blur(14px); box-shadow: 0 8px 25px rgba(0,0,0,0.75);
+        }
+        .dock-btn {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(71, 85, 105, 0.6);
+            color: #94a3b8; font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700;
+            padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .dock-btn:hover { border-color: #38bdf8; color: #f8fafc; }
+        .dock-btn.open {
+            background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.65);
+            color: #67e8f9;
+        }
+        .dock-btn.collapsed {
+            background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.65);
+            color: #fcd34d;
+        }
+        .dock-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        /* Universal Movable & Collapsible Window Frame */
+        .floating-win {
+            position: absolute; background: rgba(8, 13, 23, 0.94);
+            border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px;
+            backdrop-filter: blur(16px); display: none; flex-direction: column;
+            z-index: 20; box-shadow: 0 12px 38px rgba(0,0,0,0.85);
+        }
+        .floating-win.active { display: flex; }
+        .floating-win.collapsed .win-body,
+        .floating-win.collapsed .win-tabs { display: none !important; }
+        .floating-win.collapsed {
+            height: auto !important; min-height: 0 !important; resize: none !important;
+        }
+        .panel-header {
+            padding: 8px 12px; border-bottom: 1px solid #1e293b;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            cursor: move; user-select: none; flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.65); border-radius: 10px 10px 0 0;
+        }
+        .floating-win.collapsed .panel-header {
+            border-bottom: none; border-radius: 10px;
+        }
+        .win-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .win-ctrl-btn {
+            width: 22px; height: 22px; border-radius: 5px;
+            background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(71, 85, 105, 0.6);
+            color: #cbd5e1; font-size: 13px; font-weight: bold; line-height: 1;
+            cursor: pointer; display: grid; place-items: center; transition: all 0.15s;
+        }
+        .win-ctrl-btn:hover { background: #38bdf8; color: #05070c; border-color: #38bdf8; }
+        .win-ctrl-btn.close-btn:hover { background: #f43f5e; color: #fff; border-color: #f43f5e; }
+
+        /* Window Internal Tabs */
+        .win-tabs {
+            display: flex; gap: 4px; padding: 6px 10px;
+            background: rgba(6, 9, 17, 0.92); border-bottom: 1px solid #1e293b;
+            flex-shrink: 0; flex-wrap: wrap;
+        }
+        .win-tab-btn {
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.7);
+            color: #94a3b8; font-family: 'Consolas', monospace; font-size: 10px; font-weight: 600;
+            padding: 4px 8px; border-radius: 5px; cursor: pointer; transition: all 0.15s;
+        }
+        .win-tab-btn:hover { color: #e2e8f0; border-color: #64748b; }
+        .win-tab-btn.active {
+            background: rgba(34, 211, 238, 0.2); border-color: rgba(34, 211, 238, 0.7);
+            color: #67e8f9; font-weight: 700;
+        }
+        .win-tab-pane { display: none; }
+        .win-tab-pane.active { display: block; }
+
+        /* Specific Window Geometries */
+        #info {
+            top: 56px; left: 14px; width: 315px;
+            max-height: calc(100vh - 140px); overflow: hidden;
+        }
+        #info .win-body { padding: 12px; overflow-y: auto; }
+
+        #sequencer-bar {
+            bottom: 14px; left: 50%; transform: translateX(-50%);
+            width: min(920px, 95vw); z-index: 30;
+        }
+        .seq-top-row { display: flex; gap: 10px; align-items: center; padding: 8px 14px; }
+        .seq-btn {
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid #334155; background: #0f172a; color: #22d3ee;
+            font-weight: bold; cursor: pointer; display: grid; place-items: center;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .seq-btn:hover { background: #22d3ee; color: #05070c; box-shadow: 0 0 10px #22d3ee; }
+        .seq-slider-container { flex: 1; position: relative; }
+        .seq-slider { width: 100%; accent-color: #f59e0b; cursor: pointer; }
+        .speed-preset-group {
+            display: flex; align-items: center; gap: 3px;
+            background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 7px; padding: 3px; flex-shrink: 0;
+        }
+        .speed-preset-btn {
+            background: transparent; border: 1px solid transparent; color: #94a3b8;
+            font-family: 'Consolas', monospace; font-size: 10px; font-weight: 600;
+            padding: 3px 6px; border-radius: 5px; cursor: pointer; transition: all 0.15s;
+        }
+        .speed-preset-btn:hover { color: #e2e8f0; background: rgba(51, 65, 85, 0.5); }
+        .speed-preset-btn.active {
+            background: rgba(34, 211, 238, 0.2); border-color: rgba(34, 211, 238, 0.6);
+            color: #67e8f9;
+        }
+        .pump-telemetry-row {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+            padding: 8px 14px 10px 14px;
+            font-family: 'Consolas', monospace; font-size: 10.5px;
+        }
+        .pump-pill {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 6px; padding: 4px 7px; display: flex; flex-direction: column;
+        }
+        .pump-pill-label { font-size: 9px; color: #94a3b8; text-transform: uppercase; }
+        .pump-pill-val { font-size: 11px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+
+        #spectrum-panel {
+            top: 56px; left: 342px; width: 490px; height: 680px;
+            max-height: calc(100vh - 140px); resize: both; overflow: hidden;
+            min-width: 380px; min-height: 360px;
+        }
+        #spectrum-panel .win-body { display: flex; flex-direction: column; flex: 1; overflow-y: auto; }
+
+        #slicer-panel {
+            top: 56px; right: 14px; width: 460px; height: 700px;
+            max-height: calc(100vh - 140px);
+            resize: both; overflow: hidden; min-width: 370px; min-height: 440px;
+        }
+        #slicer-panel .win-body { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+        .quat-section { padding: 10px 14px; background: #060911; border-bottom: 1px solid #1e293b; }
+        .quat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+        .quat-cell { text-align: center; background: #0f172a; padding: 6px; border-radius: 6px; border: 1px solid #1e293b; }
+        .quat-label { font-size: 9.5px; color: #94a3b8; font-weight: bold; display: block; }
+        .quat-val { font-family: monospace; font-size: 12px; color: #22d3ee; margin: 3px 0; display: block; font-weight: 700; }
+        .quat-bar-bg { width: 100%; height: 4px; background: #1e293b; border-radius: 2px; overflow: hidden; }
+        .quat-bar-fill { height: 100%; background: #22d3ee; width: 0%; transition: width 0.1s; }
+
+        .chart-grid { padding: 10px 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; }
+        .chart-box { background: #04070d; border: 1px solid #1e293b; border-radius: 6px; height: 112px; position: relative; padding-top: 14px; }
+        .chart-title { position: absolute; top: 3px; left: 6px; font-size: 9px; color: #94a3b8; text-transform: uppercase; font-family: monospace; }
+
+        #slicerCanvasContainer { flex: 1; background: #04070d; overflow: hidden; display: grid; place-items: center; position: relative; min-height: 210px; }
+        #slicerCanvas { width: 100%; height: 100%; display: block; }
+        .slicer-controls { padding: 10px 12px; background: rgba(6, 9, 17, 0.94); border-top: 1px solid #1e293b; flex-shrink: 0; }
+        .slicer-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+        .slicer-toggle { font-size: 10px; color: #93c5fd; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        .companion-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #1e293b; font-size: 11px; }
+        .companion-links a { color: #67e8f9; text-decoration: underline; text-underline-offset: 3px; padding: 3px 0; }
+        .companion-links a:hover { color: #cffafe; }
+        .companion-links a:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<!-- FLOATING WINDOW DOCK (RE-OPEN, EXPAND, OR RESET ANY WINDOW) -->
+<div id="window-dock">
+    <span class="text-[9.5px] font-mono uppercase text-slate-400 font-bold tracking-wider pr-1">Windows:</span>
+    <button type="button" id="dock-info" class="dock-btn open" onclick="dockClickWindow('info')" title="Toggle / Re-open Engine Control Deck">
+        <span class="dock-dot"></span><span>Controls</span>
+    </button>
+    <button type="button" id="dock-slicer-panel" class="dock-btn open" onclick="dockClickWindow('slicer-panel')" title="Toggle / Re-open Dual Cubic Slicer">
+        <span class="dock-dot"></span><span>Dual Slicer</span>
+    </button>
+    <button type="button" id="dock-spectrum-panel" class="dock-btn collapsed" onclick="dockClickWindow('spectrum-panel')" title="Toggle / Re-open Stream Spectrum & 64b Tile">
+        <span class="dock-dot"></span><span>64b Spectrum</span>
+    </button>
+    <button type="button" id="dock-sequencer-bar" class="dock-btn open" onclick="dockClickWindow('sequencer-bar')" title="Toggle / Re-open 720-Frame Pump Sequencer">
+        <span class="dock-dot"></span><span>720 Pump</span>
+    </button>
+    <div class="h-3.5 w-[1px] bg-slate-700 mx-0.5"></div>
+    <button type="button" class="dock-btn !text-amber-300 !border-amber-500/40 hover:!bg-amber-500 hover:!text-black" onclick="resetWindowLayout()" title="Restore default positions & expand all windows">
+        <span>Reset Layout</span>
+    </button>
+</div>
+
+<!-- ======================================================================= -->
+<!-- WINDOW 1: ENGINE CONTROL DECK & REGION ISOLATION CUSTOMIZER (#info)     -->
+<!-- ======================================================================= -->
+<div id="info" class="floating-win active">
+    <div class="panel-header">
+        <div>
+            <div class="flex items-center gap-1.5">
+                <h1>Zeta Geometric Engine</h1>
+                <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">2026i</span>
+            </div>
+            <p class="text-[9.5px] text-cyan-300/80 font-mono mt-0.5">$1+i$ Clock • $\{4,3,5\}$ • $\mathbb{R}^{4,1}$</p>
+        </div>
+        <div class="win-controls">
+            <button type="button" class="win-ctrl-btn" id="collapse-info" onclick="toggleCollapseWindow('info')" title="Collapse / Expand Window">–</button>
+            <button type="button" class="win-ctrl-btn close-btn" onclick="closeWindow('info')" title="Hide Window (Re-open from Top Dock)">×</button>
+        </div>
+    </div>
+
+    <div class="win-tabs" data-wingroup="info">
+        <button type="button" class="win-tab-btn active" onclick="switchWinTab('info', 'info-tab-wave', this)">Wave &amp; Boost</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('info', 'info-tab-layers', this)">3D Layers</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('info', 'info-tab-regions', this)">Region Views</button>
+    </div>
+
+    <div class="win-body">
+        <nav class="companion-links" aria-label="Zeta Energy hub and companion resources">
+            <a href="../../index.html">Zeta Energy hub</a>
+            <a href="index.html">Iteration overview</a>
+            <a href="../2026i-torsional-pump/simulation.html">Previous iteration</a>
+            <a href="../2026i-torsional-pump/explainers/mathematical-architecture.html">2026i explorer</a>
+            <a href="../2026i-torsional-pump/documents/zeta_energy_system_technical_monograph_hoard_2026i_15_lemmas_edition.pdf" target="_blank" rel="noopener" type="application/pdf">Monograph (PDF)</a>
+        </nav>
+        <!-- Tab 1A: Wave & Boost -->
+        <div id="info-tab-wave" class="win-tab-pane active space-y-2.5">
+            <div class="pb-2 border-b border-slate-800">
+                <label class="block mb-1 text-amber-300">Kinematics &amp; Topology Mode</label>
+                <select id="engineModeSelect" class="w-full bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded border border-cyan-500/40">
+                    <option value="exact2026" selected>2026i Exact: (1+i)ᵏ Clock + {4,3,5} Boost</option>
+                    <option value="legacy2025">Legacy 2025: 8-Phase Linear Breath</option>
+                </select>
+            </div>
+
+            <div>
+                <div class="param-row">
+                    <label>Wave Amplitude ($u_{\text{scale}}$)</label>
+                    <span id="ampVal" class="text-xs font-mono text-cyan-300">0.8</span>
+                </div>
+                <input type="range" id="ampSlider" min="0" max="2" step="0.1" value="0.8">
+            </div>
+
+            <div>
+                <div class="param-row">
+                    <label>Golden Rapidity ($\cosh\vartheta = \varphi$)</label>
+                    <span id="boostVal" class="text-xs font-mono text-amber-300">1.00× (a=0.486)</span>
+                </div>
+                <input type="range" id="boostSlider" min="0" max="2" step="0.05" value="1.0">
+            </div>
+
+            <div>
+                <div class="param-row">
+                    <label>Spin Ratio ($720 = 90 \times 8$)</label>
+                    <span id="spinValDisplay" class="text-xs font-mono text-emerald-300">1.0 (90×8 cycles)</span>
+                </div>
+                <input type="range" id="spinSlider" min="0.1" max="3" step="0.1" value="1.0">
+            </div>
+
+            <div>
+                <div class="param-row">
+                    <label>Frame Speed ($60\text{ fps} = 1\times$)</label>
+                    <span id="frameSpeedVal" class="text-xs font-mono text-cyan-300">60 fps (1.00×)</span>
+                </div>
+                <input type="range" id="frameSpeedSlider" min="1" max="180" step="1" value="60">
+            </div>
+
+            <button class="action-btn" id="injectBtn">Inject Soliton Spike (Center)</button>
+        </div>
+
+        <!-- Tab 1B: 3D Layers Customizer -->
+        <div id="info-tab-layers" class="win-tab-pane space-y-2.5 text-[10.5px] font-mono">
+            <div class="text-amber-300 font-bold uppercase text-[10px] border-b border-slate-800 pb-1">
+                Customize 3D Scene Substructures
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 text-slate-300">
+                <label class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800 cursor-pointer">
+                    <span>$\{4,3,5\}$ Golden Klein Cell $[-a,a]^3$</span>
+                    <input type="checkbox" id="chkGoldenCell" checked>
+                </label>
+                <label class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800 cursor-pointer">
+                    <span>$\mu_9$ Tetrahedral Wheel $\Delta_0, \Delta_1, \Delta_2$</span>
+                    <input type="checkbox" id="chkTetraWheel" checked>
+                </label>
+                <label class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800 cursor-pointer">
+                    <span>$3\times 3\times 3$ Cubic Lattice Grid</span>
+                    <input type="checkbox" id="chkCubicGrid" checked onchange="applyRegionIsolation()">
+                </label>
+                <label class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800 cursor-pointer">
+                    <span>Outer 8 Surrounding Zeta Streams</span>
+                    <input type="checkbox" id="chkOuterStreams" checked onchange="applyRegionIsolation()">
+                </label>
+                <label class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800 cursor-pointer">
+                    <span>3D Inter-Slice Laser Bridges</span>
+                    <input type="checkbox" id="chk3dBridges" checked>
+                </label>
+            </div>
+            <div class="pt-1">
+                <div class="param-row">
+                    <label>Outer Streams Opacity</label>
+                    <span id="outerOpacityVal" class="text-[10px] text-cyan-300">0.28</span>
+                </div>
+                <input type="range" id="outerOpacitySlider" min="0" max="1" step="0.02" value="0.28" oninput="applyRegionIsolation()">
+            </div>
+        </div>
+
+        <!-- Tab 1C: Specific Region Visualization Presets -->
+        <div id="info-tab-regions" class="win-tab-pane space-y-2.5 text-[10.5px] font-mono">
+            <div>
+                <label class="block mb-1 text-emerald-300">3D Region Isolation Filter</label>
+                <select id="regionIsolationSelect" onchange="applyRegionIsolation()" class="w-full bg-slate-900 text-[11px] text-white px-2.5 py-1.5 rounded border border-emerald-500/40">
+                    <option value="all" selected>Full 3×3×3 Cubic Field (All 27 Voxels)</option>
+                    <option value="activePair">Isolate Active Slice A &amp; Slice B Voxels</option>
+                    <option value="centerOnly">Isolate Center Core [0,0,0] &amp; {4,3,5} Cell</option>
+                    <option value="crossAxes">Isolate Orthogonal Face-Boost Axes</option>
+                </select>
+            </div>
+
+            <div class="text-slate-400 uppercase text-[9.5px] font-bold pt-1">One-Click Regional Camera &amp; Slice Focus</div>
+            <div class="grid grid-cols-1 gap-1.5">
+                <button type="button" class="action-btn !mt-0 !text-left !px-2.5" onclick="focusRegionPreset('core')">
+                    1. Core Singularity &amp; $\{4,3,5\}$ Klein Cell
+                </button>
+                <button type="button" class="action-btn !mt-0 !text-left !px-2.5 !border-amber-400/60 !text-amber-200" onclick="focusRegionPreset('eastBoost')">
+                    2. East $\{4,3,5\}$ Face Boost $[0,0,0] \leftrightarrow [+1,0,0]$
+                </button>
+                <button type="button" class="action-btn !mt-0 !text-left !px-2.5 !border-fuchsia-400/60 !text-fuchsia-200" onclick="focusRegionPreset('apexCorner')">
+                    3. Diagonal Apex Triad $[0,0,0] \leftrightarrow [+1,+1,+1]$
+                </button>
+                <button type="button" class="action-btn !mt-0 !text-left !px-2.5 !border-emerald-400/60 !text-emerald-200" onclick="focusRegionPreset('axialZ')">
+                    4. Axial $Z$-Channel $[0,0,-1] \leftrightarrow [0,0,+1]$
+                </button>
+                <button type="button" class="action-btn !mt-0 !text-left !px-2.5 !border-slate-500 !text-slate-200" onclick="focusRegionPreset('macro')">
+                    5. Macro $3\times 3\times 3$ Cubic Torus Overview
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- WINDOW 4: BOTTOM SEQUENCER & 720 -> 72 -> 10 TORSIONAL MARKOV PUMP BAR  -->
+<!-- ======================================================================= -->
+<div id="sequencer-bar" class="floating-win active">
+    <div class="panel-header !py-1.5 !px-3.5">
+        <div class="flex items-center gap-2">
+            <span class="text-[10.5px] font-bold text-amber-300 uppercase tracking-wider font-mono">$720 \to 72 \to 10$ Torsional Markov Pump Sequencer</span>
+            <span class="text-[10px] font-mono text-cyan-300 font-bold" id="seq-val">n = 0 / 720</span>
+        </div>
+        <div class="win-controls">
+            <button type="button" class="win-ctrl-btn" id="collapse-sequencer-bar" onclick="toggleCollapseWindow('sequencer-bar')" title="Collapse / Expand Sequencer">–</button>
+            <button type="button" class="win-ctrl-btn close-btn" onclick="closeWindow('sequencer-bar')" title="Hide Sequencer (Re-open from Top Dock)">×</button>
+        </div>
+    </div>
+
+    <div class="win-tabs !py-1 !px-3.5" data-wingroup="sequencer-bar">
+        <button type="button" class="win-tab-btn active" onclick="switchWinTab('sequencer-bar', 'seq-tab-telemetry', this)">Pump Telemetry</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('sequencer-bar', 'seq-tab-customize', this)">Customize Pills &amp; Closure Jumps</button>
+    </div>
+
+    <div class="win-body">
+        <div class="seq-top-row">
+            <button class="seq-btn" id="seq-prev" title="Previous Frame">‹</button>
+            <button class="seq-btn" id="seq-play" title="Play / Pause 720-Frame Pump">►</button>
+            <button class="seq-btn" id="seq-next" title="Next Frame">›</button>
+            <div class="seq-slider-container">
+                <input type="range" id="seq-slider" class="seq-slider" min="0" max="720" value="0" step="1">
+            </div>
+            <div class="speed-preset-group" id="speed-preset-group" title="Quick Frame Speed Presets (60 fps = 1× Prop. 3.8 Clock)">
+                <button type="button" class="speed-preset-btn" data-fps="3">0.05×</button>
+                <button type="button" class="speed-preset-btn" data-fps="6">0.1×</button>
+                <button type="button" class="speed-preset-btn" data-fps="15">0.25×</button>
+                <button type="button" class="speed-preset-btn" data-fps="30">0.5×</button>
+                <button type="button" class="speed-preset-btn active" data-fps="60">1×</button>
+                <button type="button" class="speed-preset-btn" data-fps="120">2×</button>
+            </div>
+        </div>
+
+        <div id="seq-tab-telemetry" class="win-tab-pane active">
+            <div class="pump-telemetry-row" id="pump-telemetry-grid">
+                <div class="pump-pill" data-pill="clock">
+                    <span class="pump-pill-label">Spinor Clock $k = n \bmod 8$</span>
+                    <span class="pump-pill-val text-amber-300" id="tele-clock">k=0 | q=+1 (1+0i)</span>
+                </div>
+                <div class="pump-pill" data-pill="spread">
+                    <span class="pump-pill-label">Spread $s_k = \sin^2(k\pi/4)$</span>
+                    <span class="pump-pill-val text-emerald-300" id="tele-spread">s_0 = 0 (Node)</span>
+                </div>
+                <div class="pump-pill" data-pill="crt">
+                    <span class="pump-pill-label">CRT Schedule $(k, j = n \bmod 3)$</span>
+                    <span class="pump-pill-val text-cyan-300" id="tele-crt">n≡0 (mod 24) | j=0 (0°)</span>
+                </div>
+                <div class="pump-pill" data-pill="gears">
+                    <span class="pump-pill-label">$720 \to 72 \to 10$ Pump Gears</span>
+                    <span class="pump-pill-val text-purple-300" id="tele-gears">m=0/71 | l=0/9 (sz 8)</span>
+                </div>
+                <div class="pump-pill" data-pill="holonomy">
+                    <span class="pump-pill-label">Open Holonomy $P = q_n q_0^{-1}$</span>
+                    <span class="pump-pill-val text-blue-300" id="tele-holonomy">P = +1 (H = P⁻¹ = +1)</span>
+                </div>
+                <div class="pump-pill" data-pill="closures">
+                    <span class="pump-pill-label">Clock Window Closures</span>
+                    <span class="pump-pill-val text-rose-300" id="tele-closures">Cs • 40Hz • 432Hz • 120f</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="seq-tab-customize" class="win-tab-pane px-3.5 pb-2.5 pt-1 space-y-2 text-[10px] font-mono">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-400 uppercase font-bold">Visible Pills:</span>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('clock', this.checked)"> Clock $k$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('spread', this.checked)"> Spread $s_k$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('crt', this.checked)"> CRT $(k,j)$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('gears', this.checked)"> $720\to 72\to 10$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('holonomy', this.checked)"> Holonomy $P$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="togglePumpPill('closures', this.checked)"> Closures</label>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-amber-300 uppercase font-bold">Jump to Landmark Frame:</span>
+                <button type="button" class="speed-preset-btn !border-slate-700" onclick="jumpToFrame(0)">n=0 (Zero Point)</button>
+                <button type="button" class="speed-preset-btn !border-emerald-500/40 !text-emerald-300" onclick="jumpToFrame(2)">n=2 (Onload j=2)</button>
+                <button type="button" class="speed-preset-btn !border-cyan-500/40 !text-cyan-300" onclick="jumpToFrame(6)">n=6 (Offload j=0)</button>
+                <button type="button" class="speed-preset-btn !border-slate-700" onclick="jumpToFrame(24)">n=24 (24f CRT)</button>
+                <button type="button" class="speed-preset-btn !border-amber-500/40 !text-amber-300" onclick="jumpToFrame(120)">n=120 (Master Sync)</button>
+                <button type="button" class="speed-preset-btn !border-emerald-500/40 !text-emerald-300" onclick="jumpToFrame(180)">n=180 (Macro Apex k=2)</button>
+                <button type="button" class="speed-preset-btn !border-rose-500/40 !text-rose-300" onclick="jumpToFrame(360)">n=360 (Sheet Node k=4)</button>
+                <button type="button" class="speed-preset-btn !border-cyan-500/40 !text-cyan-300" onclick="jumpToFrame(540)">n=540 (Macro Offload k=6)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- WINDOW 2: DUAL 3x3x3 CUBIC SLICER & 8-STEP SPINOR CLOCK (#slicer-panel) -->
+<!-- ======================================================================= -->
+<div id="slicer-panel" class="floating-win active">
+    <div class="panel-header">
+        <div>
+            <h2 class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Dual $3\times 3\times 3$ Cubic Slicer &amp; Spinor Clock</h2>
+            <p class="text-[9.5px] text-slate-400 font-mono">Click Clock Nodes $k \in \{0..7\}$ • Customize Slices &amp; Overlays</p>
+        </div>
+        <div class="win-controls">
+            <button type="button" class="win-ctrl-btn" id="collapse-slicer-panel" onclick="toggleCollapseWindow('slicer-panel')" title="Collapse / Expand Slicer">–</button>
+            <button type="button" class="win-ctrl-btn close-btn" id="closeSlicer" onclick="closeWindow('slicer-panel')" title="Hide Slicer (Re-open from Top Dock)">×</button>
+        </div>
+    </div>
+
+    <div class="win-tabs" data-wingroup="slicer-panel">
+        <button type="button" class="win-tab-btn active" onclick="switchWinTab('slicer-panel', 'slicer-tab-clock', this)">Clock &amp; Regions</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('slicer-panel', 'slicer-tab-depth', this)">Depth &amp; Thresholds</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('slicer-panel', 'slicer-tab-overlays', this)">2D Overlays</button>
+    </div>
+
+    <div class="win-body">
+        <div class="bg-slate-950/95 border-b border-slate-800 flex-shrink-0">
+            <!-- Slicer Tab A: Interactive 8-Step Spinor Clock + 3x3x3 Voxel Selector -->
+            <div id="slicer-tab-clock" class="win-tab-pane active px-3.5 py-2.5">
+                <div class="flex items-center gap-3">
+                    <div class="relative w-[114px] h-[114px] flex-shrink-0 bg-slate-900/90 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="spinorClockMiniCanvas" width="114" height="114" class="w-full h-full block cursor-pointer" title="Click any of the 8 Spinor Clock nodes (k=0..7) to jump directly to that stage"></canvas>
+                    </div>
+                    <div class="flex-1 space-y-1.5 text-[10.5px] font-mono">
+                        <div class="flex items-center justify-between">
+                            <span class="text-amber-300 font-bold uppercase">$(1+i)^k$ Clock</span>
+                            <span id="clock-dual-status" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9.5px]">Δk=4 Sheet Lock</span>
+                        </div>
+                        <div class="grid grid-cols-8 gap-1" id="spinor-step-btns">
+                            <button type="button" onclick="jumpToSpinorStep(0)" class="py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700">k0</button>
+                            <button type="button" onclick="jumpToSpinorStep(1)" class="py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700">k1</button>
+                            <button type="button" onclick="jumpToSpinorStep(2)" class="py-0.5 rounded bg-emerald-950 text-emerald-300 hover:bg-emerald-400 hover:text-black text-center text-[9.5px] border border-emerald-500/40">k2</button>
+                            <button type="button" onclick="jumpToSpinorStep(3)" class="py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700">k3</button>
+                            <button type="button" onclick="jumpToSpinorStep(4)" class="py-0.5 rounded bg-rose-950 text-rose-300 hover:bg-rose-400 hover:text-black text-center text-[9.5px] border border-rose-500/40">k4</button>
+                            <button type="button" onclick="jumpToSpinorStep(5)" class="py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700">k5</button>
+                            <button type="button" onclick="jumpToSpinorStep(6)" class="py-0.5 rounded bg-cyan-950 text-cyan-300 hover:bg-cyan-400 hover:text-black text-center text-[9.5px] border border-cyan-500/40">k6</button>
+                            <button type="button" onclick="jumpToSpinorStep(7)" class="py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700">k7</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                            <div>
+                                <span class="text-[9px] text-cyan-400 block uppercase">Slice A ($3\times 3\times 3$ Voxel)</span>
+                                <select id="sliceAVoxel" onchange="applyRegionIsolation()" class="w-full bg-slate-900 text-[10px] text-cyan-200 px-1.5 py-1 rounded border border-cyan-500/40">
+                                    <option value="0,0,0" selected>[0,0,0] Center Core</option>
+                                    <option value="0,0,1">[0,0,+1] Anterior Z+</option>
+                                    <option value="0,0,-1">[0,0,-1] Posterior Z-</option>
+                                    <option value="-1,0,0">[-1,0,0] West Face</option>
+                                    <option value="0,-1,0">[0,-1,0] Bottom Face</option>
+                                </select>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-fuchsia-400 block uppercase">Slice B (Adjacent Cube)</span>
+                                <select id="sliceBVoxel" onchange="applyRegionIsolation()" class="w-full bg-slate-900 text-[10px] text-fuchsia-200 px-1.5 py-1 rounded border border-fuchsia-500/40">
+                                    <option value="1,0,0" selected>[+1,0,0] East {4,3,5} Boost</option>
+                                    <option value="0,1,0">[0,+1,0] North {4,3,5} Boost</option>
+                                    <option value="0,0,1">[0,0,+1] Anterior Z+</option>
+                                    <option value="1,1,0">[+1,+1,0] Edge Neighbor</option>
+                                    <option value="1,1,1">[+1,+1,+1] Apex Corner</option>
+                                    <option value="0,0,0">[0,0,0] Center (Dual Sheet)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slicer Tab B: Slice Depth, Spinor Offset & Collision Threshold -->
+            <div id="slicer-tab-depth" class="win-tab-pane px-3.5 py-2.5 space-y-2">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <div class="param-row !mb-0.5">
+                            <label class="!text-cyan-300">Slice A Depth ($Z_A$)</label>
+                            <span id="sliceDepthVal" class="text-[10px] font-mono text-cyan-300">0.50</span>
+                        </div>
+                        <input type="range" id="sliceDepth" min="0" max="1" step="0.01" value="0.50">
+                    </div>
+                    <div>
+                        <div class="param-row !mb-0.5">
+                            <label class="!text-fuchsia-300">Slice B Depth ($Z_B$)</label>
+                            <span id="sliceDepthBVal" class="text-[10px] font-mono text-fuchsia-300">0.75</span>
+                        </div>
+                        <input type="range" id="sliceDepthB" min="0" max="1" step="0.01" value="0.75">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 items-center">
+                    <div>
+                        <div class="param-row !mb-0.5">
+                            <label class="!text-amber-300">Slice B Offset ($\Delta k$)</label>
+                            <span id="sliceBOffsetVal" class="text-[10px] font-mono text-amber-300">+4 (180° Sheet)</span>
+                        </div>
+                        <input type="range" id="sliceBOffset" min="0" max="7" step="1" value="4">
+                    </div>
+                    <div>
+                        <div class="param-row !mb-0.5">
+                            <label class="!text-emerald-300">Collision Cutoff ($d_{\text{ring}}$)</label>
+                            <span id="collisionCutoffVal" class="text-[10px] font-mono text-emerald-300">4.50 u</span>
+                        </div>
+                        <input type="range" id="collisionCutoffSlider" min="1.0" max="10.0" step="0.25" value="4.5" oninput="document.getElementById('collisionCutoffVal').innerText = parseFloat(this.value).toFixed(2) + ' u'">
+                    </div>
+                </div>
+                <div>
+                    <label class="block mb-0.5 !text-slate-300">2D Projection Layout Mode</label>
+                    <select id="slicerViewMode" class="w-full bg-slate-900 text-[10px] font-mono text-white px-2 py-1 rounded border border-slate-700">
+                        <option value="overlay" selected>Superimposed + Golden Collision Zones</option>
+                        <option value="split">Side-by-Side Comparison (Slice A | Slice B)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Slicer Tab C: Custom 2D Visual Overlays -->
+            <div id="slicer-tab-overlays" class="win-tab-pane px-3.5 py-2.5">
+                <div class="slicer-toggle-grid">
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleTrefoil" checked> <span>$D_3$ Trefoil ($r \le 0.252$)</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleVortex"> <span>3D Vortex Screw Paths</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleTrace"> <span>Full 720-Step Trace (2D)</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleNodeTrails" checked> <span>Dual Vertex Trails</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleConnectors" checked> <span>Inter-Slice Bridges</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="togglePumpRings" checked> <span>$3\times 3$ Adjacent Heatmap</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleGoldenBounds" checked> <span>$\{4,3,5\}$ Klein Cell Bounds</span>
+                    </label>
+                    <label class="slicer-toggle">
+                        <input type="checkbox" id="toggleC3Lobes" checked> <span>Rotating $C_3$ Phase Lobes</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="slicerCanvasContainer">
+            <canvas id="slicerCanvas"></canvas>
+        </div>
+
+        <div class="slicer-controls">
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono bg-slate-950 p-1.5 rounded border border-slate-800">
+                <div>
+                    <span class="text-[8.5px] text-slate-400 block uppercase">Collisions</span>
+                    <span id="tele-collisions" class="text-amber-300 font-bold">0 / 12</span>
+                </div>
+                <div>
+                    <span class="text-[8.5px] text-slate-400 block uppercase">$X(\hat{\mathbf{x}}_A)\!\cdot\! X(\hat{\mathbf{x}}_B)$</span>
+                    <span id="tele-nullcone" class="text-cyan-300 font-bold">-1.420</span>
+                </div>
+                <div>
+                    <span class="text-[8.5px] text-slate-400 block uppercase">$\|\hat{\mathbf{x}}_A\|^2$ (Cubit)</span>
+                    <span id="tele-cubitnorm" class="text-purple-300 font-bold">1.00 C₀²</span>
+                </div>
+                <div>
+                    <span class="text-[8.5px] text-slate-400 block uppercase">Span $\mathbf{x}_{\mathrm{phys}}$</span>
+                    <span id="tele-adjflux" class="text-emerald-300 font-bold">0.537 m</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- WINDOW 3: STREAM SPECTRUM, 64-BIT TILE & C_3 SPLIT (#spectrum-panel)    -->
+<!-- ======================================================================= -->
+<div id="spectrum-panel" class="floating-win active collapsed">
+    <div class="panel-header">
+        <div>
+            <h2 class="text-xs font-bold text-amber-400 uppercase tracking-wider" id="spectrum-header-title">Region $[0,0,0]$ • 64-Bit Einstein Tile &amp; $C_3$ Split</h2>
+            <p class="text-[9.5px] text-slate-400 font-mono">Inspect Any $3\times 3\times 3$ Voxel • Customize 12 Spectrum Charts</p>
+        </div>
+        <div class="win-controls">
+            <button type="button" class="win-ctrl-btn" id="collapse-spectrum-panel" onclick="toggleCollapseWindow('spectrum-panel')" title="Collapse / Expand Spectrum">+</button>
+            <button type="button" class="win-ctrl-btn close-btn" id="closeSpectrum" onclick="closeWindow('spectrum-panel')" title="Hide Spectrum (Re-open from Top Dock)">×</button>
+        </div>
+    </div>
+
+    <div class="win-tabs" data-wingroup="spectrum-panel">
+        <button type="button" class="win-tab-btn active" onclick="switchWinTab('spectrum-panel', 'spec-tab-tile', this)">64b Tile &amp; Tracks</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('spectrum-panel', 'spec-tab-charts1', this)">C₃ &amp; Quadrances (1–6)</button>
+        <button type="button" class="win-tab-btn" onclick="switchWinTab('spectrum-panel', 'spec-tab-charts2', this)">Cross &amp; Apex (7–12)</button>
+    </div>
+
+    <div class="win-body">
+        <div class="px-3.5 py-2 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+            <div class="flex items-center gap-1.5">
+                <span class="text-amber-300 font-bold uppercase">Target Voxel:</span>
+                <select id="specVoxelX" onchange="updateSpectrumTargetLabel()" class="bg-slate-900 text-white px-1.5 py-0.5 rounded border border-slate-700">
+                    <option value="-1">x=-1</option><option value="0" selected>x=0</option><option value="1">x=+1</option>
+                </select>
+                <select id="specVoxelY" onchange="updateSpectrumTargetLabel()" class="bg-slate-900 text-white px-1.5 py-0.5 rounded border border-slate-700">
+                    <option value="-1">y=-1</option><option value="0" selected>y=0</option><option value="1">y=+1</option>
+                </select>
+                <select id="specVoxelZ" onchange="updateSpectrumTargetLabel()" class="bg-slate-900 text-white px-1.5 py-0.5 rounded border border-slate-700">
+                    <option value="-1">z=-1</option><option value="0" selected>z=0</option><option value="1">z=+1</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-1">
+                <button type="button" class="speed-preset-btn !border-cyan-500/40 !text-cyan-300" onclick="syncSpectrumToSlice('A')">Sync Slice A</button>
+                <button type="button" class="speed-preset-btn !border-fuchsia-500/40 !text-fuchsia-300" onclick="syncSpectrumToSlice('B')">Sync Slice B</button>
+            </div>
+        </div>
+
+        <!-- Spectrum Tab A: Quaternion, 64-Bit Einstein Tile & 4 Parallel Tracks -->
+        <div id="spec-tab-tile" class="win-tab-pane active">
+            <div class="quat-section space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono text-slate-400 uppercase font-bold">Quaternion State &amp; Tier Spinor $h = \frac{1-i+j+k}{2}$</span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="tile-hex-badge">Tile: 0x4A80230000000000</span>
+                </div>
+                <div class="quat-grid">
+                    <div class="quat-cell">
+                        <span class="quat-label">$W$ (Apex $s/3$)</span>
+                        <span class="quat-val" id="q-w">0.00</span>
+                        <div class="quat-bar-bg"><div class="quat-bar-fill" id="bar-w" style="background:#f8fafc"></div></div>
+                    </div>
+                    <div class="quat-cell">
+                        <span class="quat-label">$i$ (Branch $j=0$)</span>
+                        <span class="quat-val" id="q-x">0.00</span>
+                        <div class="quat-bar-bg"><div class="quat-bar-fill" id="bar-x" style="background:#38bdf8"></div></div>
+                    </div>
+                    <div class="quat-cell">
+                        <span class="quat-label">$j$ (Branch $j=1$)</span>
+                        <span class="quat-val" id="q-y">0.00</span>
+                        <div class="quat-bar-bg"><div class="quat-bar-fill" id="bar-y" style="background:#10b981"></div></div>
+                    </div>
+                    <div class="quat-cell">
+                        <span class="quat-label">$k$ (Branch $j=2$)</span>
+                        <span class="quat-val" id="q-z">0.00</span>
+                        <div class="quat-bar-bg"><div class="quat-bar-fill" id="bar-z" style="background:#f43f5e"></div></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1.5 text-[10px] font-mono bg-slate-950 p-2.5 rounded border border-slate-800">
+                    <div><span class="text-emerald-400 font-bold">Track B (Exact Primary):</span> <span id="trk-b" class="text-slate-200">(1+i)^0 = 1 | R^9 = I</span></div>
+                    <div><span class="text-cyan-400 font-bold">Track A (Float Readout):</span> <span id="trk-a" class="text-slate-200">θ=0.0°, ϑ=0.5306</span></div>
+                    <div><span class="text-amber-400 font-bold">Track C (Rational Cayley):</span> <span id="trk-c" class="text-slate-200">138+29(i+j+k) N=21567</span></div>
+                    <div><span class="text-purple-400 font-bold">Track R (Mod 881·883·887):</span> <span id="trk-r" class="text-slate-200">i↦387, √5↦228, c↦120</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spectrum Tab B: Charts 1-6 -->
+        <div id="spec-tab-charts1" class="win-tab-pane">
+            <div class="px-3 py-1.5 bg-slate-900/80 border-b border-slate-800 flex flex-wrap gap-2 text-[9.5px] font-mono">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c1', this.checked)"> $a$ ($j=0$)</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c2', this.checked)"> $b$ ($j=1$)</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c3', this.checked)"> $c$ ($j=2$)</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c4', this.checked)"> $Q_0=a^2$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c5', this.checked)"> $Q_1=b^2$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c6', this.checked)"> $Q_2=c^2$</label>
+            </div>
+            <div class="chart-grid">
+                <div class="chart-box" id="box-c1"><span class="chart-title">Branch $j=0$ ($a$)</span><canvas id="c1"></canvas></div>
+                <div class="chart-box" id="box-c2"><span class="chart-title">Branch $j=1$ ($b$)</span><canvas id="c2"></canvas></div>
+                <div class="chart-box" id="box-c3"><span class="chart-title">Branch $j=2$ ($c$)</span><canvas id="c3"></canvas></div>
+                <div class="chart-box" id="box-c4"><span class="chart-title">Quadrance $Q_0 = a^2$</span><canvas id="c4"></canvas></div>
+                <div class="chart-box" id="box-c5"><span class="chart-title">Quadrance $Q_1 = b^2$</span><canvas id="c5"></canvas></div>
+                <div class="chart-box" id="box-c6"><span class="chart-title">Quadrance $Q_2 = c^2$</span><canvas id="c6"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Spectrum Tab C: Charts 7-12 -->
+        <div id="spec-tab-charts2" class="win-tab-pane">
+            <div class="px-3 py-1.5 bg-slate-900/80 border-b border-slate-800 flex flex-wrap gap-2 text-[9.5px] font-mono">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c7', this.checked)"> $2ab$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c8', this.checked)"> $2bc$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c9', this.checked)"> $2ca$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c10', this.checked)"> Apex $s$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c11', this.checked)"> $|z|^2$</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleChartBox('box-c12', this.checked)"> Binding</label>
+            </div>
+            <div class="chart-grid">
+                <div class="chart-box" id="box-c7"><span class="chart-title">Cross $2ab$</span><canvas id="c7"></canvas></div>
+                <div class="chart-box" id="box-c8"><span class="chart-title">Cross $2bc$</span><canvas id="c8"></canvas></div>
+                <div class="chart-box" id="box-c9"><span class="chart-title">Cross $2ca$</span><canvas id="c9"></canvas></div>
+                <div class="chart-box" id="box-c10"><span class="chart-title">$C_3$ Apex $s = a+b+c$</span><canvas id="c10"></canvas></div>
+                <div class="chart-box" id="box-c11"><span class="chart-title">Rotating Plane $|z|^2$</span><canvas id="c11"></canvas></div>
+                <div class="chart-box" id="box-c12"><span class="chart-title">Spread $s_k$ &amp; Binding</span><canvas id="c12"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. EXACT MATHEMATICAL CONSTANTS & ALGEBRAIC TABLES (HOARD 2026i)
+    // =========================================================================
+    const PHI = (1 + Math.sqrt(5)) / 2;                   // Golden ratio φ = 1.6180339887
+    const SQRT_PHI = Math.sqrt(PHI);                      // sinh(ϑ) = √φ = 1.2720196495
+    const KLEIN_A = Math.pow(PHI, -1.5);                  // {4,3,5} Klein cell half-width a = φ^(-3/2) = 0.48586827
+    const CELL_INRADIUS = Math.atanh(KLEIN_A);            // r_in = ϑ/2 = 0.53063753
+    const C0_NOMINAL_M = 0.53748;                         // Nominal standardized cubit C_0 = 53.748 cm (Hoard 2026d)
+    const C0_CALC_M = 343.98 / (16.0 * 40.0);             // Exact calculated C_0 at v=343.98 m/s, f=40 Hz (0.53746875 m)
+
+    const GAUSSIAN_CLOCK = [
+        { k: 0, name: 'Zero Point', re:  1, im:  0, spinor: '+1',         spread: 0.0, spreadStr: '0 (Node)' },
+        { k: 1, name: 'Seed',       re:  1, im:  1, spinor: '(1+i)/√2',   spread: 0.5, spreadStr: '1/2' },
+        { k: 2, name: 'Onload',     re:  0, im:  1, spinor: '+i (Apex)',  spread: 1.0, spreadStr: '1 (Onload)' },
+        { k: 3, name: 'Project',    re: -1, im:  1, spinor: '(-1+i)/√2',  spread: 0.5, spreadStr: '1/2' },
+        { k: 4, name: 'Invert',     re: -1, im:  0, spinor: '-1 (Sheet)', spread: 0.0, spreadStr: '0 (Node)' },
+        { k: 5, name: 'Fold',       re: -1, im: -1, spinor: '(-1-i)/√2',  spread: 0.5, spreadStr: '1/2' },
+        { k: 6, name: 'Offload',    re:  0, im: -1, spinor: '-i (Apex)',  spread: 1.0, spreadStr: '1 (Offload)' },
+        { k: 7, name: 'Index',      re:  1, im: -1, spinor: '(1-i)/√2',   spread: 0.5, spreadStr: '1/2' }
+    ];
+
+    // Proposition 8.3: Exact 40° Rotation Circulant over Q(2 cos 40°), roots of 9y^3 - 9y^2 + 1 = 0
+    const C_40 = 2 * Math.cos(40 * Math.PI / 180);
+    const RHO_0 = (1 + C_40) / 3;
+    const RHO_1 = (3 - C_40 - C_40 * C_40) / 3;
+    const RHO_2 = (C_40 * C_40 - 1) / 3;
+
+    function applyWheelRotation40(vec, power) {
+        let v = vec.clone();
+        const steps = ((power % 9) + 9) % 9;
+        for (let s = 0; s < steps; s++) {
+            const x = RHO_0 * v.x + RHO_1 * v.y + RHO_2 * v.z;
+            const y = RHO_2 * v.x + RHO_0 * v.y + RHO_1 * v.z;
+            const z = RHO_1 * v.x + RHO_2 * v.y + RHO_0 * v.z;
+            v.set(x, y, z);
+        }
+        return v;
+    }
+
+    function getCoarseGearBlock(m) {
+        return Math.min(9, Math.floor((10 * m) / 72));
+    }
+    const COARSE_BLOCK_SIZES = [8, 7, 7, 7, 7, 8, 7, 7, 7, 7];
+
+    // =========================================================================
+    // 2. THREE.JS SCENE & GEOMETRIES
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070c, 0.014);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(38, 36, 76);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x05070c);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const STRIP_LENGTH = 60;
+    const SHELL_RADIUS = 8;
+    const STREAM_SPACING = 25;
+    const HALF_CUBE = STREAM_SPACING / 2.0; // Core Cube K = [-1, 1]^3 scaled by 12.5 units/cubit
+
+    class StrandCurve extends THREE.Curve {
+        constructor(scale = 1) { super(); this.scale = scale; }
+        getPoint(t, optionalTarget = new THREE.Vector3()) {
+            const z = (t - 0.5) * STRIP_LENGTH;
+            return optionalTarget.set(2.0, 0, z);
+        }
+    }
+    const path = new StrandCurve(1);
+    const tubeGeo = new THREE.TubeGeometry(path, 150, 0.6, 24, false);
+    const shellGeo = new THREE.CylinderGeometry(SHELL_RADIUS, SHELL_RADIUS, STRIP_LENGTH, 48, 10, true);
+    shellGeo.rotateX(Math.PI / 2);
+
+    const pGeo = new THREE.BufferGeometry();
+    const pCount = 800;
+    const pPos = new Float32Array(pCount * 3);
+    const pData = new Float32Array(pCount * 2);
+    for (let i = 0; i < pCount; i++) {
+        pData[i * 2] = Math.random();
+        pData[i * 2 + 1] = Math.floor(Math.random() * 3);
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x88ccff, size: 0.12, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
+
+    // --- 9 ZETA STREAMS ---
+    const streams = [];
+    function createZetaStream(gx, gy, x, y, z, isCenter) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+
+        const initSpikes = new Float32Array(10).fill(-9999.0);
+        const uniforms = {
+            uTime: { value: 0 },
+            uScale: { value: 0.8 },
+            uLobeOffset: { value: 0 },
+            uSpread: { value: 0.0 },
+            uGoldenBoost: { value: 1.0 },
+            uSpikes: { value: initSpikes },
+            uRotation: { value: 0 },
+            uOpacityMod: { value: isCenter ? 1.0 : 0.28 }
+        };
+
+        const lobesGroup = new THREE.Group();
+        group.add(lobesGroup);
+
+        for (let i = 0; i < 3; i++) {
+            const mat = new THREE.ShaderMaterial({
+                vertexShader: document.getElementById('vertexShaderTube').textContent,
+                fragmentShader: document.getElementById('fragmentShaderTube').textContent,
+                uniforms: THREE.UniformsUtils.clone(uniforms),
+                side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            mat.uniforms.uLobeOffset.value = i;
+            const mesh = new THREE.Mesh(tubeGeo, mat);
+
+            const pivot = new THREE.Group();
+            pivot.add(mesh);
+            pivot.rotation.z = (i / 3) * Math.PI * 2;
+            lobesGroup.add(pivot);
+        }
+
+        const shellMat = new THREE.ShaderMaterial({
+            vertexShader: document.getElementById('vertexShaderShell').textContent,
+            fragmentShader: document.getElementById('fragmentShaderShell').textContent,
+            uniforms: THREE.UniformsUtils.clone(uniforms),
+            transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const outerShell = new THREE.Mesh(shellGeo, shellMat);
+        group.add(outerShell);
+
+        const particleSystem = new THREE.Points(pGeo, pMat.clone());
+        lobesGroup.add(particleSystem);
+
+        return { gx, gy, group, uniforms, lobesGroup, outerShell, particleSystem, isCenter };
+    }
+
+    for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+            const isCenter = (x === 0 && y === 0);
+            const stream = createZetaStream(x, y, x * STREAM_SPACING, y * STREAM_SPACING, 0, isCenter);
+            streams.push(stream);
+            scene.add(stream.group);
+        }
+    }
+    const centerStream = streams.find(s => s.isCenter);
+
+    // --- 3x3x3 CUBIC RESONANCE GRID + {4,3,5} GOLDEN KLEIN CELL ---
+    const cubeSize = STREAM_SPACING;
+    const cubeGeo = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
+    const cubeEdges = new THREE.EdgesGeometry(cubeGeo);
+    const matStandard = new THREE.LineBasicMaterial({ color: 0x334455, transparent: true, opacity: 0.14 });
+    const matCenter = new THREE.LineBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.75, depthTest: false });
+    const gridGroup = new THREE.Group();
+    scene.add(gridGroup);
+
+    const goldenCellGroup = new THREE.Group();
+    scene.add(goldenCellGroup);
+
+    const voxelBoxes = {};
+    for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+                const isCenter = (x === 0 && y === 0 && z === 0);
+                const mat = isCenter ? matCenter.clone() : matStandard.clone();
+                const box = new THREE.LineSegments(cubeEdges, mat);
+                box.position.set(x * cubeSize, y * cubeSize, z * cubeSize);
+                gridGroup.add(box);
+                voxelBoxes[`${x},${y},${z}`] = box;
+
+                if (isCenter) {
+                    const goldenBox = new THREE.LineSegments(
+                        cubeEdges,
+                        new THREE.LineBasicMaterial({ color: 0xf59e0b, opacity: 0.85, transparent: true })
+                    );
+                    goldenBox.scale.set(KLEIN_A, KLEIN_A, KLEIN_A);
+                    goldenCellGroup.add(goldenBox);
+                }
+            }
+        }
+    }
+
+    // --- SLICER HELPER A (CYAN), SLICER HELPER B (MAGENTA) & 3D INTERACTION BRIDGES ---
+    const sliceHelperGeo = new THREE.PlaneGeometry(18, 18);
+    const sliceHelperMat = new THREE.MeshBasicMaterial({ color: 0x00ffff, wireframe: true, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
+    const sliceHelper = new THREE.Mesh(sliceHelperGeo, sliceHelperMat);
+    const sliceGrid = new THREE.GridHelper(18, 12, 0x00ffff, 0x003344);
+    sliceGrid.rotateX(Math.PI / 2);
+    sliceHelper.add(sliceGrid);
+    scene.add(sliceHelper);
+
+    const sliceBoxGeo = new THREE.BoxGeometry(STREAM_SPACING, STREAM_SPACING, STREAM_SPACING);
+    const sliceBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(sliceBoxGeo),
+        new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 })
+    );
+    sliceHelper.add(sliceBox);
+
+    const sliceHelperBMat = new THREE.MeshBasicMaterial({ color: 0xe879f9, wireframe: true, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
+    const sliceHelperB = new THREE.Mesh(sliceHelperGeo, sliceHelperBMat);
+    const sliceGridB = new THREE.GridHelper(18, 12, 0xe879f9, 0x4a044e);
+    sliceGridB.rotateX(Math.PI / 2);
+    sliceHelperB.add(sliceGridB);
+    scene.add(sliceHelperB);
+
+    const sliceBoxB = new THREE.LineSegments(
+        new THREE.EdgesGeometry(sliceBoxGeo),
+        new THREE.LineBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.55 })
+    );
+    sliceHelperB.add(sliceBoxB);
+
+    const nodesB = [];
+    const nodeGroupB = new THREE.Group();
+    sliceHelperB.add(nodeGroupB);
+    const nodeGeoB = new THREE.SphereGeometry(0.35, 16, 16);
+    for (let i = 0; i < 12; i++) {
+        let color = 0xf43f5e;
+        if (i >= 4 && i < 8) color = 0xf59e0b;
+        if (i >= 8) color = 0xd946ef;
+        const nB = new THREE.Mesh(nodeGeoB, new THREE.MeshBasicMaterial({ color }));
+        nodesB.push(nB);
+        nodeGroupB.add(nB);
+    }
+
+    const interactionBridgeGeo = new THREE.BufferGeometry();
+    const bridgePositions = new Float32Array(12 * 2 * 3);
+    const bridgeColors = new Float32Array(12 * 2 * 3);
+    interactionBridgeGeo.setAttribute('position', new THREE.BufferAttribute(bridgePositions, 3));
+    interactionBridgeGeo.setAttribute('color', new THREE.BufferAttribute(bridgeColors, 3));
+    const interactionBridgeLines = new THREE.LineSegments(
+        interactionBridgeGeo,
+        new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75 })
+    );
+    scene.add(interactionBridgeLines);
+
+    // Proposition 3.1 (Corrected Frame): Three Regular Tetrahedra Δ_0, Δ_1, Δ_2 of μ_9
+    const tetraWheelGroup = new THREE.Group();
+    sliceHelper.add(tetraWheelGroup);
+    const baseV0 = new THREE.Vector3( 1, -1, -1).multiplyScalar(HALF_CUBE);
+    const baseV1 = new THREE.Vector3(-1,  1, -1).multiplyScalar(HALF_CUBE);
+    const baseV2 = new THREE.Vector3(-1, -1,  1).multiplyScalar(HALF_CUBE);
+    const apexV  = new THREE.Vector3( 1,  1,  1).multiplyScalar(HALF_CUBE);
+    const tetraColors = [0xf59e0b, 0x38bdf8, 0xa855f7];
+    for (let a = 0; a < 3; a++) {
+        const v0 = applyWheelRotation40(baseV0, a);
+        const v1 = applyWheelRotation40(baseV1, a);
+        const v2 = applyWheelRotation40(baseV2, a);
+        const tetPts = [v0, v1, v1, v2, v2, v0, v0, apexV, v1, apexV, v2, apexV];
+        const tetGeo = new THREE.BufferGeometry().setFromPoints(tetPts);
+        const tetMat = new THREE.LineBasicMaterial({ color: tetraColors[a], transparent: true, opacity: a === 0 ? 0.75 : 0.35 });
+        tetraWheelGroup.add(new THREE.LineSegments(tetGeo, tetMat));
+    }
+
+    // 12 Compression / Spinor Nodes (Slice A)
+    const nodeGroup = new THREE.Group();
+    sliceHelper.add(nodeGroup);
+    const nodeGeo = new THREE.SphereGeometry(0.35, 16, 16);
+    const nodes = [];
+    for (let i = 0; i < 12; i++) {
+        let color = 0xff3333;
+        if (i >= 4 && i < 8) color = 0x10b981;
+        if (i >= 8) color = 0x38bdf8;
+        const n = new THREE.Mesh(nodeGeo, new THREE.MeshBasicMaterial({ color }));
+        nodes.push(n);
+        nodeGroup.add(n);
+    }
+
+    // 3D Vortex Trails (720 Steps)
+    const vortexGroup = new THREE.Group();
+    sliceHelper.add(vortexGroup);
+    const trailLines = [];
+    const TRAIL_MAX_STEPS = 720;
+    for (let i = 0; i < 12; i++) {
+        const geom = new THREE.BufferGeometry();
+        const positions = new Float32Array((TRAIL_MAX_STEPS + 1) * 3);
+        const colors = new Float32Array((TRAIL_MAX_STEPS + 1) * 3);
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geom.setDrawRange(0, 0);
+        const line = new THREE.Line(geom, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.65 }));
+        vortexGroup.add(line);
+        trailLines.push(line);
+    }
+
+    // Exact Parametric D_3 Trefoil T(t) = (sin t + 2 sin 2t, cos t - 2 cos 2t, -sin 3t)
+    class ExactTrefoilCurve extends THREE.Curve {
+        constructor(radiusScale) { super(); this.radiusScale = radiusScale; }
+        getPoint(u, optionalTarget = new THREE.Vector3()) {
+            const t = u * Math.PI * 2;
+            const x = (Math.sin(t) + 2 * Math.sin(2 * t)) * this.radiusScale;
+            const y = (Math.cos(t) - 2 * Math.cos(2 * t)) * this.radiusScale;
+            const z = (-Math.sin(3 * t)) * this.radiusScale;
+            return optionalTarget.set(x, y, z);
+        }
+    }
+    const trefoilScale = (HALF_CUBE / 12.0) * 3.2;
+    const exactTrefoilGeo = new THREE.TubeGeometry(new ExactTrefoilCurve(trefoilScale), 180, 0.28, 12, true);
+    const trefoilKnot = new THREE.Mesh(
+        exactTrefoilGeo,
+        new THREE.MeshBasicMaterial({ color: 0xe879f9, wireframe: true, transparent: true, opacity: 0.55 })
+    );
+    sliceHelper.add(trefoilKnot);
+
+    // =========================================================================
+    // 3. KINEMATICS: 2026i EXACT SPINOR SCREW + GOLDEN BOOST VS LEGACY 2025
+    // =========================================================================
+    const COMPRESSION_SIZE = HALF_CUBE;
+    const edgePos = [
+        [COMPRESSION_SIZE, COMPRESSION_SIZE, 0], [COMPRESSION_SIZE, -COMPRESSION_SIZE, 0], [-COMPRESSION_SIZE, COMPRESSION_SIZE, 0], [-COMPRESSION_SIZE, -COMPRESSION_SIZE, 0],
+        [COMPRESSION_SIZE, 0, COMPRESSION_SIZE], [COMPRESSION_SIZE, 0, -COMPRESSION_SIZE], [-COMPRESSION_SIZE, 0, COMPRESSION_SIZE], [-COMPRESSION_SIZE, 0, -COMPRESSION_SIZE],
+        [0, COMPRESSION_SIZE, COMPRESSION_SIZE], [0, COMPRESSION_SIZE, -COMPRESSION_SIZE], [0, -COMPRESSION_SIZE, COMPRESSION_SIZE], [0, -COMPRESSION_SIZE, -COMPRESSION_SIZE]
+    ].map(p => new THREE.Vector3(p[0], p[1], p[2]));
+
+    const facePos = [
+        [0, 0, COMPRESSION_SIZE], [0, 0, -COMPRESSION_SIZE],
+        [COMPRESSION_SIZE, 0, 0], [-COMPRESSION_SIZE, 0, 0],
+        [0, COMPRESSION_SIZE, 0], [0, -COMPRESSION_SIZE, 0]
+    ].map(p => new THREE.Vector3(p[0], p[1], p[2]));
+
+    const goldenFacePos = facePos.map(p => p.clone().multiplyScalar(KLEIN_A));
+    const innerOrbitPos = facePos.map(p => p.clone().multiplyScalar(0.2520));
+    const centerPos = new THREE.Vector3(0, 0, 0);
+
+    function getEngineMode() {
+        const el = document.getElementById('engineModeSelect');
+        return el ? el.value : 'exact2026';
+    }
+
+    function calculateNodePos(nodeIndex, step) {
+        const mode = getEngineMode();
+        const fIdx = (nodeIndex < 4) ? (nodeIndex % 2) : (nodeIndex < 8 ? 2 + (nodeIndex % 2) : 4 + (nodeIndex % 2));
+
+        if (mode === 'legacy2025') {
+            let t = 0, phase = 0;
+            if (step <= 360) {
+                if (step < 90) { phase = 0; t = step / 90.0; }
+                else if (step < 180) { phase = 1; t = (step - 90.0) / 90.0; }
+                else if (step < 270) { phase = 2; t = (step - 180.0) / 90.0; }
+                else { phase = 3; t = (step - 270.0) / 90.0; }
+            } else {
+                if (step < 450) { phase = 3; t = 1.0 - (step - 360.0) / 90.0; }
+                else if (step < 540) { phase = 2; t = 1.0 - (step - 450.0) / 90.0; }
+                else if (step < 630) { phase = 1; t = 1.0 - (step - 540.0) / 90.0; }
+                else { phase = 0; t = 1.0 - (step - 630.0) / 90.0; }
+            }
+            let start = new THREE.Vector3(), target = new THREE.Vector3();
+            if (phase === 0) { start.copy(edgePos[nodeIndex]); target.copy(facePos[fIdx]); }
+            else if (phase === 1) { start.copy(facePos[fIdx]); target.copy(goldenFacePos[fIdx]); }
+            else if (phase === 2) { start.copy(goldenFacePos[fIdx]); target.copy(innerOrbitPos[fIdx]); }
+            else { start.copy(innerOrbitPos[fIdx]); target.copy(centerPos); }
+
+            const pos = new THREE.Vector3().lerpVectors(start, target, t);
+            const twistAngle = t * (Math.PI / 2) * (phase + 1);
+            return new THREE.Vector3(
+                pos.x * Math.cos(twistAngle) - pos.y * Math.sin(twistAngle),
+                pos.x * Math.sin(twistAngle) + pos.y * Math.cos(twistAngle),
+                pos.z
+            );
+        }
+
+        const macroAngle = (step / 720.0) * Math.PI * 2.0;
+        const kFloat = (step / 90.0);
+        const spreadEnv = Math.pow(Math.sin(kFloat * Math.PI / 4.0), 2);
+        const kleinRadius = 0.2520 + (1.0 - 0.2520) * (0.35 + 0.65 * spreadEnv) * (0.65 + 0.35 * Math.cos(macroAngle));
+
+        const base = edgePos[nodeIndex].clone().lerp(goldenFacePos[fIdx], 1.0 - spreadEnv).multiplyScalar(kleinRadius);
+        const branchIdx = Math.floor(nodeIndex / 4);
+        const spatialAngle = kFloat * (Math.PI / 2.0) + (branchIdx * 2.0 * Math.PI / 3.0) * 0.15;
+
+        const x = base.x * Math.cos(spatialAngle) - base.y * Math.sin(spatialAngle);
+        const y = base.x * Math.sin(spatialAngle) + base.y * Math.cos(spatialAngle);
+        const z = base.z * Math.cos(macroAngle * 0.5);
+        return new THREE.Vector3(x, y, z);
+    }
+
+    const STEP_COLORS = [
+        new THREE.Color(0xf8fafc), new THREE.Color(0xf59e0b),
+        new THREE.Color(0x10b981), new THREE.Color(0x06b6d4),
+        new THREE.Color(0xef4444), new THREE.Color(0xa855f7),
+        new THREE.Color(0x3b82f6), new THREE.Color(0xeab308)
+    ];
+
+    function getStepColor(step) {
+        return STEP_COLORS[Math.min(Math.floor(step / 90.0), 7)];
+    }
+
+    const vortexPaths = [];
+    function generateVortexPaths() {
+        for (let i = 0; i < 12; i++) {
+            vortexPaths[i] = [];
+            const posAttr = trailLines[i].geometry.attributes.position;
+            const colAttr = trailLines[i].geometry.attributes.color;
+            for (let s = 0; s <= 720; s++) {
+                const p = calculateNodePos(i, s);
+                vortexPaths[i].push(p);
+                posAttr.setXYZ(s, p.x, p.y, p.z);
+                const c = getStepColor(s);
+                colAttr.setXYZ(s, c.r, c.g, c.b);
+            }
+            posAttr.needsUpdate = true;
+            colAttr.needsUpdate = true;
+        }
+    }
+    generateVortexPaths();
+
+    document.getElementById('engineModeSelect').addEventListener('change', () => {
+        generateVortexPaths();
+        updateCompressionNodes(sequencerState.step);
+    });
+
+    const traceHistory = Array(12).fill().map(() => []);
+    const isTraceEnabled = () => document.getElementById('toggleTrace')?.checked ?? false;
+    const isVortexEnabled = () => document.getElementById('toggleVortex')?.checked ?? false;
+    const isNodeTrailsEnabled = () => document.getElementById('toggleNodeTrails')?.checked ?? true;
+    const isTrefoilEnabled = () => document.getElementById('toggleTrefoil')?.checked ?? true;
+    const isConnectorsEnabled = () => document.getElementById('toggleConnectors')?.checked ?? true;
+    const isPumpRingsEnabled = () => document.getElementById('togglePumpRings')?.checked ?? true;
+    const isGoldenBoundsEnabled = () => document.getElementById('toggleGoldenBounds')?.checked ?? true;
+    const isC3LobesEnabled = () => document.getElementById('toggleC3Lobes')?.checked ?? true;
+
+    function parseVoxelCoords(str) {
+        const parts = (str || '0,0,0').split(',').map(Number);
+        return new THREE.Vector3(parts[0] || 0, parts[1] || 0, parts[2] || 0);
+    }
+
+    // =========================================================================
+    // 3B. REGION ISOLATION & CUSTOM CAMERA PRESETS
+    // =========================================================================
+    function applyRegionIsolation() {
+        const mode = document.getElementById('regionIsolationSelect')?.value || 'all';
+        const showGrid = document.getElementById('chkCubicGrid')?.checked ?? true;
+        const showOuter = document.getElementById('chkOuterStreams')?.checked ?? true;
+        const outerOpacity = parseFloat(document.getElementById('outerOpacitySlider')?.value || '0.28');
+        const opLabel = document.getElementById('outerOpacityVal');
+        if (opLabel) opLabel.innerText = outerOpacity.toFixed(2);
+
+        gridGroup.visible = showGrid;
+
+        const voxA = parseVoxelCoords(document.getElementById('sliceAVoxel')?.value);
+        const voxB = parseVoxelCoords(document.getElementById('sliceBVoxel')?.value);
+
+        streams.forEach(s => {
+            let visible = s.isCenter ? true : showOuter;
+            let targetOpacity = s.isCenter ? 1.0 : outerOpacity;
+
+            if (mode === 'centerOnly') {
+                visible = s.isCenter;
+            } else if (mode === 'activePair') {
+                const matchesA = (s.gx === voxA.x && s.gy === voxA.y);
+                const matchesB = (s.gx === voxB.x && s.gy === voxB.y);
+                visible = matchesA || matchesB;
+                targetOpacity = visible ? 0.92 : 0.0;
+            } else if (mode === 'crossAxes') {
+                visible = (s.gx === 0 || s.gy === 0);
+                targetOpacity = s.isCenter ? 1.0 : Math.max(0.45, outerOpacity);
+            }
+
+            s.group.visible = visible;
+            s.group.traverse(obj => {
+                if (obj.material && obj.material.uniforms && obj.material.uniforms.uOpacityMod) {
+                    obj.material.uniforms.uOpacityMod.value = targetOpacity;
+                }
+            });
+        });
+
+        updateCompressionNodes(sequencerState.step);
+    }
+
+    function focusRegionPreset(preset) {
+        const sliceASel = document.getElementById('sliceAVoxel');
+        const sliceBSel = document.getElementById('sliceBVoxel');
+        const isoSel = document.getElementById('regionIsolationSelect');
+
+        if (preset === 'core') {
+            sliceASel.value = '0,0,0';
+            sliceBSel.value = '0,0,0';
+            isoSel.value = 'centerOnly';
+            camera.position.set(18, 16, 28);
+            controls.target.set(0, 0, 0);
+        } else if (preset === 'eastBoost') {
+            sliceASel.value = '0,0,0';
+            sliceBSel.value = '1,0,0';
+            isoSel.value = 'activePair';
+            camera.position.set(12.5, 22, 46);
+            controls.target.set(12.5, 0, 0);
+        } else if (preset === 'apexCorner') {
+            sliceASel.value = '0,0,0';
+            sliceBSel.value = '1,1,1';
+            isoSel.value = 'activePair';
+            camera.position.set(36, 36, 48);
+            controls.target.set(12.5, 12.5, 12.5);
+        } else if (preset === 'axialZ') {
+            sliceASel.value = '0,0,-1';
+            sliceBSel.value = '0,0,1';
+            isoSel.value = 'centerOnly';
+            camera.position.set(34, 14, 0);
+            controls.target.set(0, 0, 0);
+        } else {
+            sliceASel.value = '0,0,0';
+            sliceBSel.value = '1,0,0';
+            isoSel.value = 'all';
+            camera.position.set(42, 38, 82);
+            controls.target.set(0, 0, 0);
+        }
+        syncSpectrumToSlice('A');
+        applyRegionIsolation();
+    }
+
+    function jumpToFrame(frameNum) {
+        sequencerState.step = ((frameNum % 721) + 721) % 721;
+        sequencerState.isPlaying = false;
+        sequencerState.accumulator = 0;
+        updateSequencerUI();
+    }
+
+    function togglePumpPill(pillKey, isVisible) {
+        const pill = document.querySelector(`#pump-telemetry-grid .pump-pill[data-pill="${pillKey}"]`);
+        if (pill) pill.style.display = isVisible ? 'flex' : 'none';
+    }
+
+    function toggleChartBox(boxId, isVisible) {
+        const box = document.getElementById(boxId);
+        if (box) box.style.display = isVisible ? 'block' : 'none';
+    }
+
+    function updateSpectrumTargetLabel() {
+        const sx = document.getElementById('specVoxelX')?.value || '0';
+        const sy = document.getElementById('specVoxelY')?.value || '0';
+        const sz = document.getElementById('specVoxelZ')?.value || '0';
+        const titleEl = document.getElementById('spectrum-header-title');
+        if (titleEl) {
+            titleEl.innerHTML = `Region $[${sx},${sy},${sz}]$ • 64-Bit Einstein Tile &amp; $C_3$ Split`;
+            if (window.renderMathInElement) {
+                renderMathInElement(titleEl, { delimiters: [{ left: '$', right: '$', display: false }] });
+            }
+        }
+    }
+
+    function syncSpectrumToSlice(which) {
+        const raw = document.getElementById(which === 'A' ? 'sliceAVoxel' : 'sliceBVoxel')?.value || '0,0,0';
+        const [vx, vy, vz] = raw.split(',');
+        if (document.getElementById('specVoxelX')) document.getElementById('specVoxelX').value = vx;
+        if (document.getElementById('specVoxelY')) document.getElementById('specVoxelY').value = vy;
+        if (document.getElementById('specVoxelZ')) document.getElementById('specVoxelZ').value = vz;
+        updateSpectrumTargetLabel();
+    }
+
+    // =========================================================================
+    // 4. SEQUENCER, FRAME SPEED (FPS) & 720 -> 72 -> 10 PUMP TELEMETRY
+    // =========================================================================
+    let sequencerState = {
+        step: 0,
+        isPlaying: true,
+        maxSteps: 720,
+        fps: 60,
+        accumulator: 0,
+        lastTimestamp: performance.now()
+    };
+
+    const slider = document.getElementById('seq-slider');
+    const valDisplay = document.getElementById('seq-val');
+    const playBtn = document.getElementById('seq-play');
+    const frameSpeedSlider = document.getElementById('frameSpeedSlider');
+    const frameSpeedVal = document.getElementById('frameSpeedVal');
+    const speedPresetBtns = document.querySelectorAll('#speed-preset-group .speed-preset-btn');
+
+    function setFrameSpeed(newFps) {
+        const clamped = Math.max(1, Math.min(180, Math.round(newFps)));
+        sequencerState.fps = clamped;
+        if (frameSpeedSlider) frameSpeedSlider.value = clamped;
+        if (frameSpeedVal) frameSpeedVal.innerText = `${clamped} fps (${(clamped / 60).toFixed(2)}×)`;
+        speedPresetBtns.forEach(btn => {
+            btn.classList.toggle('active', parseInt(btn.dataset.fps, 10) === clamped);
+        });
+    }
+
+    if (frameSpeedSlider) {
+        frameSpeedSlider.addEventListener('input', (e) => setFrameSpeed(parseInt(e.target.value, 10)));
+    }
+    speedPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => setFrameSpeed(parseInt(btn.dataset.fps, 10)));
+    });
+
+    function updateTelemetryBar(n) {
+        const k = n % 8;
+        const j = n % 3;
+        const n24 = n % 24;
+        const st = GAUSSIAN_CLOCK[k];
+
+        document.getElementById('tele-clock').textContent = `k=${k} (${st.name}) | q=${st.spinor}`;
+
+        const spreadEl = document.getElementById('tele-spread');
+        spreadEl.textContent = `s_${k} = ${st.spreadStr} | ${k * 90}°`;
+        spreadEl.className = 'pump-pill-val ' + (st.spread === 1.0 ? 'text-emerald-400' : (st.spread === 0.0 ? 'text-rose-400' : 'text-amber-300'));
+
+        let hsAction = 'Transit';
+        if (k === 2) hsAction = `ONLOAD Br j=${j}`;
+        else if (k === 6) hsAction = `OFFLOAD Br j=${j}`;
+        document.getElementById('tele-crt').textContent = `f=${n24}/23 | j=${j} (${j * 120}°) ${hsAction}`;
+
+        const m = Math.min(71, Math.floor(n / 10));
+        const l = getCoarseGearBlock(m);
+        document.getElementById('tele-gears').textContent = `720:${n} → 72:${m} → 10:${l} (sz ${COARSE_BLOCK_SIZES[l]})`;
+
+        const holEl = document.getElementById('tele-holonomy');
+        if (k === 0) {
+            holEl.textContent = 'P = +1 | Zero-Point Closed';
+            holEl.className = 'pump-pill-val text-emerald-400';
+        } else if (k === 4) {
+            holEl.textContent = 'P = -1 | Negative Spinor Sheet';
+            holEl.className = 'pump-pill-val text-rose-400';
+        } else {
+            holEl.textContent = `P = ${st.spinor} | Open Residual`;
+            holEl.className = 'pump-pill-val text-blue-300';
+        }
+
+        const closures = [];
+        if (n % 2 === 0) closures.push('Cs');
+        if (n % 3 === 0) closures.push('40Hz');
+        if (n % 5 === 0) closures.push('432Hz');
+        if (n % 24 === 0) closures.push('24f');
+        if (n % 120 === 0) closures.push('120f-MASTER');
+        document.getElementById('tele-closures').textContent = closures.length ? closures.join(' • ') : 'Parity Half-Step';
+    }
+
+    function updateSequencerUI() {
+        slider.value = sequencerState.step;
+        valDisplay.innerText = `n = ${sequencerState.step} / 720`;
+        playBtn.innerText = sequencerState.isPlaying ? '❚❚' : '►';
+        updateTelemetryBar(sequencerState.step);
+    }
+
+    document.getElementById('seq-prev').addEventListener('click', () => {
+        sequencerState.step = (sequencerState.step - 1 + 721) % 721;
+        sequencerState.isPlaying = false;
+        sequencerState.accumulator = 0;
+        updateSequencerUI();
+    });
+    document.getElementById('seq-next').addEventListener('click', () => {
+        sequencerState.step = (sequencerState.step + 1) % 721;
+        sequencerState.isPlaying = false;
+        sequencerState.accumulator = 0;
+        updateSequencerUI();
+    });
+    playBtn.addEventListener('click', () => {
+        sequencerState.isPlaying = !sequencerState.isPlaying;
+        sequencerState.lastTimestamp = performance.now();
+        updateSequencerUI();
+    });
+    slider.addEventListener('input', (e) => {
+        sequencerState.step = parseInt(e.target.value, 10);
+        sequencerState.isPlaying = false;
+        sequencerState.accumulator = 0;
+        updateSequencerUI();
+    });
+
+    const spinSlider = document.getElementById('spinSlider');
+    const spinValDisplay = document.getElementById('spinValDisplay');
+    spinSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        spinValDisplay.innerText = `${val.toFixed(1)} (${(90 * val).toFixed(0)}×8 cycles)`;
+    });
+
+    const ampSlider = document.getElementById('ampSlider');
+    const ampVal = document.getElementById('ampVal');
+    ampSlider.addEventListener('input', (e) => { ampVal.innerText = e.target.value; });
+
+    const boostSlider = document.getElementById('boostSlider');
+    const boostVal = document.getElementById('boostVal');
+    boostSlider.addEventListener('input', (e) => {
+        const b = parseFloat(e.target.value);
+        boostVal.innerText = `${b.toFixed(2)}× (r_in=${(CELL_INRADIUS * b).toFixed(3)})`;
+    });
+
+    function jumpToSpinorStep(targetK) {
+        const currentMacro = Math.floor(sequencerState.step / 8) * 8;
+        sequencerState.step = (currentMacro + (targetK % 8)) % 721;
+        sequencerState.accumulator = 0;
+        updateSequencerUI();
+    }
+    window.jumpToSpinorStep = jumpToSpinorStep;
+
+    const spinorMiniCanvas = document.getElementById('spinorClockMiniCanvas');
+    if (spinorMiniCanvas) {
+        spinorMiniCanvas.addEventListener('click', (e) => {
+            const rect = spinorMiniCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left - rect.width / 2;
+            const my = e.clientY - rect.top - rect.height / 2;
+            let ang = Math.atan2(-my, mx);
+            if (ang < 0) ang += Math.PI * 2;
+            const clickedK = Math.round(ang / (Math.PI / 4)) % 8;
+            sequencerState.step = (clickedK * 90 + clickedK) % 720;
+            sequencerState.isPlaying = false;
+            sequencerState.accumulator = 0;
+            updateSequencerUI();
+        });
+    }
+
+    document.getElementById('sliceBOffset').addEventListener('input', (e) => {
+        const dk = parseInt(e.target.value, 10);
+        const labels = ['+0 (In-Phase)', '+1 (+45° Spin)', '+2 (+90° Handshake)', '+3 (+135°)', '+4 (180° Sheet)', '+5 (-135°)', '+6 (-90° Handshake)', '+7 (-45°)'];
+        document.getElementById('sliceBOffsetVal').innerText = labels[dk] || `+${dk}`;
+    });
+
+    function updateCompressionNodes(step) {
+        const dk = parseInt(document.getElementById('sliceBOffset')?.value || '4', 10);
+        const stepB = (step + dk * 90 + dk) % 721;
+
+        const voxA = parseVoxelCoords(document.getElementById('sliceAVoxel')?.value);
+        const voxB = parseVoxelCoords(document.getElementById('sliceBVoxel')?.value);
+        const svA = parseFloat(document.getElementById('sliceDepth')?.value || '0.5');
+        const svB = parseFloat(document.getElementById('sliceDepthB')?.value || '0.75');
+
+        sliceHelper.position.set(
+            voxA.x * STREAM_SPACING,
+            voxA.y * STREAM_SPACING,
+            voxA.z * STREAM_SPACING + (svA - 0.5) * STREAM_SPACING
+        );
+        sliceHelperB.position.set(
+            voxB.x * STREAM_SPACING,
+            voxB.y * STREAM_SPACING,
+            voxB.z * STREAM_SPACING + (svB - 0.5) * STREAM_SPACING
+        );
+        sliceHelper.visible = isSlicerOpen;
+        sliceHelperB.visible = isSlicerOpen;
+
+        const isoMode = document.getElementById('regionIsolationSelect')?.value || 'all';
+        const keyA = `${voxA.x},${voxA.y},${voxA.z}`;
+        const keyB = `${voxB.x},${voxB.y},${voxB.z}`;
+        Object.entries(voxelBoxes).forEach(([key, box]) => {
+            const [bx, by, bz] = key.split(',').map(Number);
+            let cellVisible = true;
+            if (isoMode === 'centerOnly') cellVisible = (bx === 0 && by === 0 && bz === 0);
+            else if (isoMode === 'activePair') cellVisible = (key === keyA || key === keyB);
+            else if (isoMode === 'crossAxes') cellVisible = (bx === 0 || by === 0);
+            box.visible = cellVisible;
+
+            if (key === keyA && key === keyB) {
+                box.material.color.setHex(0x10b981);
+                box.material.opacity = 0.9;
+            } else if (key === keyA) {
+                box.material.color.setHex(0x00ffff);
+                box.material.opacity = 0.85;
+            } else if (key === keyB) {
+                box.material.color.setHex(0xe879f9);
+                box.material.opacity = 0.85;
+            } else {
+                box.material.color.setHex(0x334455);
+                box.material.opacity = 0.14;
+            }
+        });
+
+        nodes.forEach((node, i) => {
+            const pos = calculateNodePos(i, step);
+            node.position.copy(pos);
+            node.scale.setScalar(0.22 + pos.length() * 0.045);
+        });
+
+        nodesB.forEach((nodeB, i) => {
+            const posB = calculateNodePos(i, stepB);
+            nodeB.position.copy(posB);
+            nodeB.scale.setScalar(0.22 + posB.length() * 0.045);
+        });
+
+        const showBridges3d = (document.getElementById('chk3dBridges')?.checked ?? true) && isSlicerOpen;
+        interactionBridgeLines.visible = showBridges3d;
+        if (showBridges3d) {
+            const bPos = interactionBridgeGeo.attributes.position;
+            const bCol = interactionBridgeGeo.attributes.color;
+            const wA = new THREE.Vector3();
+            const wB = new THREE.Vector3();
+            for (let i = 0; i < 12; i++) {
+                wA.copy(nodes[i].position).add(sliceHelper.position);
+                wB.copy(nodesB[i].position).add(sliceHelperB.position);
+                bPos.setXYZ(i * 2, wA.x, wA.y, wA.z);
+                bPos.setXYZ(i * 2 + 1, wB.x, wB.y, wB.z);
+
+                const localDist = nodes[i].position.distanceTo(nodesB[i].position);
+                if (localDist < 6.0) {
+                    bCol.setXYZ(i * 2, 1.0, 0.85, 0.2);
+                    bCol.setXYZ(i * 2 + 1, 0.1, 0.95, 0.6);
+                } else {
+                    bCol.setXYZ(i * 2, 0.13, 0.83, 0.93);
+                    bCol.setXYZ(i * 2 + 1, 0.91, 0.47, 0.98);
+                }
+            }
+            bPos.needsUpdate = true;
+            bCol.needsUpdate = true;
+        }
+
+        const boxScaleA = KLEIN_A + (1.0 - KLEIN_A) * (0.5 + 0.5 * Math.cos((step / 720.0) * Math.PI * 2.0));
+        sliceBox.scale.set(boxScaleA, boxScaleA, boxScaleA);
+        const boxScaleB = KLEIN_A + (1.0 - KLEIN_A) * (0.5 + 0.5 * Math.cos((stepB / 720.0) * Math.PI * 2.0));
+        sliceBoxB.scale.set(boxScaleB, boxScaleB, boxScaleB);
+
+        const showTrails = isVortexEnabled();
+        vortexGroup.visible = showTrails;
+        if (showTrails) {
+            trailLines.forEach(line => line.geometry.setDrawRange(0, step + 1));
+        }
+
+        trefoilKnot.visible = isTrefoilEnabled();
+        goldenCellGroup.visible = document.getElementById('chkGoldenCell').checked;
+        tetraWheelGroup.visible = document.getElementById('chkTetraWheel').checked;
+
+        if (isTraceEnabled()) {
+            nodes.forEach((node, i) => {
+                traceHistory[i][step] = { x: node.position.x, y: node.position.y };
+            });
+        }
+    }
+
+    // =========================================================================
+    // 5. SPECTRUM CHARTS, C_3 FOURIER SPLIT & 64-BIT EINSTEIN TILE HUD
+    // =========================================================================
+    let activeSpikes = [];
+    let isSpectrumOpen = true;
+    let isSlicerOpen = true;
+
+    function getSpectrumPhaseOffset() {
+        const sx = parseInt(document.getElementById('specVoxelX')?.value || '0', 10);
+        const sy = parseInt(document.getElementById('specVoxelY')?.value || '0', 10);
+        const sz = parseInt(document.getElementById('specVoxelZ')?.value || '0', 10);
+        return sx * 12.0 + sy * 18.0 + sz * 25.0;
+    }
+
+    function getZeta(t) {
+        let sum = 0.0;
+        const primes = [1, 2, 3, 5, 7, 11, 13, 17, 19, 23];
+        for (let i = 0; i < 10; i++) {
+            const p = primes[i];
+            sum += (1.0 / Math.sqrt(p)) * Math.cos(t * Math.log(p));
+        }
+        return sum;
+    }
+
+    const chartConfig = {
+        type: 'line',
+        options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            elements: { point: { radius: 0 }, line: { borderWidth: 1.2 } },
+            scales: {
+                x: { display: false },
+                y: { display: true, grid: { color: '#1e293b' }, ticks: { display: true, color: '#64748b', font: { size: 8 } } }
+            },
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        }
+    };
+
+    const charts = [];
+    const chartIds = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12'];
+    const colors = ['#38bdf8','#10b981','#f43f5e','#38bdf8','#10b981','#f43f5e','#f59e0b','#f59e0b','#f59e0b','#f8fafc','#a855f7','#22d3ee'];
+    const fills  = [false,false,false,true,true,true,false,false,false,false,true,true];
+
+    chartIds.forEach((id, idx) => {
+        const ctx = document.getElementById(id).getContext('2d');
+        const cfg = JSON.parse(JSON.stringify(chartConfig));
+        let bg = colors[idx];
+        if (fills[idx]) {
+            const grad = ctx.createLinearGradient(0, 0, 0, 112);
+            grad.addColorStop(0, colors[idx] + '77');
+            grad.addColorStop(1, colors[idx] + '00');
+            bg = grad;
+        }
+        charts.push(new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [{ data: [], borderColor: colors[idx], backgroundColor: bg, fill: fills[idx], tension: 0.35 }] },
+            options: cfg.options
+        }));
+    });
+
+    function updateCharts(time, amp) {
+        const specWin = document.getElementById('spectrum-panel');
+        if (!isSpectrumOpen || !specWin || specWin.classList.contains('collapsed')) return;
+        const regionOffset = getSpectrumPhaseOffset();
+        const tStart = -(time * 8.0) + regionOffset;
+        const tEnd = 50.0 - (time * 8.0) + regionOffset;
+        const steps = 40;
+        const labels = [], d_a=[], d_b=[], d_c=[], d_a2=[], d_b2=[], d_c2=[], d_2ab=[], d_2bc=[], d_2ca=[], d_sum=[], d_zmag=[], d_bind=[];
+
+        for (let i = 0; i <= steps; i++) {
+            const pct = i / steps;
+            const t = tStart + pct * (tEnd - tStart);
+            labels.push('');
+            const a = getZeta(t) * amp;
+            const b = getZeta(t + 20.94395) * amp;
+            const c = getZeta(t + 41.88790) * amp;
+            d_a.push(a); d_b.push(b); d_c.push(c);
+            d_a2.push(a * a); d_b2.push(b * b); d_c2.push(c * c);
+            d_2ab.push(2 * a * b); d_2bc.push(2 * b * c); d_2ca.push(2 * c * a);
+
+            const s = a + b + c;
+            const zMagSq = (a * a + b * b + c * c) - (a * b + b * c + c * a);
+            const bind = 2 * (a * b + b * c + c * a);
+            d_sum.push(s);
+            d_zmag.push(zMagSq);
+            d_bind.push(bind);
+        }
+        const all = [d_a, d_b, d_c, d_a2, d_b2, d_c2, d_2ab, d_2bc, d_2ca, d_sum, d_zmag, d_bind];
+        charts.forEach((ch, i) => {
+            ch.data.labels = labels;
+            ch.data.datasets[0].data = all[i];
+            ch.update('none');
+        });
+    }
+
+    const elQw = document.getElementById('q-w');
+    const elQx = document.getElementById('q-x');
+    const elQy = document.getElementById('q-y');
+    const elQz = document.getElementById('q-z');
+    const barW = document.getElementById('bar-w');
+    const barX = document.getElementById('bar-x');
+    const barY = document.getElementById('bar-y');
+    const barZ = document.getElementById('bar-z');
+
+    // =========================================================================
+    // 5B. WINDOW MANAGER: MOVE, COLLAPSE, RE-OPEN & INTERNAL TABS
+    // =========================================================================
+    let topZIndex = 40;
+
+    function bringWindowToFront(el) {
+        if (!el) return;
+        topZIndex += 1;
+        el.style.zIndex = topZIndex;
+    }
+
+    function syncDockButtonState(winId) {
+        const el = document.getElementById(winId);
+        const dockBtn = document.getElementById('dock-' + winId);
+        if (!el || !dockBtn) return;
+        const isActive = el.classList.contains('active');
+        const isCollapsed = el.classList.contains('collapsed');
+        dockBtn.classList.remove('open', 'collapsed');
+        if (isActive && !isCollapsed) {
+            dockBtn.classList.add('open');
+        } else if (isActive && isCollapsed) {
+            dockBtn.classList.add('collapsed');
+        }
+    }
+
+    function toggleCollapseWindow(winId) {
+        const el = document.getElementById(winId);
+        const btn = document.getElementById('collapse-' + winId);
+        if (!el) return;
+        const willCollapse = !el.classList.contains('collapsed');
+        el.classList.toggle('collapsed', willCollapse);
+        if (btn) btn.textContent = willCollapse ? '+' : '–';
+        bringWindowToFront(el);
+        syncDockButtonState(winId);
+    }
+
+    function closeWindow(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        el.classList.remove('active');
+        if (winId === 'slicer-panel') {
+            isSlicerOpen = false;
+            sliceHelper.visible = false;
+            sliceHelperB.visible = false;
+            interactionBridgeLines.visible = false;
+        } else if (winId === 'spectrum-panel') {
+            isSpectrumOpen = false;
+        }
+        syncDockButtonState(winId);
+    }
+
+    function openWindow(winId) {
+        const el = document.getElementById(winId);
+        const btn = document.getElementById('collapse-' + winId);
+        if (!el) return;
+        el.classList.add('active');
+        el.classList.remove('collapsed');
+        if (btn) btn.textContent = '–';
+        if (winId === 'slicer-panel') {
+            isSlicerOpen = true;
+            sliceHelper.visible = true;
+            sliceHelperB.visible = true;
+        } else if (winId === 'spectrum-panel') {
+            isSpectrumOpen = true;
+        }
+        bringWindowToFront(el);
+        syncDockButtonState(winId);
+    }
+
+    function dockClickWindow(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        if (!el.classList.contains('active')) {
+            openWindow(winId);
+        } else {
+            toggleCollapseWindow(winId);
+        }
+    }
+
+    function switchWinTab(winId, paneId, clickedBtn) {
+        const winEl = document.getElementById(winId);
+        if (!winEl) return;
+        winEl.querySelectorAll('.win-tab-pane').forEach(p => p.classList.remove('active'));
+        const targetPane = document.getElementById(paneId);
+        if (targetPane) targetPane.classList.add('active');
+
+        const tabGroup = winEl.querySelector(`.win-tabs[data-wingroup="${winId}"]`);
+        if (tabGroup) {
+            tabGroup.querySelectorAll('.win-tab-btn').forEach(b => b.classList.remove('active'));
+        }
+        if (clickedBtn) clickedBtn.classList.add('active');
+    }
+
+    function resetWindowLayout() {
+        const info = document.getElementById('info');
+        info.style.left = '14px'; info.style.top = '56px'; info.style.right = 'auto'; info.style.bottom = 'auto'; info.style.transform = 'none';
+        openWindow('info');
+
+        const slicer = document.getElementById('slicer-panel');
+        slicer.style.right = '14px'; slicer.style.top = '56px'; slicer.style.left = 'auto'; slicer.style.bottom = 'auto'; slicer.style.transform = 'none';
+        openWindow('slicer-panel');
+
+        const spec = document.getElementById('spectrum-panel');
+        spec.style.left = '342px'; spec.style.top = '56px'; spec.style.right = 'auto'; spec.style.bottom = 'auto'; spec.style.transform = 'none';
+        openWindow('spectrum-panel');
+
+        const seq = document.getElementById('sequencer-bar');
+        seq.style.left = '50%'; seq.style.bottom = '14px'; seq.style.top = 'auto'; seq.style.right = 'auto'; seq.style.transform = 'translateX(-50%)';
+        openWindow('sequencer-bar');
+    }
+
+    document.getElementById('injectBtn').addEventListener('click', () => {
+        activeSpikes.push(-(sequencerState.step / 50.0) * 8.0 - 5.0);
+    });
+
+    function updateSpikes(targetUniforms) {
+        const arr = new Float32Array(10).fill(-9999.0);
+        for (let i = 0; i < Math.min(activeSpikes.length, 10); i++) {
+            arr[i] = activeSpikes[activeSpikes.length - 1 - i];
+        }
+        targetUniforms.uSpikes.value = arr;
+    }
+
+    function pack10Bit(v) {
+        const c = Math.max(-511, Math.min(511, Math.round(v * 120)));
+        return c < 0 ? (1024 + c) : c;
+    }
+
+    function updateQuaternionDisplay(rotation, amp, time, step) {
+        const specWin = document.getElementById('spectrum-panel');
+        if (!isSpectrumOpen || !specWin || specWin.classList.contains('collapsed')) return;
+        const regionOffset = getSpectrumPhaseOffset();
+        const t = -(time * 8.0) + regionOffset;
+        const a = getZeta(t) * amp;
+        const b = getZeta(t + 20.94395) * amp;
+        const c = getZeta(t + 41.88790) * amp;
+        const apexMean = (a + b + c) / 3.0;
+
+        const k = step % 8;
+        const j = step % 3;
+        const qState = new THREE.Quaternion(a - apexMean, b - apexMean, c - apexMean, apexMean);
+        const qRot = new THREE.Quaternion();
+        qRot.setFromAxisAngle(new THREE.Vector3(1, 1, 1).normalize(), rotation);
+        const qFinal = qState.clone().multiply(qRot);
+
+        elQw.innerText = qFinal.w.toFixed(2);
+        elQx.innerText = qFinal.x.toFixed(2);
+        elQy.innerText = qFinal.y.toFixed(2);
+        elQz.innerText = qFinal.z.toFixed(2);
+
+        const mapPct = (n) => Math.min(100, Math.max(0, ((n + 2) / 4) * 100));
+        barW.style.width = mapPct(qFinal.w) + '%';
+        barX.style.width = mapPct(qFinal.x) + '%';
+        barY.style.width = mapPct(qFinal.y) + '%';
+        barZ.style.width = mapPct(qFinal.z) + '%';
+
+        const x10 = pack10Bit(a), y10 = pack10Bit(b), z10 = pack10Bit(c);
+        const lower32 = ((j & 3) << 30) | ((z10 & 0x3FF) << 20) | ((y10 & 0x3FF) << 10) | (x10 & 0x3FF);
+        const upper32 = (0x1 << 30) | ((j & 3) << 27) | ((k & 7) << 24) | (0xAE << 16) | (0x23 << 8) | (pack10Bit(apexMean) & 0xFF);
+        const hexStr = '0x' + (upper32 >>> 0).toString(16).toUpperCase().padStart(8, '0') + (lower32 >>> 0).toString(16).toUpperCase().padStart(8, '0');
+        document.getElementById('tile-hex-badge').textContent = `Tile: ${hexStr}`;
+
+        const st = GAUSSIAN_CLOCK[k];
+        document.getElementById('trk-b').textContent = `(1+i)^${k} → (${st.re},${st.im}) | s_${k}=${st.spreadStr}`;
+        document.getElementById('trk-a').textContent = `θ=${k * 45}°, 2θ=${k * 90}°, r_in=${CELL_INRADIUS.toFixed(4)}`;
+        document.getElementById('trk-c').textContent = `138+29(i+j+k) ||x||²=3.000000`;
+        const mod881Residue = ((x10 * x10 + y10 * y10 + z10 * z10) % 881);
+        document.getElementById('trk-r').textContent = `Q ≡ ${mod881Residue} (mod 881) | CRT Valid`;
+    }
+
+    function initDraggable(el) {
+        if (!el || el.dataset.draggable) return;
+        el.dataset.draggable = "true";
+        const h = el.querySelector('.panel-header');
+        let drag = false, sx = 0, sy = 0, il = 0, it = 0;
+
+        el.addEventListener('mousedown', () => bringWindowToFront(el));
+
+        h.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button, select, input, label')) return;
+            drag = true;
+            sx = e.clientX;
+            sy = e.clientY;
+            const r = el.getBoundingClientRect();
+            el.style.left = r.left + 'px';
+            el.style.top = r.top + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+            el.style.transform = 'none';
+            il = r.left;
+            it = r.top;
+            bringWindowToFront(el);
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!drag) return;
+            const maxLeft = Math.max(0, window.innerWidth - 120);
+            const maxTop = Math.max(0, window.innerHeight - 42);
+            el.style.left = Math.min(maxLeft, Math.max(0, il + e.clientX - sx)) + 'px';
+            el.style.top = Math.min(maxTop, Math.max(0, it + e.clientY - sy)) + 'px';
+        });
+        window.addEventListener('mouseup', () => { drag = false; });
+    }
+
+    ['info', 'slicer-panel', 'spectrum-panel', 'sequencer-bar'].forEach(id => {
+        initDraggable(document.getElementById(id));
+        syncDockButtonState(id);
+    });
+
+    // =========================================================================
+    // 6. 2D CONFORMAL & {4,3,5} KLEIN SLICER RENDERER (WITH SPINOR CLOCK & DUAL SLICES)
+    // =========================================================================
+    const slicerCanvas = document.getElementById('slicerCanvas');
+    const slicerCtx = slicerCanvas.getContext('2d');
+    const slicerContainer = document.getElementById('slicerCanvasContainer');
+    slicerCanvas.width = 460;
+    slicerCanvas.height = 340;
+    const resizeObserver = new ResizeObserver(entries => {
+        for (let entry of entries) {
+            if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+                slicerCanvas.width = entry.contentRect.width;
+                slicerCanvas.height = entry.contentRect.height;
+            }
+        }
+    });
+    resizeObserver.observe(slicerContainer);
+
+    function drawSpinorClockDial(step, stepB) {
+        const c = document.getElementById('spinorClockMiniCanvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const W = c.width, H = c.height;
+        const cx = W / 2, cy = H / 2;
+        const R = 41;
+
+        ctx.fillStyle = '#060913';
+        ctx.fillRect(0, 0, W, H);
+
+        const kA = step % 8;
+        const kB = stepB % 8;
+
+        const btnContainer = document.getElementById('spinor-step-btns');
+        if (btnContainer) {
+            Array.from(btnContainer.children).forEach((btn, idx) => {
+                if (idx === kA) {
+                    btn.className = 'py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-center text-[9.5px] border border-amber-300';
+                } else if (idx === kB) {
+                    btn.className = 'py-0.5 rounded bg-fuchsia-500/30 text-fuchsia-200 font-bold text-center text-[9.5px] border border-fuchsia-400';
+                } else if (idx === 2 || idx === 6) {
+                    btn.className = 'py-0.5 rounded bg-emerald-950/80 text-emerald-300 hover:bg-emerald-400 hover:text-black text-center text-[9.5px] border border-emerald-500/40';
+                } else {
+                    btn.className = 'py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-amber-500 hover:text-black text-center text-[9.5px] border border-slate-700';
+                }
+            });
+        }
+
+        const statusEl = document.getElementById('clock-dual-status');
+        if (statusEl) {
+            const diffK = ((kB - kA) % 8 + 8) % 8;
+            if ((kA === 2 && kB === 6) || (kA === 6 && kB === 2)) {
+                statusEl.textContent = 'APEX HANDSHAKE (±i)';
+                statusEl.className = 'px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400 text-[9.5px] font-bold';
+            } else if (diffK === 4) {
+                statusEl.textContent = 'Δk=4 Sheet Lock (-q)';
+                statusEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9.5px]';
+            } else if (diffK === 0) {
+                statusEl.textContent = 'Δk=0 Sync (+q)';
+                statusEl.className = 'px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[9.5px]';
+            } else {
+                statusEl.textContent = `Δk=${diffK} (${diffK * 45}° Spin)`;
+                statusEl.className = 'px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[9.5px]';
+            }
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.32)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - R - 7);
+        ctx.lineTo(cx, cy + R + 7);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const rTri = R * 0.56;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let j = 0; j < 3; j++) {
+            const aRad = -(j * 120 + (step % 9) * 13.33) * Math.PI / 180;
+            const vx = cx + rTri * Math.cos(aRad);
+            const vy = cy + rTri * Math.sin(aRad);
+            if (j === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        const angB = -kB * (Math.PI / 4);
+        ctx.strokeStyle = '#e879f9';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(angB), cy + R * Math.sin(angB));
+        ctx.stroke();
+
+        const angA = -kA * (Math.PI / 4);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(angA), cy + R * Math.sin(angA));
+        ctx.stroke();
+
+        for (let s = 0; s < 8; s++) {
+            const ang = -s * (Math.PI / 4);
+            const px = cx + R * Math.cos(ang);
+            const py = cy + R * Math.sin(ang);
+            const isA = (s === kA);
+            const isB = (s === kB);
+            const isApex = (s === 2 || s === 6);
+
+            ctx.beginPath();
+            ctx.arc(px, py, (isA || isB) ? 5.2 : (isApex ? 4.0 : 3.0), 0, Math.PI * 2);
+            ctx.fillStyle = isA ? '#22d3ee' : (isB ? '#e879f9' : (isApex ? '#10b981' : '#475569'));
+            ctx.fill();
+            ctx.strokeStyle = '#04070d';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            const lx = cx + (R + 10) * Math.cos(ang);
+            const ly = cy + (R + 10) * Math.sin(ang);
+            ctx.fillStyle = isA ? '#67e8f9' : (isB ? '#f0abfc' : '#94a3b8');
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${s}`, lx, ly + 3);
+        }
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`s=${GAUSSIAN_CLOCK[kA].spread}`, cx, cy + 3);
+    }
+
+    function drawSlicer(rotation, amp, time, step) {
+        const slicerWin = document.getElementById('slicer-panel');
+        if (!isSlicerOpen || !slicerWin || slicerWin.classList.contains('collapsed')) return;
+
+        const dk = parseInt(document.getElementById('sliceBOffset')?.value || '4', 10);
+        const stepB = (step + dk * 90 + dk) % 721;
+        drawSpinorClockDial(step, stepB);
+
+        const w = slicerCanvas.width;
+        const h = slicerCanvas.height;
+        if (w === 0 || h === 0) return;
+
+        slicerCtx.fillStyle = '#04070d';
+        slicerCtx.fillRect(0, 0, w, h);
+
+        const kA = step % 8;
+        const kB = stepB % 8;
+        const jBranchA = step % 3;
+        const jBranchB = stepB % 3;
+        const stA = GAUSSIAN_CLOCK[kA];
+        const stB = GAUSSIAN_CLOCK[kB];
+
+        const svA = parseFloat(document.getElementById('sliceDepth').value);
+        const svB = parseFloat(document.getElementById('sliceDepthB').value);
+        document.getElementById('sliceDepthVal').innerText = `${svA.toFixed(2)} (k=${kA})`;
+        document.getElementById('sliceDepthBVal').innerText = `${svB.toFixed(2)} (k=${kB})`;
+
+        const voxA = parseVoxelCoords(document.getElementById('sliceAVoxel')?.value);
+        const voxB = parseVoxelCoords(document.getElementById('sliceBVoxel')?.value);
+
+        const tA = (svA * 50.0) - (time * 8.0) + (voxA.x * 12.0 + voxA.y * 18.0 + voxA.z * 25.0);
+        const tB = (svB * 50.0) - (time * 8.0) + (voxB.x * 12.0 + voxB.y * 18.0 + voxB.z * 25.0);
+        const rotationB = (stepB / 720.0) * Math.PI * 4.0 * parseFloat(spinSlider.value || '1.0');
+        const viewMode = document.getElementById('slicerViewMode')?.value || 'overlay';
+
+        function renderCubicSliceLayer(centerX, centerY, scale, isSliceB, drawBackground) {
+            const curStep = isSliceB ? stepB : step;
+            const curJ = isSliceB ? jBranchB : jBranchA;
+            const curSt = isSliceB ? stB : stA;
+            const curNodes = isSliceB ? nodesB : nodes;
+            const curT = isSliceB ? tB : tA;
+            const curRot = isSliceB ? rotationB : rotation;
+            const primaryCol = isSliceB ? '#e879f9' : '#22d3ee';
+            const primaryRgba = isSliceB ? 'rgba(232, 121, 249, ' : 'rgba(34, 211, 238, ';
+
+            slicerCtx.save();
+            slicerCtx.translate(centerX, centerY);
+
+            if (drawBackground) {
+                const zpRadius = 15 * (scale / 10);
+                const grad = slicerCtx.createRadialGradient(0, 0, zpRadius * 0.2, 0, 0, zpRadius * 2.3);
+                grad.addColorStop(0, isSliceB ? 'rgba(232, 121, 249, 0.35)' : 'rgba(34, 211, 238, 0.35)');
+                grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.2)');
+                grad.addColorStop(1, 'transparent');
+                slicerCtx.fillStyle = grad;
+                slicerCtx.beginPath();
+                slicerCtx.arc(0, 0, zpRadius * 2.3, 0, Math.PI * 2);
+                slicerCtx.fill();
+
+                const coreHalf = HALF_CUBE * scale;
+                slicerCtx.strokeStyle = primaryRgba + '0.35)';
+                slicerCtx.lineWidth = 1.2;
+                slicerCtx.strokeRect(-coreHalf, -coreHalf, coreHalf * 2, coreHalf * 2);
+
+                if (isGoldenBoundsEnabled()) {
+                    const goldenHalf = HALF_CUBE * KLEIN_A * scale;
+                    slicerCtx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+                    slicerCtx.setLineDash([4, 3]);
+                    slicerCtx.strokeRect(-goldenHalf, -goldenHalf, goldenHalf * 2, goldenHalf * 2);
+                    slicerCtx.setLineDash([]);
+                }
+            }
+
+            if (isNodeTrailsEnabled()) {
+                slicerCtx.lineWidth = isSliceB ? 1.6 : 2.0;
+                const trailLength = 34;
+                for (let i = 0; i < 12; i++) {
+                    const rgb = isSliceB
+                        ? (i < 4 ? '244,63,94' : (i < 8 ? '245,158,11' : '217,70,239'))
+                        : (i < 4 ? '239,68,68' : (i < 8 ? '16,185,129' : '56,189,248'));
+                    for (let dkStep = 0; dkStep < trailLength; dkStep += 2) {
+                        const s1 = (curStep - dkStep + 721) % 721;
+                        const s2 = (curStep - dkStep - 2 + 721) % 721;
+                        const p1 = calculateNodePos(i, s1);
+                        const p2 = calculateNodePos(i, s2);
+                        slicerCtx.beginPath();
+                        slicerCtx.moveTo(p1.x * scale, p1.y * scale);
+                        slicerCtx.lineTo(p2.x * scale, p2.y * scale);
+                        slicerCtx.strokeStyle = `rgba(${rgb}, ${(1.0 - dkStep / trailLength) * (isSliceB ? 0.75 : 0.95)})`;
+                        slicerCtx.stroke();
+                    }
+                }
+            }
+
+            curNodes.forEach((node, i) => {
+                const nx = node.position.x * scale;
+                const ny = node.position.y * scale;
+                slicerCtx.beginPath();
+                slicerCtx.arc(nx, ny, isSliceB ? 3.2 : 3.8, 0, Math.PI * 2);
+                if (isSliceB) {
+                    slicerCtx.fillStyle = i < 4 ? '#fb7185' : (i < 8 ? '#fbbf24' : '#e879f9');
+                } else {
+                    slicerCtx.fillStyle = i < 4 ? '#ef4444' : (i < 8 ? '#10b981' : '#38bdf8');
+                }
+                slicerCtx.fill();
+                slicerCtx.strokeStyle = primaryCol;
+                slicerCtx.lineWidth = 0.9;
+                slicerCtx.stroke();
+            });
+
+            if (isC3LobesEnabled()) {
+                slicerCtx.rotate(curRot);
+                for (let i = 0; i < 3; i++) {
+                    const ang = (i / 3) * Math.PI * 2;
+                    const e = getZeta(curT + i * 20.94395) * amp;
+                    const r = 0.6 * (1.0 + e * 0.25) * scale;
+                    const px = 2.1 * scale * Math.cos(ang);
+                    const py = 2.1 * scale * Math.sin(ang);
+                    slicerCtx.beginPath();
+                    slicerCtx.arc(px, py, Math.max(1.5, r), 0, Math.PI * 2);
+                    slicerCtx.fillStyle = (i === curJ && curSt.spread === 1.0)
+                        ? '#f59e0b'
+                        : (isSliceB ? 'rgba(232, 121, 249, 0.55)' : 'rgba(34, 211, 238, 0.55)');
+                    slicerCtx.fill();
+                    slicerCtx.strokeStyle = primaryCol;
+                    slicerCtx.lineWidth = 1;
+                    slicerCtx.stroke();
+                }
+            }
+            slicerCtx.restore();
+        }
+
+        const collisionCutoff = parseFloat(document.getElementById('collisionCutoffSlider')?.value || '4.5');
+        const collisionCutoffSq = collisionCutoff * collisionCutoff;
+        let collisionCount = 0;
+        let meanSqDist = 0;
+        let meanNormSqSimA = 0;
+        const collisionPairs = [];
+        for (let i = 0; i < 12; i++) {
+            const pA = nodes[i].position;
+            const pB = nodesB[i].position;
+            const d2 = pA.distanceToSquared(pB);
+            meanSqDist += d2;
+            meanNormSqSimA += pA.lengthSq();
+            if (d2 < collisionCutoffSq) {
+                collisionCount++;
+                collisionPairs.push({ i, pA, pB, dist: Math.sqrt(d2) });
+            }
+        }
+        meanSqDist /= 12.0;
+        meanNormSqSimA /= 12.0;
+        const conformalInner = -0.5 * (meanSqDist / (HALF_CUBE * HALF_CUBE));
+        const cubitNormSqA = meanNormSqSimA / (HALF_CUBE * HALF_CUBE);
+        const physSpanM = Math.sqrt(meanNormSqSimA) * (C0_NOMINAL_M / HALF_CUBE);
+
+        if (viewMode === 'split') {
+            const scaleSplit = Math.min(w * 0.46, h * 0.86) / 29.0;
+            const cxA = w * 0.26, cyA = h * 0.52;
+            const cxB = w * 0.74, cyB = h * 0.52;
+
+            renderCubicSliceLayer(cxA, cyA, scaleSplit, false, true);
+            renderCubicSliceLayer(cxB, cyB, scaleSplit, true, true);
+
+            slicerCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            slicerCtx.beginPath();
+            slicerCtx.moveTo(w / 2, 24);
+            slicerCtx.lineTo(w / 2, h - 10);
+            slicerCtx.stroke();
+
+            if (isConnectorsEnabled()) {
+                collisionPairs.forEach(pair => {
+                    slicerCtx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+                    slicerCtx.lineWidth = 1.2;
+                    slicerCtx.beginPath();
+                    slicerCtx.moveTo(cxA + pair.pA.x * scaleSplit, cyA + pair.pA.y * scaleSplit);
+                    slicerCtx.lineTo(cxB + pair.pB.x * scaleSplit, cyB + pair.pB.y * scaleSplit);
+                    slicerCtx.stroke();
+                });
+            }
+
+            slicerCtx.fillStyle = '#22d3ee';
+            slicerCtx.font = 'bold 10px monospace';
+            slicerCtx.fillText(`SLICE A [${voxA.x},${voxA.y},${voxA.z}] (k=${kA})`, 12, 16);
+            slicerCtx.fillStyle = '#e879f9';
+            slicerCtx.fillText(`SLICE B [${voxB.x},${voxB.y},${voxB.z}] (k=${kB})`, w / 2 + 12, 16);
+        } else {
+            const minDim = Math.min(w, h);
+            const scale = minDim / 30.5;
+            const cx = w / 2, cy = h / 2 + 6;
+
+            renderCubicSliceLayer(cx, cy, scale, false, true);
+            renderCubicSliceLayer(cx, cy, scale, true, false);
+
+            slicerCtx.save();
+            slicerCtx.translate(cx, cy);
+            for (let i = 0; i < 12; i++) {
+                const pA = nodes[i].position;
+                const pB = nodesB[i].position;
+                const ax = pA.x * scale, ay = pA.y * scale;
+                const bx = pB.x * scale, by = pB.y * scale;
+                const d = pA.distanceTo(pB);
+
+                if (isConnectorsEnabled()) {
+                    slicerCtx.beginPath();
+                    slicerCtx.moveTo(ax, ay);
+                    slicerCtx.lineTo(bx, by);
+                    slicerCtx.strokeStyle = d < collisionCutoff ? 'rgba(250, 204, 21, 0.85)' : 'rgba(148, 163, 184, 0.22)';
+                    slicerCtx.lineWidth = d < collisionCutoff ? 1.8 : 0.8;
+                    slicerCtx.stroke();
+                }
+
+                if (d < collisionCutoff) {
+                    const mx = (ax + bx) * 0.5;
+                    const my = (ay + by) * 0.5;
+                    const pulseR = (collisionCutoff + 1.0 - d) * 2.8;
+                    slicerCtx.beginPath();
+                    slicerCtx.arc(mx, my, Math.max(4, pulseR), 0, Math.PI * 2);
+                    slicerCtx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+                    slicerCtx.fill();
+                    slicerCtx.strokeStyle = '#facc15';
+                    slicerCtx.lineWidth = 1.4;
+                    slicerCtx.stroke();
+                }
+            }
+            slicerCtx.restore();
+
+            slicerCtx.fillStyle = '#22d3ee';
+            slicerCtx.font = '10px monospace';
+            slicerCtx.fillText(`Slice A [${voxA.x},${voxA.y},${voxA.z}] (k=${kA}) vs Slice B [${voxB.x},${voxB.y},${voxB.z}] (k=${kB})`, 10, 15);
+            slicerCtx.fillStyle = collisionCount > 0 ? '#facc15' : '#94a3b8';
+            slicerCtx.fillText(`Collisions: ${collisionCount}/12 | Spread s_A=${stA.spread}, s_B=${stB.spread}`, 10, 28);
+        }
+
+        // 3x3 ADJACENT CUBIC ENERGY HEATMAP
+        const cellW = 15;
+        const mapX = w - (cellW * 3) - 10;
+        const mapY = h - (cellW * 3) - 10;
+
+        if (isPumpRingsEnabled()) {
+            slicerCtx.fillStyle = 'rgba(6, 9, 17, 0.88)';
+            slicerCtx.fillRect(mapX - 4, mapY - 16, cellW * 3 + 8, cellW * 3 + 20);
+            slicerCtx.fillStyle = '#94a3b8';
+            slicerCtx.font = '8.5px monospace';
+            slicerCtx.fillText('3×3 ADJ FLUX', mapX - 1, mapY - 5);
+
+            for (let gx = -1; gx <= 1; gx++) {
+                for (let gy = -1; gy <= 1; gy++) {
+                    const eStream = Math.abs(getZeta(tA + gx * 14.0 + gy * 21.0) * amp);
+                    const cxCell = mapX + (gx + 1) * cellW;
+                    const cyCell = mapY + (1 - gy) * cellW;
+                    const intensity = Math.min(1, eStream / 2.2);
+                    slicerCtx.fillStyle = (gx === 0 && gy === 0)
+                        ? `rgba(34, 211, 238, ${0.35 + 0.55 * intensity})`
+                        : `rgba(245, 158, 11, ${0.18 + 0.72 * intensity})`;
+                    slicerCtx.fillRect(cxCell, cyCell, cellW - 1.5, cellW - 1.5);
+
+                    if (gx === voxA.x && gy === voxA.y) {
+                        slicerCtx.strokeStyle = '#22d3ee';
+                        slicerCtx.lineWidth = 1.4;
+                        slicerCtx.strokeRect(cxCell, cyCell, cellW - 1.5, cellW - 1.5);
+                    } else if (gx === voxB.x && gy === voxB.y) {
+                        slicerCtx.strokeStyle = '#e879f9';
+                        slicerCtx.lineWidth = 1.4;
+                        slicerCtx.strokeRect(cxCell, cyCell, cellW - 1.5, cellW - 1.5);
+                    }
+                }
+            }
+        }
+
+        const colEl = document.getElementById('tele-collisions');
+        if (colEl) {
+            colEl.textContent = `${collisionCount} / 12`;
+            colEl.className = collisionCount >= 4 ? 'text-amber-300 font-bold' : 'text-slate-300 font-bold';
+        }
+        const ncEl = document.getElementById('tele-nullcone');
+        if (ncEl) ncEl.textContent = conformalInner.toFixed(3);
+        const cnEl = document.getElementById('tele-cubitnorm');
+        if (cnEl) cnEl.textContent = `${cubitNormSqA.toFixed(2)} C₀²`;
+        const fluxEl = document.getElementById('tele-adjflux');
+        if (fluxEl) fluxEl.textContent = `${physSpanM.toFixed(3)} m`;
+    }
+
+    // =========================================================================
+    // 7. MASTER ANIMATION LOOP (DELTA-TIME FPS ACCUMULATOR)
+    // =========================================================================
+    function animate(now = performance.now()) {
+        requestAnimationFrame(animate);
+        const dtSec = Math.min(0.25, Math.max(0, (now - sequencerState.lastTimestamp) / 1000.0));
+        sequencerState.lastTimestamp = now;
+
+        if (sequencerState.isPlaying) {
+            sequencerState.accumulator += dtSec * sequencerState.fps;
+            const stepsToAdvance = Math.floor(sequencerState.accumulator);
+            if (stepsToAdvance > 0) {
+                sequencerState.accumulator -= stepsToAdvance;
+                sequencerState.step = (sequencerState.step + stepsToAdvance) % 721;
+                updateSequencerUI();
+            }
+        }
+
+        const step = sequencerState.step;
+        const stepTime = step / 50.0;
+        const amp = parseFloat(ampSlider.value || '0.8');
+        const spinRatio = parseFloat(spinSlider.value || '1.0');
+        const goldenBoost = parseFloat(boostSlider.value || '1.0');
+
+        const k = step % 8;
+        const currentSpread = GAUSSIAN_CLOCK[k].spread;
+        const rotation = (step / 720.0) * Math.PI * 4.0 * spinRatio;
+
+        updateCompressionNodes(step);
+
+        const scalePhase = (step / 720.0) * Math.PI * 8.0;
+        const scaleVal = (1.0 + 0.18 * Math.cos(scalePhase)) * (0.85 + 0.15 * goldenBoost);
+        trefoilKnot.scale.set(scaleVal, scaleVal, scaleVal);
+        trefoilKnot.rotation.z = rotation;
+
+        streams.forEach(stream => {
+            stream.lobesGroup.rotation.z = rotation;
+            stream.group.traverse(obj => {
+                if (obj.material && obj.material.uniforms) {
+                    obj.material.uniforms.uTime.value = stepTime;
+                    obj.material.uniforms.uScale.value = amp;
+                    obj.material.uniforms.uRotation.value = rotation;
+                    if (obj.material.uniforms.uSpread !== undefined) {
+                        obj.material.uniforms.uSpread.value = currentSpread;
+                    }
+                    if (obj.material.uniforms.uGoldenBoost !== undefined) {
+                        obj.material.uniforms.uGoldenBoost.value = goldenBoost * KLEIN_A;
+                    }
+                    if (stream.isCenter) updateSpikes(obj.material.uniforms);
+                }
+            });
+        });
+
+        const pPosArr = pGeo.attributes.position.array;
+        for (let i = 0; i < pCount; i++) {
+            const life = (i / pCount + stepTime * 0.1) % 1.0;
+            const lobe = pData[i * 2 + 1];
+            const z = (life - 0.5) * STRIP_LENGTH;
+            const t = (life * 50.0) - (stepTime * 8.0);
+            let h = getZeta(t + (lobe * 20.94395)) * amp;
+            for (let s = 0; s < activeSpikes.length; s++) {
+                if (Math.abs(t - activeSpikes[s]) < 4.0) h += 4.0 * Math.exp(-Math.pow(t - activeSpikes[s], 2) * 0.2);
+            }
+            const ang = (lobe / 3) * Math.PI * 2;
+            const r = 2.0 + h * 0.5;
+            pPosArr[i * 3] = r * Math.cos(ang);
+            pPosArr[i * 3 + 1] = r * Math.sin(ang);
+            pPosArr[i * 3 + 2] = z;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        if (activeSpikes.length > 20) activeSpikes.shift();
+
+        updateCharts(stepTime, amp);
+        updateQuaternionDisplay(rotation, amp, stepTime, step);
+        drawSlicer(rotation, amp, stepTime, step);
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.addEventListener('load', () => {
+        if (window.renderMathInElement) {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ]
+            });
+        }
+    });
+
+    setFrameSpeed(60);
+    updateSequencerUI();
+    applyRegionIsolation();
+    animate();
+</script>
+</body>
+</html>
