@@ -1,7 +1,15 @@
-# Zeta Energy simulation collection
+# Zeta Energy hub
 
-Open [the Zeta Energy collection](index.html), or use its entry in
-`../Simulation Homepage Learning Hub.html`.
+Open [the Zeta Energy hub](index.html), use its entry in
+`../Simulation Homepage Learning Hub.html`, or the "Zeta Energy Hub" button on
+the site's Tutorials page (`/tutorials.html`).
+
+## Iterations
+
+| # | Folder | Title | Notes |
+| --- | --- | --- | --- |
+| 1 | `iterations/2026i-torsional-pump/` | [Geometric Engine & Torsional Markov Pump](iterations/2026i-torsional-pump/index.html) | Introductory simulation; explorer and monograph |
+| 2 | `iterations/2026i-dual-cubic-slicer/` | [Dual 3×3×3 Cubic Slicer & Windowed Workspace](iterations/2026i-dual-cubic-slicer/index.html) | [Differences from iteration 1](iterations/2026i-dual-cubic-slicer/README.md) |
 
 ## 2026i Torsional Pump resources
 
@@ -43,6 +51,12 @@ Zeta Energy/
       documents/
         zeta_energy_system_technical_monograph_hoard_2026i_15_lemmas_edition.pdf
         zeta_energy_system_technical_monograph_hoard_2026i_15_lemmas_edition.tex
+    2026i-dual-cubic-slicer/
+      index.html                     # Overview and what changed
+      simulation.html                # Simulation with hub navigation
+      README.md                      # Upload provenance and differences
+      explainers/
+        README.md                    # No guides yet
 ```
 
 ## Adding another iteration
@@ -65,7 +79,9 @@ Zeta Energy/
    Put explainer images and other resources in `explainers/assets/` when needed.
    Link companion documents using their actual filenames under `../documents/`
    and add return links from the simulation to the explainer and documents.
-5. Add a card to the collection's `index.html`. Link published explainers from
+5. Add a card to the hub's `index.html` (numbered, newest last, and move the
+   "Latest" label and header link), and a row to the table above. Add
+   previous/next links between neighbouring simulations. Link published explainers from
    the iteration overview; show a plain status message until guides exist.
    Do not link to nonexistent placeholder HTML pages. Keep older iteration URLs
    stable so guides and comparisons remain reproducible.
