@@ -4,12 +4,16 @@
     python3 -B -I "Pages/Abrahamic Cube/scripture/canon_trees.py" --write   rewrite results/placements.json and .md
     python3 -B -I "Pages/Abrahamic Cube/scripture/canon_trees.py" --check   fail if the committed results are stale
 
+The books are the union of four canons: Protestant, Catholic, Eastern Orthodox and the Ethiopian Orthodox Tewahedo
+narrower canon (85 books; CANONS records which canon holds which).
 T_first ("the named divisions") hangs every book under the divisions an ancient list names:
   the Old Testament in the order of the Leningrad Codex (Cairo, 1008/1009 CE; Torah, Nevi'im, Ketuvim), with the books
-  outside the Hebrew 24 under one extra node; the New Testament in the order of Athanasius' 39th Festal Letter (367 CE).
-T_last ("the codex sequence") hangs every book in the physical order of a fourth-century Greek codex, with no division
-  headings the codex does not have: the Old Testament of Codex Vaticanus (B, c. 300-350 CE) and the New Testament of
-  Codex Sinaiticus (aleph, c. 330-360 CE).
+  outside the Hebrew 24 under one extra node (in the Ethiopian list's order, then Alexandrinus'); the New Testament in
+  the order of Athanasius' 39th Festal Letter (367 CE).
+T_last ("the codex sequence") hangs every book in the physical order of a Greek codex, with nodes only where the
+  codex's own catalogue groups books: the Old Testament of Codex Alexandrinus (A, 5th c. CE) and the New Testament of
+  Codex Sinaiticus (aleph, c. 330-360 CE). Books no Greek codex carries hang under one extra node, in the Ethiopian
+  list's order.
 
 Children are ordered by their position in that witness. Words follow the registered rules unchanged:
   w5 is the L3 rule (lexicon.address.child_word) on T_first, w7 the sector rule (acref.trees.child_word7) on T_last,
@@ -87,6 +91,18 @@ BOOKS = {
     'Tob': ('Tobit', '3rd-2nd c. BCE'),
     'Bar': ('Baruch', '2nd-1st c. BCE*'),
     'EpJer': ('Letter of Jeremiah', '4th-2nd c. BCE (7Q2, c. 100 BCE)'),
+    '1Macc': ('1 Maccabees', 'c. 100 BCE'),
+    '2Macc': ('2 Maccabees', 'late 2nd-1st c. BCE'),
+    '3Macc': ('3 Maccabees', '1st c. BCE*'),
+    '4Macc': ('4 Maccabees', 'c. 20-130 CE*'),
+    'PrMan': ('Prayer of Manasseh', '2nd-1st c. BCE*'),
+    '4Ezra': ('4 Ezra (2 Esdras; Izra Sutuel)', 'chs. 3-14 c. 100 CE; chs. 1-2, 15-16 later'),
+    'Jub': ('Jubilees', 'c. 160-150 BCE'),
+    'En': ('1 Enoch', 'composite, 3rd c. BCE-1st c. CE'),
+    '1Meq': ('1 Meqabyan', 'uncertain; Ge\'ez work, date disputed*'),
+    '2Meq': ('2 Meqabyan', 'uncertain; Ge\'ez work, date disputed*'),
+    '3Meq': ('3 Meqabyan', 'uncertain; Ge\'ez work, date disputed*'),
+    '4Bar': ('4 Baruch (Paralipomena of Jeremiah)', 'early 2nd c. CE*'),
     'Matt': ('Matthew', 'c. 80-90 CE*'),
     'Mark': ('Mark', 'c. 65-75 CE'),
     'Luke': ('Luke', 'c. 80-90 CE*'),
@@ -115,10 +131,25 @@ BOOKS = {
     'Jude': ('Jude', 'c. 70-120 CE*'),
     'Rev': ('Revelation', 'c. 90-96 CE'),
 }
+# Canon membership. P Protestant, C Catholic, O Eastern Orthodox (Greek), E Ethiopian Orthodox Tewahedo (narrower
+# canon). Lower case: present but not as a book of its own, or only in an appendix or a regional Bible (PROPOSAL.md H15).
+CANONS = {
+    'Tob': 'COE', 'Jdt': 'COE', 'Wis': 'COE', 'Sir': 'COE', 'Bar': 'COE', 'EpJer': 'cOE', '1Esd': 'OE',
+    '1Macc': 'CO', '2Macc': 'CO', '3Macc': 'O', '4Macc': 'o', 'PrMan': 'Oe', '4Ezra': 'oE',
+    'Jub': 'E', 'En': 'E', '1Meq': 'E', '2Meq': 'E', '3Meq': 'E', '4Bar': 'E',
+}
+
+
+def canons(n):
+    return CANONS.get(n, 'PCOE')
+
+
 NODES = {
     'Bible': 'The Bible (root)', 'OT': 'Old Testament', 'NT': 'New Testament',
     'Torah': 'Torah', 'Neviim': "Nevi'im", 'Ketuvim': 'Ketuvim', 'Outside': 'Outside the 24',
     'Sam': 'Samuel', 'Kgs': 'Kings', 'Chr': 'Chronicles',
+    'Kgdms': 'Kingdoms 1-4', 'Par': 'Paralipomena 1-2', 'Proph': 'The sixteen Prophets', 'Maccs': 'Maccabees 1-4',
+    'Psalter': 'Psalter (with the Odes)', 'OutsideG': 'Outside the Greek codex',
     'Gospels': 'Gospels', 'Catholic': 'Catholic Epistles', 'Paul': 'Epistles of Paul',
 }
 
@@ -140,20 +171,27 @@ T_FIRST = {
     'Ketuvim': ['Chr', 'Ps', 'Job', 'Prov', 'Ruth', 'Song', 'Eccl', 'Lam', 'Esth', 'Dan', 'EzraNeh'],
     'Chr': ['1Chr', '2Chr'],
     'EzraNeh': ['Ezra', 'Neh'],
-    'Outside': ['1Esd', 'Wis', 'Sir', 'Jdt', 'Tob', 'Bar', 'EpJer'],   # no Hebrew order exists: Vaticanus order (H5)
+    # no Hebrew order exists (H5): the Ethiopian list's order, then the books it lacks in Alexandrinus' order
+    'Outside': ['Jub', 'En', '1Esd', '4Ezra', 'Tob', 'Jdt', '1Meq', '2Meq', '3Meq', 'Wis', 'Sir', 'Bar', 'EpJer', '4Bar',
+                '1Macc', '2Macc', '3Macc', '4Macc', 'PrMan'],
     'NT': ['Gospels', 'Acts', 'Catholic', 'Paul', 'Rev'],
     'Gospels': GOSPELS,
     'Catholic': CATHOLIC,
     'Paul': PAUL,
 }
-# T_last: the codex sequence (Codex Vaticanus OT; Codex Sinaiticus NT)
+# T_last: the codex sequence (Codex Alexandrinus OT, by its own catalogue; Codex Sinaiticus NT)
 T_LAST = {
     'Bible': ['OT', 'NT'],
-    'OT': ['Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', 'Ruth', '1Sam', '2Sam', '1Kgs', '2Kgs', '1Chr', '2Chr',
-           '1Esd', 'EzraNeh', 'Ps', 'Prov', 'Eccl', 'Song', 'Job', 'Wis', 'Sir', 'Esth', 'Jdt', 'Tob', 'Twelve',
-           'Isa', 'Jer', 'Bar', 'Lam', 'EpJer', 'Ezek', 'Dan'],
+    'OT': ['Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', 'Ruth', 'Kgdms', 'Par', 'Proph', 'Esth', 'Tob', 'Jdt',
+           '1Esd', 'EzraNeh', 'Maccs', 'Psalter', 'Job', 'Prov', 'Eccl', 'Song', 'Wis', 'Sir', 'OutsideG'],
+    'Kgdms': ['1Sam', '2Sam', '1Kgs', '2Kgs'],
+    'Par': ['1Chr', '2Chr'],
+    'Proph': TWELVE_LXX + ['Isa', 'Jer', 'Bar', 'Lam', 'EpJer', 'Ezek', 'Dan'],
     'EzraNeh': ['Ezra', 'Neh'],
-    'Twelve': TWELVE_LXX,
+    'Maccs': ['1Macc', '2Macc', '3Macc', '4Macc'],
+    'Psalter': ['Ps', 'PrMan'],                      # the Prayer of Manasseh stands among the Odes after the Psalms
+    # books no Greek codex carries (H16): in the Ethiopian list's order
+    'OutsideG': ['Jub', 'En', '4Ezra', '1Meq', '2Meq', '3Meq', '4Bar'],
     'NT': GOSPELS + PAUL + ['Acts'] + CATHOLIC + ['Rev'],
 }
 
@@ -201,6 +239,7 @@ def build():
         gammas[g] = n
         rows.append({
             'id': n, 'name': label(n), 'composition': BOOKS[n][1] if n in BOOKS else None,
+            'canons': canons(n) if n in BOOKS and n not in ('Twelve', 'EzraNeh') else None,
             'first_parent': pf.get(n), 'last_parent': pl.get(n),
             'first_index': T_FIRST[pf[n]].index(n) if n in pf else None,
             'last_index': T_LAST[pl[n]].index(n) if n in pl else None,
@@ -214,26 +253,29 @@ def build():
     canon_text = ''.join(f"{r['id']} {r['w5']} {r['w7']} {' '.join(map(str, r['gamma']))}\n" for r in rows)
     return {
         'definition': 'S1 (scripture/PROPOSAL.md): T_first = Leningrad Codex + Athanasius Ep. fest. 39; '
-                      'T_last = Codex Vaticanus OT + Codex Sinaiticus NT; L3 rule on T_first, sector rule on T_last',
+                      'T_last = Codex Alexandrinus OT + Codex Sinaiticus NT; L3 rule on T_first, sector rule on T_last',
         'nodes_in_both': len(rows), 'books_in_both': sum(1 for r in rows if r['id'] in BOOKS and r['id'] != 'Twelve'
                                                           and r['id'] != 'EzraNeh'),
         'certificates_sha256': hashlib.sha256(canon_text.encode()).hexdigest(),
         'max_w5': max(len(r['w5']) for r in rows), 'max_w7': max(len(r['w7']) for r in rows),
         'max_gamma_bits': max(r['gamma_bits'] for r in rows),
+        'canon_units': {c: {'own_book': sum(1 for r in rows if r['canons'] and c in r['canons']),
+                            'folded_or_appendix': sum(1 for r in rows if r['canons'] and c.lower() in r['canons'])}
+                        for c in 'PCOE'},
         'placements': rows, 'single_tree_nodes': single,
     }
 
 
 def markdown(res):
     lines = ['| Id | Book or node | T_first parent (index) | T_last parent (index) | w5 | w7 | Cube sectors | '
-             'Certificate γ | Composition (metadata) |',
-             '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
+             'Certificate γ | Canons | Composition (metadata) |',
+             '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     for r in res['placements']:
         fp = f"{r['first_parent']} ({r['first_index']})" if r['first_parent'] else 'root'
         lp = f"{r['last_parent']} ({r['last_index']})" if r['last_parent'] else 'root'
         g = ', '.join(map(str, r['gamma']))
         lines.append(f"| {r['id']} | {r['name']} | {fp} | {lp} | `{r['w5']}` | `{r['w7']}` | {r['sector_path']} | "
-                     f"({g}) | {r['composition'] or ''} |")
+                     f"({g}) | {r['canons'] or ''} | {r['composition'] or ''} |")
     lines += ['', '| Node | Tree | Word |', '| --- | --- | --- |']
     lines += [f"| {s['name']} | T_{s['tree']} | `{s['word']}` |" for s in res['single_tree_nodes']]
     return '\n'.join(lines) + '\n'
@@ -257,7 +299,7 @@ def main(argv):
                     sys.exit(f'stale: {p} (run with --write)')
     print(f"{res['nodes_in_both']} nodes in both trees, {res['books_in_both']} books; "
           f"|w5| <= {res['max_w5']}, |w7| <= {res['max_w7']}, coordinates <= {res['max_gamma_bits']} bits signed; "
-          f"certificates {res['certificates_sha256'][:16]}")
+          f"certificates {res['certificates_sha256'][:16]}; canons {res['canon_units']}")
 
 
 if __name__ == '__main__':
