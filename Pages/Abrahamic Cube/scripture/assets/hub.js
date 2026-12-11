@@ -194,9 +194,9 @@
         function select(id) {
             state.sel = id;
             render();
-            if (history.replaceState) history.replaceState(null, '', '#book=' + encodeURIComponent(id));
+            try { history.replaceState(null, '', '#book-' + id); } catch (e) { /* sandboxed frames may refuse */ }
         }
-        const m = /#book=([^&]+)/.exec(location.hash);
+        const m = /^#book-([A-Za-z0-9]+)$/.exec(location.hash);
         if (m && M.byId[decodeURIComponent(m[1])]?.canons) state.sel = decodeURIComponent(m[1]);
 
         // ---- the braid: the Hebrew-list order on top, the Greek-codex order below
