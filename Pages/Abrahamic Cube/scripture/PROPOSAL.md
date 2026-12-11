@@ -352,7 +352,9 @@ one hierarchy cannot hold both orders, and AC3 showed the certificate does not c
 nothing:
 - the 24 books of the Hebrew Bible and the 24 Hurwitz units;
 - 7 + 1 days and the 8-step clock;
-- 72 elders or nations and the 72 middle-gear frames;
+- 72 elders or nations and the 72 middle-gear frames (Numbers 11 names 70 elders and Genesis 10 gives no total; 72 is
+  the six-per-tribe tradition of the Letter of Aristeas and Sanhedrin 17a, and Luke 10:1 reads 72 in Vaticanus and 70
+  in Sinaiticus);
 - 12 tribes or apostles and 12 engines;
 - 81 Ethiopian books and any count in the engine.
 
