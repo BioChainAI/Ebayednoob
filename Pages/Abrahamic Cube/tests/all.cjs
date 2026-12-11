@@ -16,6 +16,9 @@ const RUNS = [
     ['abrahamic-cube', 'the cube\'s claims, the bridge and the cross-checks (exact)', ['node', AC + 'tests/verify.cjs', '--check']],
     ['abrahamic-cube', 'the contained system: Ramanujan quotients and the one-way walk', ['python3', '-B', AC + 'reference/contained.py', '--check'],
         { python: ['numpy'] }],
+    // proposal S1: the Canon Hub's data file and its in-page certificate check
+    ['abrahamic-cube', 'S1 Canon Hub: data current, 89 certificates peel exactly', ['node', AC + 'tests/scripture_hub.cjs']],
+    ['abrahamic-cube', 'S1 Canon Hub: assets/canon-data.js matches the placements', ['python3', '-B', '-I', AC + 'scripture/build_hub.py', '--check']],
     // the preregistered claims (PREREGISTRATION.md): rerun every decisive run and compare it with its record
     ['abrahamic-cube', 'AC1, AC2, AC4, AC5 reproduce their records', ['python3', '-B', '-I', AC + 'reference/run_ac.py', 'check', 'ac1', 'ac2', 'ac4', 'ac5'],
         { python: ['numpy'], tags: ['slow'] }],
