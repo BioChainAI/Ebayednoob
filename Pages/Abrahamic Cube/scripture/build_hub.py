@@ -49,7 +49,7 @@ def standalone(out):
         html = html.replace(a, b)
     html = re.sub(r'<!-- page-chrome:start -->.*?<!-- page-chrome:end -->\n?', '', html, flags=re.S)
     # links back into the site become absolute, so the preview's navigation still works
-    site = 'https://ebayednoob.github.io/Pages/Abrahamic%20Cube/'
+    site = 'https://biochainai.github.io/Ebayednoob/Pages/Abrahamic%20Cube/'
     html = re.sub(r'href="\.\./([^"#][^"]*)"', lambda m: f'href="{site}{m.group(1)}"', html)
     html = html.replace('href="results/', f'href="{site}scripture/results/')
     html = html.replace('href="PROPOSAL.md', f'href="https://github.com/BioChainAI/Ebayednoob/blob/main/Pages/Abrahamic%20Cube/scripture/PROPOSAL.md')
