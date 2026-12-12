@@ -14,14 +14,15 @@ Geometric Engine of Time: its six channels, five tiers and torsional one-way Mar
 | `reference/contained.py` | The finite quotients X^{p,q} on PGL2(F_q), q = 13, 17: spectra, girth, the non-backtracking walk, commutation (numpy) |
 | `reference/results/` | The committed outputs of both, read by the pages through `assets/ledger-data.js` |
 | `reference/mathematical_architecture.md` | The architecture document, as supplied |
-| `PREREGISTRATION.md` | The claims AC1–AC8, registered before any code that tests them, and their amendments |
-| `reference/acref/`, `reference/run_ac.py` | The Python reference that decides AC1–AC8 (`run_ac.py ac1 … ac6, ac78 [--dry]`, `check …`) |
+| `PREREGISTRATION.md` | The claims AC1–AC11, registered before any code that tests them, and their amendments |
+| `reference/acref/`, `reference/run_ac.py` | The Python reference that decides AC1–AC11 (`run_ac.py ac1 … ac6, ac78, ac911 [--dry]`, `check …`) |
 | `tests/ac_node.cjs` | AC1(d, f) and AC3(c): Node reproduces the reference's words and certificates |
-| `reference/results/ac/` | The decisive and dry-run records, and `RESULTS.md` (AC1–AC5 supported; AC6, AC7, AC8 inconclusive) |
+| `reference/results/ac/` | The decisive and dry-run records, and `RESULTS.md` (AC1–AC5 supported; AC6–AC8 and AC11 inconclusive; AC9, AC10 bounded) |
 | `reference/explain_ac78.py` | Exploratory diagnostics behind AC7 and AC8 (aggregates only), for the explainer |
 | `reference/build_explainer_data.py` | The four WordNet noun trees for the word explorer (`explainers/assets/relation-trees-data.js`) |
 | `explainers/ac7-ac8.html` | Why AC7 and AC8 came out inconclusive: deciding numbers, bootstrap, power, mechanisms |
-| `explainers/relation-trees.html` | The four trees, word by word: any two nouns' distances, chains and renumbering, live |
+| `explainers/relation-trees.html` | The relation trees, word by word: any two nouns' distances, chains and renumbering, live (AC6–AC11) |
+| `reference/explain_ac911.py`, `explainers/ac9-ac11.html` | AC9–AC11's exploratory diagnostics (aggregates only) and their explainer |
 | `tests/explainers.cjs` | The explorer's addresses against the reference's hashes; the explainer's numbers against the record |
 | `reference/build_mathematics.py` | Rebuilds `mathematics.html` from the document and its check callouts (then run `node scripts/install-page-chrome.mjs`) |
 

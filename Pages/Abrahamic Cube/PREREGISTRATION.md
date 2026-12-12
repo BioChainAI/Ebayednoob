@@ -566,3 +566,28 @@ interval. It fixes code, never a threshold.
     "bounded".
 - **AC10: bounded.** Member links are largely taxonomic, closer to hypernymy than to relatedness.
 - **AC11: uncertain, leaning part ahead.**
+
+### Amendment 5 · 2026-12-12, AC9–AC11 write-up
+
+Written after the decisive run, which ran under Amendment 4 as committed (`d7f5185`). No threshold, instance or arm was
+changed. The results are in `reference/results/ac/RESULTS.md`.
+
+1. **Order.**
+   - MTurk-771 was fetched into `~/.cache/abrahamic-cube/mt771/` and matched its pin (19,628 bytes, SHA-256
+     `04dc297c…`).
+   - The blind dry run computed every arm on both sets with the gold sealed. It passed every check of item 6: four
+     single trees, the certificate decoding on every synset of T_p and T_m, MEN 2,005 rows, MT 770 of 771, and
+     1,521 pooled word types.
+   - The decisive run followed.
+2. **Reported counts.** The greedy rule rejected 1 link in S_p, 8 in S_m and none in T_p or T_m. The dry run also
+   recorded how many pairs each arm changes against 2·F_e. On MTurk-771 that is only 112 of 770 pairs for part links
+   and 49 for member links, against 831 and 530 on MEN. This was seen before any rating was read, and nothing was
+   changed because of it.
+3. **The power prediction.** The realized pooled word-bootstrap SD for P_p − F_e was 0.0161, against about 0.016
+   predicted. Power at +0.06 was 96% for AC9's comparison with L3, and over 99% for AC10's.
+4. **Exploratory work, not registered.** `reference/explain_ac911.py` was written after the decisive run, to explain
+   it. Its diagnostics decide nothing:
+   - the pooled bootstrap distributions, replicated draw for draw and checked against the record;
+   - the pairs each arm moves in each set, and where they sit in the set's ratings;
+   - the path from AC7 to AC11.
+   It publishes aggregates only. The explainer `explainers/ac9-ac11.html` presents them, marked as exploratory.

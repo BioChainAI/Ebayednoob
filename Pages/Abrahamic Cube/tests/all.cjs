@@ -30,7 +30,11 @@ const RUNS = [
     ['abrahamic-cube', 'AC1 and AC3: Node reproduces the certificates', ['node', AC + 'tests/ac_node.cjs'], { tags: ['slow'] }],
     ['abrahamic-cube', 'AC7 and AC8 reproduce their record (MEN, SimLex-999, WordSim-353)', ['python3', '-B', '-I', AC + 'reference/run_ac.py', 'check', 'ac78'],
         { python: ['numpy'], tags: ['slow'], optional: true }],
-    // the AC7/AC8 explainers: the explorer's words against the reference's hashes, and the published aggregates
+    ['abrahamic-cube', 'AC9-AC11 reproduce their record (MEN, MTurk-771, SimLex-999, WordSim-353)', ['python3', '-B', '-I', AC + 'reference/run_ac.py', 'check', 'ac911'],
+        { python: ['numpy'], tags: ['slow'], optional: true }],
+    ['abrahamic-cube', 'explainers: the AC9-AC11 aggregates are up to date', ['python3', '-B', '-I', AC + 'reference/explain_ac911.py', '--check'],
+        { python: ['numpy'], tags: ['slow'], optional: true }],
+    // the explainers: the explorer's words against the reference's hashes, and the published aggregates
     ['abrahamic-cube', 'explainers: rtree.js addresses and the published aggregates', ['node', AC + 'tests/explainers.cjs']],
     ['abrahamic-cube', 'explainers: the tree data file is up to date (WordNet)', ['python3', '-B', '-I', AC + 'reference/build_explainer_data.py', '--check'],
         { python: ['numpy'], tags: ['slow'] }],

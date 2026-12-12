@@ -6,6 +6,7 @@
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac5 [--dry]
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac6 [--dry]
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac78 [--dry]     AC7 and AC8 (Amendment 2; the dry run keeps the gold sealed)
+    python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac911 [--dry]    AC9-AC11 (Amendment 4; fetches MTurk-771 against its pin)
 
 --dry runs the registered dry run (the verb forest; q = 5; MEN) and writes results/ac/dry/<claim>.json: it fixes code,
 never a threshold, and decides nothing. Every run prints its console and records its own SHA-256 inputs.
@@ -920,6 +921,275 @@ def run_ac78(dry):
     return out
 
 
+# ================================================================ AC9-AC11 (Amendment 4)
+MT_URL = 'https://raw.githubusercontent.com/mfaruqui/eval-word-vectors/master/data/word-sim/EN-MTurk-771.txt'
+MT_BYTES = 19628
+MT_SHA256 = '04dc297c9e86b6fa7cf8ef0e4ba2e2c8d3399ec68d92fb7a53c0b4aae27198b5'
+MT_PATH = os.path.join(os.path.expanduser('~'), '.cache', 'abrahamic-cube', 'mt771', 'EN-MTurk-771.txt')
+REL911 = {'p': ('#p',), 'm': ('#m',)}
+SEED911 = {'p': 6400, 'm': 6500}
+DELTA = 0.06
+
+
+def mt_ok():
+    if not os.path.isfile(MT_PATH):
+        return False
+    data = open(MT_PATH, 'rb').read()
+    return len(data) == MT_BYTES and hashlib.sha256(data).hexdigest() == MT_SHA256
+
+
+def fetch_mt():
+    """Amendment 4, item 3: fetched once into its own cache folder and refused unless its size and SHA-256 match."""
+    import subprocess
+    if mt_ok():
+        return
+    os.makedirs(os.path.dirname(MT_PATH), exist_ok=True)
+    tmp = MT_PATH + '.part'
+    subprocess.run(['curl', '-sS', '--fail', '-o', tmp, MT_URL], check=True)
+    data = open(tmp, 'rb').read()
+    if len(data) != MT_BYTES or hashlib.sha256(data).hexdigest() != MT_SHA256:
+        os.remove(tmp)
+        raise SystemExit(f'refused {MT_URL}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}')
+    os.replace(tmp, MT_PATH)
+    print('fetched and verified', MT_PATH)
+
+
+def mt_fields():
+    rows = []
+    for r, line in enumerate(open(MT_PATH, encoding='utf-8').read().split('\n')):
+        if not line:
+            continue
+        f = line.split('\t')
+        if len(f) != 3:
+            raise SystemExit(f'MTurk-771 row {r}: {len(f)} fields')
+        rows.append((r, f))
+    return rows
+
+
+def mt_words():
+    """Pass 1: the word columns only."""
+    return [(r, f[0], f[1]) for r, f in mt_fields()]
+
+
+def mt_gold():
+    """Pass 2: the scores, exact Fractions of their decimal text."""
+    return {r: Fraction(f[2]) for r, f in mt_fields()}
+
+
+class EdgeTree:
+    """Edge distance between synsets in a tree (Amendment 4, item 2): numbering never enters it."""
+
+    def __init__(self, parent):
+        self.par = parent
+        self.dep = {}
+        for o in parent:
+            if o in self.dep:
+                continue
+            stack, x = [], o
+            while x is not None and x not in self.dep:
+                stack.append(x)
+                x = parent[x]
+            d = -1 if x is None else self.dep[x]
+            for v in reversed(stack):
+                d += 1
+                self.dep[v] = d
+
+    def dist(self, x, y):
+        par, dep = self.par, self.dep
+        a, b = x, y
+        while dep[a] > dep[b]:
+            a = par[a]
+        while dep[b] > dep[a]:
+            b = par[b]
+        while a != b:
+            a, b = par[a], par[b]
+        return dep[x] + dep[y] - 2 * dep[a]
+
+
+def setup911():
+    wn, m, F, L, w5, w7, w7f = setup(False)
+    first = F[0]
+    T = {}
+    for rel, syms in REL911.items():
+        tg = rel_targets(m, syms)
+        for name, tgt in ((rel, tg), ('S_' + rel, shuffled_targets(tg, SEED911[rel]))):
+            par, kids, roots, kept, rej = greedy_tree(m, first, tgt)
+            if roots != [W.ENTITY]:
+                raise SystemExit(f'check failed: {name} has roots {roots[:3]}')
+            words = trees.words7(par, kids, roots, LA.NOUN_ROOT, virtual=False)
+            T[name] = {'parent': par, 'words': words, 'kept': kept, 'rejected': rej, 'with_relation': len(tgt)}
+    par, kids, roots, kept, rej = greedy_tree(m, first, rel_targets(m, REL['part']))
+    T['pms'] = {'parent': par}
+    T['last'] = {'parent': L[0]}
+    T['first'] = {'parent': first}
+    return wn, m, w5, T
+
+
+def arms911(m, T):
+    E = {k: EdgeTree(v['parent']) for k, v in T.items()}
+    offs = sorted(m)
+    pi = Rng(6100).shuffle(list(range(len(offs))))
+    pos = {offs[k]: offs[pi[k]] for k in range(len(offs))}
+    f = E['first'].dist
+    return {
+        'F_e': lambda x, y: f(x, y),
+        'P_p': lambda x, y: f(x, y) + E['p'].dist(x, y),
+        'P_m': lambda x, y: f(x, y) + E['m'].dist(x, y),
+        'S_p': lambda x, y: f(x, y) + E['S_p'].dist(x, y),
+        'S_m': lambda x, y: f(x, y) + E['S_m'].dist(x, y),
+        'P_pms': lambda x, y: f(x, y) + E['pms'].dist(x, y),
+        'P_last_e': lambda x, y: f(x, y) + E['last'].dist(x, y),
+        'F_e_sh': lambda x, y: f(pos[x], pos[y]),
+    }
+
+
+COMPS911 = {'P_p-F_e': ('P_p', 'F_e'), 'P_p-S_p': ('P_p', 'S_p'), 'P_m-F_e': ('P_m', 'F_e'), 'P_m-S_m': ('P_m', 'S_m'),
+            'P_p-P_m': ('P_p', 'P_m'), 'F_e-F_e_sh': ('F_e', 'F_e_sh'), 'P_pms-F_e': ('P_pms', 'F_e')}
+
+
+def pooled_boot(parts, types, A, B, keep=False):
+    """Amendment 4, item 4: the pair-weighted mean of the per-set differences, with the word-level bootstrap over the
+    union of the sets' word types. parts: [(codes, gold, pairs)] per set."""
+    import numpy as np
+    from lexicon import stats2 as ST
+    k = {w: i for i, w in enumerate(types)}
+    V = len(types)
+    prep, est, N = [], 0.0, 0
+    for codes, gold, pairs in parts:
+        n = len(pairs)
+        boot = ST._RhoBoot(codes[A], codes[B], gold)
+        xi = np.array([k[x] for x, _ in pairs], dtype=np.int64)
+        yi = np.array([k[y] for _, y in pairs], dtype=np.int64)
+        e = ST.rho_diff_float(ST.rho(codes[A], gold), ST.rho(codes[B], gold))
+        prep.append((boot, xi, yi, n, e))
+        est += n * e
+        N += n
+    est /= N
+    rng = np.random.default_rng(ST.SEED)
+    D = np.empty(ST.RESAMPLES)
+    for b in range(ST.RESAMPLES):
+        mlt = np.bincount(rng.integers(0, V, V), minlength=V)
+        D[b] = sum(n * boot.deltas(mlt[xi] * mlt[yi]) for boot, xi, yi, n, _ in prep) / N
+    lo, hi = np.percentile(D, [2.5, 97.5])
+    out = {'est': round(float(est), 6), 'lo': round(float(lo), 6), 'hi': round(float(hi), 6), 'sd': round(float(D.std()), 6),
+           'per_set_est': [round(float(p[4]), 6) for p in prep]}
+    return (out, D) if keep else out
+
+
+def run_ac911(dry):
+    from lexicon import senses as LS
+    from lexicon import stats2 as ST
+    t0 = time.time()
+    fetch_mt()
+    wn, m, w5, T = setup911()
+    offs = sorted(m)
+    out = {'claim': 'AC9+AC10+AC11', 'dry': dry, 'n_synsets': len(offs), 'mt_sha256': MT_SHA256}
+    # item 6: the certificates on T_p and T_m
+    for rel in ('p', 'm'):
+        bad = certificate_check(w5, T[rel]['words'], offs)
+        if bad:
+            raise SystemExit(f'check failed: certificate on T_{rel}: {bad[:3]}')
+    first = T['first']['parent']
+
+    def chain(par, o):
+        c = []
+        while o is not None:
+            c.append(o)
+            o = par[o]
+        return tuple(c)
+    out['trees'] = {name: {'with_relation': T[name]['with_relation'], 'kept': T[name]['kept'], 'rejected': T[name]['rejected'],
+                           'change_parent': sum(1 for o in offs if T[name]['parent'][o] != first[o]),
+                           'chain_differs_from_T_first': sum(1 for o in offs if chain(T[name]['parent'], o) != chain(first, o)),
+                           'words_sha256': LA.words_sha256(T[name]['words'])}
+                    for name in ('p', 'S_p', 'm', 'S_m')}
+    out['certificates_decode_on_every_synset'] = {'p': True, 'm': True}
+    arms = arms911(m, T)
+    U = LS.universe_full(wn)
+    sets = {}
+    for which in ('MEN', 'MT', 'SL', 'WSR'):
+        if which == 'MT':
+            all_rows = mt_words()
+            rows = [(r, a, b) for r, a, b in all_rows if LS.covered(a, b, U, wn)]
+            total = len(all_rows)
+        else:
+            rows, total, _ = relation_rows(wn, which)
+        sc = score_rows(rows, U, wn, arms)
+        pairs = [(LS.N_S(a), LS.N_S(b)) for _, a, b in rows]
+        sets[which] = {'rows': rows, 'total': total, 'scores': sc, 'pairs': pairs}
+    types = sorted({w for s in ('MEN', 'MT') for p in sets[s]['pairs'] for w in p})
+    counts = {k: {'rows': len(v['rows']), 'file_rows': v['total']} for k, v in sets.items()}
+    out['counts'] = counts
+    out['pooled_word_types'] = len(types)
+    if counts['MEN']['rows'] != 2005 or counts['MT']['rows'] != 770 or counts['MT']['file_rows'] != 771 or len(types) != 1521:
+        raise SystemExit(f'check failed: counts {counts}, pooled word types {len(types)}')
+    out['codes_sha256'] = {s: {k: sha(','.join(map(str, v))) for k, v in sets[s]['scores'].items()} for s in ('MEN', 'MT')}
+    out['changed_against_F_e'] = {s: {k: sum(1 for a, b in zip(sets[s]['scores'][k], [2 * x for x in sets[s]['scores']['F_e']]) if a != b)
+                                       for k in ('P_p', 'P_m', 'S_p', 'S_m', 'P_pms')} for s in ('MEN', 'MT')}
+    out['changed_note'] = 'pairs whose P_R score differs from 2 F_e (the arm with an unchanged second tree)'
+    if dry:
+        out['verdict'] = 'dry run: gold sealed, no rho, no interval'
+        out['seconds'] = round(time.time() - t0, 1)
+        print(json.dumps(out, indent=1))
+        write('ac9-ac11', out, True)
+        return out
+    # pass 2: the gold
+    golds = {}
+    for which in ('MEN', 'SL', 'WSR'):
+        golds[which] = relation_gold(which, sets[which]['rows'])
+    g = mt_gold()
+    golds['MT'] = [g[r] for r, _, _ in sets['MT']['rows']]
+    codes = {s: {k: ST.exact_codes(v) for k, v in sets[s]['scores'].items()} for s in sets}
+    out['rho'] = {s: {k: round(float(ST.rho(codes[s][k], golds[s])), 6) for k in arms} for s in sets}
+    out['per_set_intervals'] = {}
+    for s in sets:
+        out['per_set_intervals'][s] = {}
+        for name, (A, B) in COMPS911.items():
+            ci = ST.ci_rho(codes[s][A], codes[s][B], golds[s], sets[s]['pairs'])
+            out['per_set_intervals'][s][name] = {'est': round(ci[0], 6), 'lo': round(ci[1], 6), 'hi': round(ci[2], 6)}
+    parts = [(codes[s], golds[s], sets[s]['pairs']) for s in ('MEN', 'MT')]
+    pooled = {name: pooled_boot(parts, types, A, B) for name, (A, B) in COMPS911.items()}
+    for v in pooled.values():
+        z = DELTA / v['sd'] - 1.96 if v['sd'] else float('inf')
+        v['power_at_0.06'] = round(0.5 * (1 + math.erf(z / math.sqrt(2))), 4)
+    out['pooled'] = pooled
+    # controls
+    ctrl = {}
+    for s, base in (('MEN', 6000), ('MT', 6020)):
+        n = len(sets[s]['rows'])
+        ctrl[s] = {'band': round(ST.gold_band(n), 6), 'arms': {}}
+        for k in arms:
+            if k == 'F_e_sh':
+                continue
+            rr = [float(ST.rho(codes[s][k], ST.permute_rows(golds[s], base + i))) for i in range(20)]
+            ctrl[s]['arms'][k] = {'mean': round(math.fsum(rr) / 20, 6), 'holds': ST.gold_band_holds(rr, n)}
+    out['control_1_gold_shuffled'] = ctrl
+    out['control_2_words_shuffled'] = {'pooled': pooled['F_e-F_e_sh'], 'lies_above_0': pooled['F_e-F_e_sh']['lo'] > 0}
+    void = not (all(a['holds'] for c in ctrl.values() for a in c['arms'].values()) and out['control_2_words_shuffled']['lies_above_0'])
+    verdicts = {}
+    for claim, rel in (('AC9', 'p'), ('AC10', 'm')):
+        IF, IS = pooled[f'P_{rel}-F_e'], pooled[f'P_{rel}-S_{rel}']
+        mt_sign = out['per_set_intervals']['MT'][f'P_{rel}-F_e']['est'] > 0
+        if void:
+            v = 'void'
+        elif IF['hi'] <= 0 or IS['hi'] <= 0:
+            v = 'refuted'
+        elif IF['lo'] > 0 and IS['lo'] > 0 and mt_sign:
+            v = 'supported, below +0.06' if IF['hi'] < DELTA else 'supported'
+        elif IF['hi'] < DELTA:
+            v = 'bounded'
+        else:
+            v = 'inconclusive'
+        verdicts[claim] = v
+    I = pooled['P_p-P_m']
+    verdicts['AC11'] = 'void' if void else ('part ahead' if I['lo'] > 0 else 'member ahead' if I['hi'] < 0 else 'inconclusive')
+    out['verdicts'] = verdicts
+    out['seconds'] = round(time.time() - t0, 1)
+    print(json.dumps({'verdicts': verdicts, 'pooled': pooled, 'rho_MEN': out['rho']['MEN'], 'rho_MT': out['rho']['MT'],
+                      'controls_hold': not void}, indent=1))
+    write('ac9-ac11', out, False)
+    return out
+
+
 def parent_by_prefix(table, w):
     for k in range(len(w) - 1, 0, -1):
         o = table.get(w[:k])
@@ -935,13 +1205,16 @@ def main_check(claims):
     if not W.available():
         print(f'skipped: no WordNet archive at {W.ZIP_PATH} (Pages/Hyperbolic Lexicon/reference/golden/make_wordnet_v1.cjs)')
         return 2
-    if ('ac6' in claims or 'ac78' in claims) and not S2.available(S2.default_store()) and not all(
+    if 'ac911' in claims and not mt_ok():
+        print(f'skipped: MTurk-771 is not in its cache ({MT_PATH}; run_ac.py ac911 fetches it)')
+        return 2
+    if ('ac6' in claims or 'ac78' in claims or 'ac911' in claims) and not S2.available(S2.default_store()) and not all(
             os.path.isfile(os.path.join(S2.STAGE2, n)) for n in ('simlex/SimLex-999.txt', 'men/MEN_dataset_lemma_form_full')
-            + (('ws353-rel/wordsim_relatedness_goldstandard.txt',) if 'ac78' in claims else ())):
+            + (('ws353-rel/wordsim_relatedness_goldstandard.txt',) if ('ac78' in claims or 'ac911' in claims) else ())):
         print('skipped: SimLex-999, MEN or WordSim-353 is not in the Stage-2 cache (make_stage2_v1.py --check with their pins)')
         return 2
     CHECK['on'] = True
-    runs = {'ac1': run_ac1, 'ac2': run_ac2, 'ac4': run_ac4, 'ac5': run_ac5, 'ac6': run_ac6, 'ac78': run_ac78}
+    runs = {'ac1': run_ac1, 'ac2': run_ac2, 'ac4': run_ac4, 'ac5': run_ac5, 'ac6': run_ac6, 'ac78': run_ac78, 'ac911': run_ac911}
     for c in claims:
         runs[c](False)
     bad = CHECK['mismatches']
@@ -967,6 +1240,8 @@ if __name__ == '__main__':
         run_ac6(dry)
     elif cmd == 'ac78':
         run_ac78(dry)
+    elif cmd == 'ac911':
+        run_ac911(dry)
     else:
         print(__doc__)
         sys.exit(2)

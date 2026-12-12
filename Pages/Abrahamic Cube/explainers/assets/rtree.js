@@ -1,9 +1,9 @@
-// The Abrahamic Cube: the four WordNet noun trees of AC6-AC8, rebuilt in the browser from relation-trees-data.js.
+// The Abrahamic Cube: the WordNet noun trees of AC6-AC11, rebuilt in the browser from relation-trees-data.js.
 // Every word it computes is checked against the Python reference's SHA-256s by tests/explainers.cjs.
 //
 //   const M = RT.load(window.AC_TREES)
 //   RT.senses(M, 'wheel')                 synset indices of a noun, in index order (lexicon.senses.senses, N_S)
-//   RT.word(M, 'part', i)                 the sector word (E4) of synset i in T_part ('first', 'last', 'part', 'dom')
+//   RT.word(M, 'part', i)                 the sector word (E4) of synset i ('first', 'last', 'part', 'dom', 'p', 'm')
 //   RT.l3(M, i)                           L3's word (w5) of synset i
 //   RT.chain(M, tree, i)                  [i, parent, ..., entity]
 //   RT.letterDistance(u, v), RT.edgeDistance(M, tree, x, y)
@@ -17,7 +17,8 @@
     const INV5 = [1, 0, 3, 2, 5, 4];
     const partner = R => ((6 - R) % 8 + 8) % 8 + 1;
     const INV7 = [0, 1, 2, 3, 4, 5, 6, 7].map(s => partner(s + 1) - 1);
-    const TREES = ['first', 'last', 'part', 'dom'];
+    const TREES = ['first', 'last', 'part', 'dom', 'p', 'm'];
+    const FIELD = { last: 'last', part: 'part', dom: 'dom', p: 'pOnly', m: 'mOnly' };
     const KIND = { p: 'part of', m: 'member of', s: 'substance of', c: 'topic' };
 
     function load(D) {
@@ -28,14 +29,15 @@
         const lemma = D.lemma.split('\n');
         const first = D.first.split(',').map(x => (x === '' ? -1 : parseInt(x, 36)));
         const parent = { first };
-        const link = { last: new Map(), part: new Map(), dom: new Map() };
-        for (const t of ['last', 'part', 'dom']) {
+        const link = { last: new Map(), part: new Map(), dom: new Map(), p: new Map(), m: new Map() };
+        for (const t of ['last', 'part', 'dom', 'p', 'm']) {
             const p = first.slice();
-            if (D[t]) for (const e of D[t].split(',')) {
+            const field = D[FIELD[t]];
+            if (field) for (const e of field.split(',')) {
                 const f = e.split(':');
                 const i = parseInt(f[0], 36);
                 p[i] = parseInt(f[1], 36);
-                link[t].set(i, t === 'part' ? f[2] : t === 'dom' ? 'c' : '@');
+                link[t].set(i, t === 'part' ? f[2] : t === 'dom' ? 'c' : t === 'p' ? 'p' : t === 'm' ? 'm' : '@');
             }
             parent[t] = p;
         }
@@ -53,7 +55,7 @@
             index.set(line.slice(0, tab), line.slice(tab + 1).split(',').map(x => parseInt(x, 36)));
         }
         const pos = new Map(offsets.map((o, i) => [o, i]));
-        return { n, offsets, lemma, parent, kids, link, index, pos, memo: { l3: new Map(), first: new Map(), last: new Map(), part: new Map(), dom: new Map() }, depth: {} };
+        return { n, offsets, lemma, parent, kids, link, index, pos, memo: { l3: new Map(), first: new Map(), last: new Map(), part: new Map(), dom: new Map(), p: new Map(), m: new Map() }, depth: {} };
     }
     const N_S = w => w.replace(/[A-Z]/g, c => c.toLowerCase()).replace(/ /g, '_');
     const senses = (M, w) => M.index.get(N_S(w.trim())) || [];
@@ -102,12 +104,16 @@
         P_last: (M, x, y) => letterDistance(l3(M, x), l3(M, y)) + letterDistance(word(M, 'last', x), word(M, 'last', y)),
         P_part: (M, x, y) => letterDistance(l3(M, x), l3(M, y)) + letterDistance(word(M, 'part', x), word(M, 'part', y)),
         P_dom: (M, x, y) => letterDistance(l3(M, x), l3(M, y)) + letterDistance(word(M, 'dom', x), word(M, 'dom', y)),
+        P_p: (M, x, y) => letterDistance(l3(M, x), l3(M, y)) + letterDistance(word(M, 'p', x), word(M, 'p', y)),
+        P_m: (M, x, y) => letterDistance(l3(M, x), l3(M, y)) + letterDistance(word(M, 'm', x), word(M, 'm', y)),
     };
     const EDGE_ARMS = {
         F: (M, x, y) => edgeDistance(M, 'first', x, y),
         P_last: (M, x, y) => edgeDistance(M, 'first', x, y) + edgeDistance(M, 'last', x, y),
         P_part: (M, x, y) => edgeDistance(M, 'first', x, y) + edgeDistance(M, 'part', x, y),
         P_dom: (M, x, y) => edgeDistance(M, 'first', x, y) + edgeDistance(M, 'dom', x, y),
+        P_p: (M, x, y) => edgeDistance(M, 'first', x, y) + edgeDistance(M, 'p', x, y),
+        P_m: (M, x, y) => edgeDistance(M, 'first', x, y) + edgeDistance(M, 'm', x, y),
     };
     function sym(M, A, B, arm, edge) {
         const f = (edge ? EDGE_ARMS : ARMS)[arm];

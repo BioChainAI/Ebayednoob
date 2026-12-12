@@ -1,4 +1,4 @@
-# AC1–AC8: results
+# AC1–AC11: results
 
 Decided on 2026-12-10 under `../../../PREREGISTRATION.md` (registered the same day, in its own commit, before any code
 that tests the claims) and its Amendment 1 (the write-up's readings and errata). The order was: registration; the
@@ -142,3 +142,40 @@ the decisive run on 2026-12-12. The record is `ac7-ac8.json` (the dry run: `dry/
     address because their siblings were renumbered.
 - **A topology-only distance** (edges, immune to renumbering) gives the same picture: P_part − F
   +0.013 [−0.033, +0.061].
+
+
+## AC9–AC11 · part against member, on a distance renumbering cannot move, sized for +0.06 (Amendment 4)
+
+Registered on 2026-12-12 (Amendment 4, commit `d7f5185`), before any code for them. The blind dry run came first,
+then the decisive run on 2026-12-12. The record is `ac9-ac11.json` (dry run: `dry/ac9-ac11.json`). The explainer
+`../../../explainers/ac9-ac11.html` takes the verdicts apart.
+
+The deciding statistic is the pair-weighted mean over MEN (2,005 pairs) and MTurk-771 (770 pairs). Its 95% interval is
+a word-level bootstrap over their 1,521 word types. δ = +0.06.
+
+| # | Claim | Verdict | vs L3 alone (F_e) | vs shuffled | Power at +0.06 |
+| --- | --- | --- | --- | --- | --- |
+| AC9 | Part links (`#p`) alone | **bounded** | -0.0058 [-0.0383, +0.0245] | +0.0687 [+0.0368, +0.1049] | 96% |
+| AC10 | Member links (`#m`) alone | **bounded** | -0.0021 [-0.0258, +0.0186] | +0.0768 [+0.0362, +0.1283] | 100% |
+| AC11 | Part against member | **inconclusive** | P_p − P_m -0.0037 [-0.0438, +0.0370] | | |
+
+- **Per set** (word-level intervals): P_p − F_e is +0.0011 [-0.0379, +0.0402] on MEN and -0.0240 [-0.0710, +0.0179] on MTurk-771.
+  P_m − F_e is +0.0014 [-0.0246, +0.0264] and -0.0111 [-0.0535, +0.0227]. The fresh set's sign check, which "supported" would have
+  needed, is negative for both.
+- **ρ:**
+  - MEN: F_e 0.3832, P_p 0.3843, P_m 0.3845, S_p 0.2943,
+    S_m 0.2828;
+  - MTurk-771: F_e 0.4727, P_p 0.4486, P_m 0.4615.
+- **Reported:** AC7's combined tree on this distance, P_pms − F_e, is -0.0016 [-0.0407, +0.0352]. On SimLex-999 every relation
+  arm is below F_e (0.5938).
+- **Controls,** both failing as required:
+  - gold shuffled: every arm on both sets is within its band;
+  - words shuffled: F_e − F_e^sh = +0.3690 [+0.2908, +0.4483].
+
+**Reading** (the last three points are exploratory, `ac9-ac11-explain.json`):
+- Part links and member links each add less than +0.06 to L3 on relatedness, at 96% power or better. Both beat random
+  rewiring by about +0.07, so their structure is real but already largely in the hypernym tree.
+- AC7's +0.020 on MEN shrinks to +0.013 on edges and to about zero once a fresh set is pooled in.
+- A relation tree is a trade. It brings a few pairs closer (on MEN, part links: 222 pairs at the 57th percentile of
+  the ratings) and pushes many apart (609). On MTurk-771 the relations rarely apply, so the trade is almost all cost.
+- Member links are largely taxonomic: a wolf under *Canis*, not under a pack.

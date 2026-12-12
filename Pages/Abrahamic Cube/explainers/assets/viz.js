@@ -142,5 +142,24 @@
             if (series.length === 1 && vals.length) txt(s, x(vals[0].value) + 10, y + 4, o.valFmt ? o.valFmt(vals[0].value) : fmtu(vals[0].value, 3), { fill: COL.text });
         });
     }
-    root.VIZ = { bars, histogram, power, stacked, dots, COL, fmt, fmtu };
+    // a forest plot: rows [{label, est, lo, hi, hi_light (bool), note}], a zero line and an optional delta line
+    function forest(host, rows, o) {
+        o = o || {};
+        const W = o.width || 640, rowH = 30, top = 14, left = o.left || 230, right = 20, H = top + rows.length * rowH + 26;
+        const s = svgIn(host, W, H, o.label || 'interval plot');
+        const lo = o.min, hi = o.max, x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+        for (let t = Math.ceil(lo / 0.02) * 0.02; t <= hi + 1e-9; t += 0.02) { el('line', { x1: x(t), x2: x(t), y1: top - 6, y2: H - 22, stroke: COL.grid }, s); if (Math.abs(Math.round(t * 100) % 4) === 0) txt(s, x(t), H - 6, fmtu(t, 2), { 'text-anchor': 'middle' }); }
+        el('line', { x1: x(0), x2: x(0), y1: top - 8, y2: H - 22, stroke: COL.text, 'stroke-width': 1.5 }, s);
+        txt(s, x(0) + 4, top - 0, 'zero', { fill: COL.text });
+        if (o.delta !== undefined) { el('line', { x1: x(o.delta), x2: x(o.delta), y1: top - 8, y2: H - 22, stroke: COL.yellow, 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }, s); txt(s, x(o.delta) + 4, top - 0, `δ = ${fmt(o.delta, 2)}`, { fill: COL.text }); }
+        rows.forEach((r, i) => {
+            const y = top + i * rowH + 14;
+            txt(s, left - 8, y + 4, r.label, { 'text-anchor': 'end', fill: r.hi_light ? COL.text : COL.sub, 'font-weight': r.hi_light ? 600 : 400 });
+            const c = r.color || (r.hi_light ? COL.blue : COL.neutral);
+            el('line', { x1: x(Math.max(lo, r.lo)), x2: x(Math.min(hi, r.hi)), y1: y, y2: y, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
+            const d = el('circle', { cx: x(r.est), cy: y, r: 6, fill: c, stroke: '#0b1222', 'stroke-width': 2 }, s);
+            hover(d, [r.label, `${fmt(r.est, 4)}  [${fmt(r.lo, 4)}, ${fmt(r.hi, 4)}]`].concat(r.note ? [r.note] : []));
+        });
+    }
+    root.VIZ = { bars, histogram, power, stacked, dots, forest, COL, fmt, fmtu };
 })(window);

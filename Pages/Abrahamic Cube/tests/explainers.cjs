@@ -1,4 +1,4 @@
-// The AC7/AC8 explainers' data and core, checked against the Python reference.
+// The AC7/AC8 and AC9-AC11 explainers' data and core, checked against the Python reference.
 //
 //   node "Pages/Abrahamic Cube/tests/explainers.cjs"
 //
@@ -43,12 +43,29 @@ for (const [a, b, arm, closer] of [['oak', 'acorn', 'P_part', true], ['orchestra
     const [c, p] = ex(a, b, arm);
     check(`${a}/${b} moves ${closer ? 'closer' : 'farther'} under ${arm} than under C`, closer ? p < c : p > c, `C ${c}, ${arm} ${p}`);
 }
+// AC9-AC11: the split trees' words against the record, and the examples the pages state (edges, against 2 F)
+const a911 = JSON.parse(fs.readFileSync(path.join(RES, 'ac9-ac11.json'), 'utf8'));
+for (const t of ['p', 'm']) {
+    const h = sha(list(i => RT.word(M, t, i)));
+    check(`w7 on T_${t} equals the generator's pin and the AC9-AC11 record`, h === D.pins[`w7_${t}_words_sha256`] && h === a911.trees[t].words_sha256, h.slice(0, 12));
+}
+const exE = (a, b, arm) => { const A = RT.senses(M, a), B = RT.senses(M, b); return [2 * RT.sym(M, A, B, 'F', true).d, RT.sym(M, A, B, arm, true).d]; };
+for (const [a, b, arm, closer] of [['house', 'roof', 'P_p', true], ['soldier', 'army', 'P_m', true], ['wolf', 'pack', 'P_m', false], ['sheep', 'flock', 'P_m', false]]) {
+    const [f2, p] = exE(a, b, arm);
+    check(`${a}/${b} moves ${closer ? 'closer' : 'farther'} under ${arm} (edges) than 2 F`, closer ? p < f2 : p > f2, `2F ${f2}, ${arm} ${p}`);
+}
+global.window = {};
+require('../explainers/assets/ac911-data.js');
+const Y = global.window.AC911;
+check('ac911-data.js carries the registered verdicts', JSON.stringify(Y.verdicts) === JSON.stringify(a911.verdicts), JSON.stringify(Y.verdicts));
+check('ac911-data.js carries the registered pooled intervals', JSON.stringify(Y.pooled) === JSON.stringify(a911.pooled));
+check('ac911-data.js holds aggregates only (no row, pair or gold array)', !/"(rows|pairs|gold)"\s*:\s*\[/.test(JSON.stringify(Y)));
 // the aggregates file carries the registered numbers
 global.window = {};
 require('../explainers/assets/ac78-data.js');
 const X = global.window.AC78;
 check('ac78-data.js carries the registered verdicts', JSON.stringify(X.verdicts) === JSON.stringify(a78.verdicts), JSON.stringify(X.verdicts));
 check('ac78-data.js carries the registered MEN intervals', JSON.stringify(X.registered.MEN.intervals) === JSON.stringify(a78.sets.MEN.intervals));
-check('ac78-data.js holds aggregates only (no row, pair or gold array)', !/"(rows|pairs|gold)"\s*:/.test(JSON.stringify(X)));
+check('ac78-data.js holds aggregates only (no row, pair or gold array)', !/"(rows|pairs|gold)"\s*:\s*\[/.test(JSON.stringify(X)));
 console.log(`\n${fails ? fails + ' FAIL' : 'all checks pass'} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);
