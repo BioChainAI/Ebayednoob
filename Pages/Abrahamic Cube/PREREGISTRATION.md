@@ -341,3 +341,118 @@ results are in `reference/results/ac/RESULTS.md`.
    peels; on longer words the unit rotates the remainder and the peel fails.
 5. **AC1(d), read.** The registration's "the same when Node computes it from `data/wordnet_nouns_v1.js`" is checked by
    comparing Node's SHA-256 with the Python run's SHA-256 of `noun_words`. Both are `80373c79…`.
+
+### Amendment 2 · 2026-12-12, AC7 and AC8: a second relation beyond hypernymy, registered before any code
+
+Written on 2026-12-12 for roadmap phase 3b, before any module, loader, scorer or runner for these claims existed. It
+registers two claims, AC7 and AC8, with the definitions they need. Nothing registered above is changed. AC6 asked
+whether a second *hypernym* path helps and was inconclusive. These claims ask the same question of two relations that
+the hypernym tree does not hold at all, part–whole and topic domain, on relatedness, where such relations should
+matter most, and on a set three times larger.
+
+**What was known before this amendment.**
+- Everything in `reference/results/ac/`, including AC6's dry run on MEN's 2,005 noun–noun pairs:
+  ρ(F) = 0.4030, ρ(C) = 0.4059 and ρ(P) = 0.4046 for AC6's last-parent arm, with intervals. F and C reappear below as
+  comparison arms, so their MEN values are known. No new arm has been scored on any set.
+- Counts on WordNet 3.0 nouns, made on 2026-12-12 to design the claims (structure only; no address, distance or score
+  was computed):
+  - **Pointers.** 20,405 noun synsets have a holonym pointer to a noun: `#p` part, `#m` member or `#s` substance
+    (7,859 have a `#p`). 4,098 have a topic-domain pointer `;c`.
+  - **T_part.** Under the rule of item 1 it rejects no link. It has one root, no cycle, and a root chain different
+    from T_first's for 45,958 synsets. 3,347 nodes have more than 5 children, at most 391.
+  - **T_dom.** It keeps 4,092 domain links and rejects 6 that would close a cycle; following every `;c` link
+    unconditionally gives cycles involving 1,265 synsets. It has one root and a root chain different from T_first's
+    for 24,758 synsets. 3,219 nodes have more than 5 children, at most 657.
+- The Lexicon's L15 results on SimLex-999, MEN and WordSim-353 (its own arms) are public in this repository.
+
+| # | Claim | Kind | Track |
+| --- | --- | --- | --- |
+| AC7 | With part–whole as the second relation, product-tree distance tracks MEN's relatedness better than L3 alone, than the second factor without the relation, and than the same tree with the relation's targets shuffled | statistical | CPU |
+| AC8 | The same with topic domain as the second relation | statistical | CPU |
+
+**1. The relation trees.** For a relation R, T_R is built from T_first by one rule, the *greedy rule*.
+- Visit the noun synsets in offset order. A synset with at least one R-pointer to a noun takes the first such
+  pointer's target d (data-line order) as its parent, unless the synset is d or an ancestor of d in the tree as it
+  stands at that moment; then it keeps its T_first parent.
+- R_part is the holonym pointers `#p`, `#m` and `#s` together. R_dom is the topic-domain pointer `;c`. Region `;r` and
+  usage `;u` domains are not used: they name places and registers, not topics.
+- Children are ordered by offset, entity.n.01 is the root, and w7R is the sector rule (E4) on T_R.
+
+**2. The arms.** Each is read by Sym (the maximum over sense pairs of −distance), with E7's letter distances:
+- P_part: d(w5) + d(w7part);
+- P_dom: d(w5) + d(w7dom);
+- F and C: as in AC6;
+- S_part and S_dom, the *relation-shuffled* trees. The R-targets are permuted among the synsets that have an R-pointer:
+  the k-th such synset in offset order takes the target of the π(k)-th, with π = `Rng(6200).shuffle` for part and
+  `Rng(6300).shuffle` for domain. Then the greedy rule is applied. The arm is d(w5) + d(w7) on that tree.
+- Reported only: P_last (AC6's arm).
+
+**3. Instances.**
+- *Deciding:* MEN, the rows of `MEN_dataset_lemma_form_full` whose two words are both tagged `-n` (2,005, all covered
+  in U_full), as AC6's dry run read them. The gold is MEN's score, 0–50.
+- *Reported, not deciding:* SL (AC6's 666 SimLex-999 noun pairs) and WSR (`ws353-rel`, the rows covered in U_full,
+  245 of 252 in the Lexicon's count, pinned as in `stage2_pins_v1.json`).
+- Senses are `lexicon.senses.senses(w, U_full)`.
+
+**4. Metric.** ρ on exact tie-class codes. Word-level intervals of the paired differences use `ci_rho` (seed 7,
+10,000 resamples). Reported:
+- the row-bootstrap intervals;
+- each arm's ρ on MEN, SL and WSR;
+- the number of MEN pairs whose score each relation changes against C;
+- the greedy rule's kept and rejected links for each tree, the shuffled trees included.
+
+**5. Checks that must pass** (a failure stops the run with no result):
+- each of T_part, T_dom, S_part and S_dom is one tree rooted at entity.n.01 over all 82,115 synsets;
+- on T_part and T_dom, the certificate of E6 (with w7 taken from T_R) decodes to (w5, w7R) on every synset, as AC1(b);
+- the MEN count is 2,005.
+
+**6. Controls that must fail.** If any fails as required, the claim is void.
+1. *Gold shuffled.* For every arm, the 20 permutations `permute_rows(gold, 6000 + i)` give
+   |mean ρ| ≤ 5/√(20·2004) = 0.0250.
+2. *Words shuffled.* As AC6's control 2, on MEN. The interval of ρ(F) − ρ(F_shuffled) lies above 0.
+
+**7. Decision.** The two claims are decided separately, each on MEN.
+- AC7 is supported if all three intervals, ρ(P_part) − ρ(F), ρ(P_part) − ρ(C) and ρ(P_part) − ρ(S_part), lie above 0.
+- It is refuted if any of the three lies entirely at or below 0, and inconclusive otherwise.
+- AC8 is decided the same way with P_dom and S_dom.
+- No correction is made for there being two claims. Both are reported whatever they show.
+
+The third interval is what makes this a test of the relation rather than of restructuring. A tree rewired at random
+changes as many chains as the real relation does.
+
+**8. Dry run.** The arms are computed on MEN with the gold sealed: the codes, counts and checks of item 5 only, no ρ
+and no interval. It fixes code, never a threshold.
+
+**9. Prediction.**
+- **AC7: uncertain.**
+  - MEN rates relatedness, and part–whole pairs ("car"–"wheel") are relatedness the hypernym tree cannot see, which
+    favours P_part.
+  - But T_part changes the chain of 56% of the nouns, and `#m` (member) links are often taxonomic (a species as a
+    member of its genus). That moves many pairs that part–whole does not concern.
+  - Refuted against S_part is possible if the gain comes from restructuring alone.
+- **AC8: inconclusive is most likely.** Topic domains cover 4,092 mostly technical synsets, and MEN's words are
+  common ones.
+- On SL (similarity, reported), neither arm is expected to beat F.
+
+### Amendment 3 · 2026-12-12, AC7 and AC8 write-up
+
+Written after the decisive run, which ran under Amendment 2 as committed (`941b0a8`). No threshold, instance or arm
+was changed. The results are in `reference/results/ac/RESULTS.md`.
+
+1. **Order.** The blind dry run computed the arms on MEN with the gold sealed. It passed every check of item 5:
+   - all four trees are single trees over the 82,115 nouns;
+   - the certificate decodes on every synset for T_part and T_dom;
+   - MEN has 2,005 rows, SimLex 666 and WordSim-353 245 of 252.
+   The decisive run followed.
+2. **The shuffled trees.** The greedy rule rejected 7 links in S_part and none in S_dom (item 4 asked for the counts).
+3. **Exploratory work, not registered.** `reference/explain_ac78.py` was written after the decisive run, to explain
+   it. Its diagnostics decide nothing:
+   - the bootstrap distributions, replicated draw for draw and checked against the recorded intervals;
+   - the direction of each arm's moves against MEN's ordering;
+   - the link types on winning paths;
+   - the renumbering churn;
+   - each tree read alone;
+   - the leave-one-word-out influence;
+   - a topology-only distance.
+   They are published as aggregates only, under the Lexicon's rule for these sets. The explainers
+   (`explainers/ac7-ac8.html`, `explainers/relation-trees.html`) present them, marked as exploratory.

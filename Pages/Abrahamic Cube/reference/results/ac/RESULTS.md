@@ -1,4 +1,4 @@
-# AC1–AC6: results
+# AC1–AC8: results
 
 Decided on 2026-12-10 under `../../../PREREGISTRATION.md` (registered the same day, in its own commit, before any code
 that tests the claims) and its Amendment 1 (the write-up's readings and errata). The order was: registration; the
@@ -102,3 +102,43 @@ TV_max(t) for t = 0–12, exact rationals shown to 4 places:
 - L3's letter distance alone reaches ρ = 0.590 on these pairs.
 - The second factor is exact bookkeeping (AC1, AC3, AC4). Whether it carries meaning a lexicon can use is not shown
   here.
+
+
+## AC7 and AC8 · a second relation beyond hypernymy (Amendment 2)
+
+Registered on 2026-12-12 (Amendment 2, commit `941b0a8`), before any code for them. The blind dry run came first, then
+the decisive run on 2026-12-12. The record is `ac7-ac8.json` (the dry run: `dry/ac7-ac8.json`). The explainers
+`../../../explainers/ac7-ac8.html` and `../../../explainers/relation-trees.html` take the verdicts apart.
+
+| # | Claim | Verdict | vs L3 alone (F) | vs no relation (C) | vs relation shuffled (S) |
+| --- | --- | --- | --- | --- | --- |
+| AC7 | Part–whole as the second relation, on MEN | **inconclusive** | +0.0202 [-0.0207, +0.0628] | +0.0173 [-0.0235, +0.0592] | +0.1944 [+0.1255, +0.2706] |
+| AC8 | Topic domain as the second relation, on MEN | **inconclusive** | -0.0044 [-0.0274, +0.0172] | -0.0074 [-0.0299, +0.0137] | +0.0124 [-0.0037, +0.0321] |
+
+- **ρ on MEN's 2,005 noun pairs:** P_part 0.4232, P_dom 0.3986, F 0.4030,
+  C 0.4059, S_part 0.2288, S_dom 0.3862; P_last (reported)
+  0.4046.
+- **Intervals:** word-level, seed 7, 10,000 resamples. The row-level intervals (reported) for P_part − F and
+  P_part − C are [+0.0006, +0.0403] and
+  [-0.0022, +0.0373].
+- **Controls,** both failing as required:
+  - gold shuffled: every arm's mean ρ over 20 permutations is within ±0.0250;
+  - words shuffled: ρ(F) − ρ(F_shuffled) = +0.3963 [+0.2938, +0.4944].
+- **Checks that must pass:** all passed (Amendment 3, item 1).
+- **Reported, not deciding:**
+  - SimLex-999 nouns (666): P_part − F -0.0319 [-0.0942, +0.0182], P_dom − F -0.0247 [-0.0682, +0.0068]. Neither beats L3, as
+    predicted.
+  - WordSim-353 relatedness (245): P_part − F +0.0303 [-0.0325, +0.1022], P_dom − F +0.0329 [-0.0390, +0.1161].
+
+**Why, in brief** (exploratory, `ac7-ac8-explain.json`):
+- **AC7 points the right way but is too small for MEN.**
+  - Pairs that part–whole brings closer sit at MEN's 56th percentile, and pairs it pushes apart at the 46th.
+  - The word-bootstrap SD of P_part − F is 0.021, so a true gain is confirmed half the time only at about +0.042,
+    and 80% of the time at about +0.059. The observed +0.020 would be confirmed in about 16% of samples like MEN.
+  - It beats its shuffle by +0.19 because a random "whole" builds long, arbitrary chains (mean depth 15, max 51).
+- **AC8 moves scores without moving meaning.**
+  - The 844 MEN pairs it changes split 43rd against 44th percentile, like its shuffle.
+  - Renumbering explains much of it. 4,066 synsets change parent, but 55,380 more keep their root chain and get a new
+    address because their siblings were renumbered.
+- **A topology-only distance** (edges, immune to renumbering) gives the same picture: P_part − F
+  +0.013 [−0.033, +0.061].

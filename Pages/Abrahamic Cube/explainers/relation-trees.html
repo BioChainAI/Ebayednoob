@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The four trees, word by word: an AC6-AC8 explorer - Ebayednoob</title>
+    <meta name="description" content="Type two English nouns and see their exact addresses in the four WordNet trees behind the Abrahamic Cube's claims AC6-AC8: L3, last-parent, part-whole and topic domain. Each arm's distance, the winning senses, the chains and the renumbering, computed live.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/ac.css">
+    <script src="assets/rtree.js"></script>
+    <style>
+        .pairin { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+        .pairin label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: #94a3b8; }
+        .pairin input { font: 0.95rem 'Fira Code', monospace; background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; width: 190px; }
+        .sugg { font-size: 0.8rem; color: #94a3b8; min-height: 1.2em; }
+        .sugg button { font: 0.78rem 'Fira Code', monospace; background: none; border: 0; color: #38bdf8; cursor: pointer; padding: 0 4px; }
+        table.arms td, table.arms th { white-space: nowrap; }
+        table.arms tr.sel td { background: rgba(51, 140, 237, 0.12); }
+        table.arms tr { cursor: pointer; }
+        .closer { color: #34d399; } .farther { color: #fb7185; } .same { color: #94a3b8; }
+        .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .col { border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px; background: #0b1222; }
+        .col h4 { margin: 0 0 6px; font-size: 0.95rem; }
+        .chain { font-size: 0.85rem; line-height: 1.7; }
+        .node { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #0f172a; border: 1px solid #1e293b; margin: 1px 0; }
+        .node.lca { border-color: #fbbf24; color: #fde68a; }
+        .node.pick { border-color: #338ced; color: #f8fafc; }
+        .badge { font: 0.68rem 'Fira Code', monospace; color: #0b1222; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+        .b-m { background: #338ced; } .b-p { background: #e76624; } .b-s { background: #00a888; } .b-c { background: #d28e05; } .b-at { background: #94a3b8; }
+        .arrow { color: #475569; margin: 0 4px; }
+        .wordline { font: 0.82rem 'Fira Code', monospace; overflow-wrap: anywhere; }
+        .wordline .pre { color: #fbbf24; }
+        .sibs { font: 0.78rem 'Fira Code', monospace; max-height: 220px; overflow: auto; }
+        .sibs div.me { color: #f8fafc; font-weight: 600; }
+        .sibs div.sib-in { color: #34d399; } .sibs div.sib-out { color: #fb7185; }
+        .loading { color: #94a3b8; }
+        @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body data-root="../">
+<header class="hero">
+    <div class="eyebrow">BioChain AI &middot; The Abrahamic Cube &middot; Explorer</div>
+    <h1>The four trees, word by word</h1>
+    <p class="lede">The claims AC6&ndash;AC8 score a pair of nouns by the distance between their exact addresses. Type two nouns to see every arm&rsquo;s distance, the senses it picks, the two chains in each tree with the relation links marked, and how moving one synset renumbers its siblings. Everything is computed here from WordNet 3.0, and the addresses match the Python reference hash for hash.</p>
+    <div class="hero-actions">
+        <a class="btn btn-ghost" href="../index.html">&larr; Hub</a>
+        <a class="btn btn-primary" href="ac7-ac8.html">Why AC7 and AC8 are inconclusive</a>
+        <a class="btn btn-ghost" href="../PREREGISTRATION.md">Registration</a>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="toc" aria-label="Contents">
+        <div class="toc-title">Contents</div>
+        <ol>
+            <li><a href="#pick">0. Pick two nouns</a></li>
+            <li><a href="#arms">1. Every arm&rsquo;s distance</a></li>
+            <li><a href="#chains">2. The chains</a></li>
+            <li><a href="#addr">3. The addresses</a></li>
+            <li><a href="#renum">4. Siblings and renumbering</a></li>
+            <li><a href="#reading">5. How to read it</a></li>
+        </ol>
+    </nav>
+    <main>
+        <section class="chapter" id="pick">
+            <div class="chapter-num">00</div>
+            <h2>Pick two nouns</h2>
+            <p class="loading" id="loading">Loading the four WordNet noun trees (4.3 MB, about 1.6 MB compressed)&hellip;</p>
+            <div class="lab" id="lab" hidden>
+                <div class="pairin">
+                    <label>First noun <input id="wa" type="text" value="oak" autocomplete="off" spellcheck="false" aria-label="First noun"></label>
+                    <label>Second noun <input id="wb" type="text" value="acorn" autocomplete="off" spellcheck="false" aria-label="Second noun"></label>
+                </div>
+                <div class="sugg" id="sugg" aria-live="polite"></div>
+                <div class="pill-row" id="presets" aria-label="Examples"></div>
+                <div class="out" id="senseOut" aria-live="polite"></div>
+            </div>
+            <p>The examples are WordNet pairs chosen to show a mechanism. None is drawn from MEN or SimLex, and no benchmark rating is used on this page. Words are matched as WordNet&rsquo;s index spells them: lowercase, spaces as underscores, no plural folding.</p>
+        </section>
+
+        <section class="chapter" id="arms">
+            <div class="chapter-num">01</div>
+            <h2>Every arm&rsquo;s distance</h2>
+            <p>Each arm adds L3&rsquo;s letter distance (w5) to one tree&rsquo;s sector-word distance (w7), over every pair of senses, and keeps the smallest (Sym). The comparison column is against C, the second factor without any relation. F has no second tree, so it is on a different scale and is not compared. Click a row to inspect it.</p>
+            <div class="table-wrap"><table class="arms" id="armTable"><thead><tr><th>Arm</th><th>Second tree</th><th>Distance (letters)</th><th>vs C</th><th>Senses it picks</th><th>Edges (topology)</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section class="chapter" id="chains">
+            <div class="chapter-num">02</div>
+            <h2>The chains</h2>
+            <p id="chainIntro"></p>
+            <div class="cols" id="chainCols"></div>
+        </section>
+
+        <section class="chapter" id="addr">
+            <div class="chapter-num">03</div>
+            <h2>The addresses</h2>
+            <p>Letter distance is |u| + |v| − 2 &times; (their common prefix). The shared prefix is shown in gold. The product distance is the L3 line plus the second tree&rsquo;s line.</p>
+            <div class="out" id="addrOut"></div>
+        </section>
+
+        <section class="chapter" id="renum">
+            <div class="chapter-num">04</div>
+            <h2>Siblings and renumbering</h2>
+            <p>A child&rsquo;s sector word ends in its position among its parent&rsquo;s children, in offset order and in base 7. When a relation moves a synset to a new parent, its old siblings after it shift down by one, and so does every address beneath them. Siblings that arrived under this parent in the relation tree are green; ones that left are red. In the hypernym column, <code>11 → 03</code> marks a sibling that stayed but was renumbered, and so was every address beneath it.</p>
+            <div class="pill-row" id="renumPick"></div>
+            <div class="cols" id="renumCols"></div>
+        </section>
+
+        <section class="chapter" id="reading">
+            <div class="chapter-num">05</div>
+            <h2>How to read it</h2>
+            <ul>
+                <li><b>oak / acorn</b>: the acorn is part of the oak, so in T_part they are 2 letters apart. L3 still separates them by 30, so the product falls from 54 to 32, not to 2.</li>
+                <li><b>face / nose</b>: under C the closest senses are a watch&rsquo;s face and an aircraft&rsquo;s nose, side by side under &ldquo;front&rdquo;. T_part sends each to its whole and tears them apart. Applied to every sense, the relation removes a closeness Sym had found.</li>
+                <li><b>orchestra / musician</b>: one sense of &ldquo;musician&rdquo; is a <i>member of</i> a musical organization, which is the orchestra&rsquo;s own parent, so in T_part they meet one level up. The arm also picks a different pair of senses than C does.</li>
+                <li><b>piano / music</b>: the piano&rsquo;s topic domain is music, so in T_dom it sits directly under music: 25 becomes 16.</li>
+                <li><b>church / altar</b>: WordNet files this sense of &ldquo;church&rdquo; under the topic &ldquo;church service&rdquo;. T_dom moves it from the buildings into the event branch, far from the altar: 18 becomes 36.</li>
+            </ul>
+            <p>The aggregate picture over all of MEN, including how often each of these mechanisms occurs, is in the <a href="ac7-ac8.html">explainer</a>.</p>
+        </section>
+    </main>
+</div>
+<footer>The Abrahamic Cube &middot; <a href="../index.html">hub</a> &middot; <a href="ac7-ac8.html">AC7 and AC8 explained</a> &middot; data derived from WordNet 3.0 under its licence (reproduced in <code>explainers/assets/relation-trees-data.js</code>)</footer>
+<script>
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const s = document.createElement('script');
+    s.src = 'assets/relation-trees-data.js';
+    s.onload = () => start(window.RT.load(window.AC_TREES));
+    s.onerror = () => { $('loading').textContent = 'The WordNet data file could not be loaded.'; };
+    document.head.appendChild(s);
+
+    const ARMS = [['F', 'none (L3 only)', null], ['C', 'first parent (no relation)', 'first'], ['P_last', 'last parent (AC6)', 'last'], ['P_part', 'part–whole (AC7)', 'part'], ['P_dom', 'topic domain (AC8)', 'dom']];
+    const TREE_NAME = { first: 'T_first · hypernym (L3’s tree)', last: 'T_last · last parent', part: 'T_part · part–whole', dom: 'T_dom · topic domain' };
+    const BADGE = { m: ['member of', 'b-m'], p: ['part of', 'b-p'], s: ['substance of', 'b-s'], c: ['topic', 'b-c'] };
+    const PRESETS = [['oak', 'acorn', 'P_part'], ['orchestra', 'musician', 'P_part'], ['shoe', 'sole', 'P_part'], ['bird', 'feather', 'P_part'], ['face', 'nose', 'P_part'], ['ship', 'sail', 'P_part'], ['car', 'wheel', 'P_part'], ['piano', 'music', 'P_dom'], ['church', 'altar', 'P_dom']];
+    let M = null, keys = null;
+    const st = { arm: 'P_part', focus: 'x' };
+
+    function start(model) {
+        M = model;
+        keys = [...M.index.keys()].sort();
+        $('loading').hidden = true;
+        $('lab').hidden = false;
+        const pr = $('presets');
+        PRESETS.forEach(([a, b, arm]) => { const btn = make('button', 'chip', `${a} / ${b}`); btn.type = 'button'; btn.addEventListener('click', () => { $('wa').value = a; $('wb').value = b; st.arm = arm; render(); }); pr.appendChild(btn); });
+        const h = decodeURIComponent(location.hash.slice(1)).split('/');
+        if (h.length >= 2 && h[0] && h[1]) { $('wa').value = h[0]; $('wb').value = h[1]; if (h[2] && ARMS.some(a => a[0] === h[2])) st.arm = h[2]; }
+        let timer = null;
+        ['wa', 'wb'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 220); }));
+        render();
+    }
+    const name = i => `${M.lemma[i]} #${M.offsets[i]}`;
+    function suggest(w) {
+        const q = window.RT.N_S(w.trim());
+        if (!q) return [];
+        let lo = 0, hi = keys.length;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (keys[mid] < q) lo = mid + 1; else hi = mid; }
+        const out = [];
+        for (let i = lo; i < keys.length && out.length < 8 && keys[i].startsWith(q); i++) out.push(keys[i]);
+        return out;
+    }
+    function render() {
+        const wa = $('wa').value, wb = $('wb').value;
+        const A = window.RT.senses(M, wa), B = window.RT.senses(M, wb);
+        const sg = $('sugg'); sg.textContent = '';
+        [[wa, A, 'wa'], [wb, B, 'wb']].forEach(([w, S, id]) => {
+            if (S.length || !w.trim()) return;
+            sg.appendChild(document.createTextNode(`“${w}” is not a WordNet noun. `));
+            const opts = suggest(w);
+            if (opts.length) { sg.appendChild(document.createTextNode('Try: ')); opts.forEach(o => { const b = make('button', '', o); b.type = 'button'; b.addEventListener('click', () => { $(id).value = o; render(); }); sg.appendChild(b); }); }
+        });
+        const so = $('senseOut'); so.textContent = '';
+        if (!A.length || !B.length) { ['armTable', 'chainCols', 'addrOut', 'renumCols'].forEach(id => { const e = $(id); if (e.tBodies) e.tBodies[0].textContent = ''; else e.textContent = ''; }); return; }
+        history.replaceState(null, '', `#${encodeURIComponent(wa.trim())}/${encodeURIComponent(wb.trim())}/${st.arm}`);
+        const line = (k, v) => { const d = make('div'); d.appendChild(make('span', 'k', k + ' ')); d.appendChild(make('span', '', v)); so.appendChild(d); };
+        line(`${wa.trim()}:`, `${A.length} sense${A.length > 1 ? 's' : ''}: ${A.map(name).join(', ')}`);
+        line(`${wb.trim()}:`, `${B.length} sense${B.length > 1 ? 's' : ''}: ${B.map(name).join(', ')}`);
+        // the arm table
+        const res = {};
+        ARMS.forEach(([k]) => { res[k] = window.RT.sym(M, A, B, k); res[k].edge = k === 'C' ? null : window.RT.sym(M, A, B, k, true); });
+        const tb = $('armTable').tBodies[0]; tb.textContent = '';
+        ARMS.forEach(([k, label]) => {
+            const r = res[k], tr = make('tr', k === st.arm ? 'sel' : '');
+            const vs = k === 'C' || k === 'F' ? '—' : (r.d < res.C.d ? 'closer' : r.d > res.C.d ? 'farther' : 'same');
+            [k, label, String(r.d), vs, `${M.lemma[r.x]} (${M.offsets[r.x]}) / ${M.lemma[r.y]} (${M.offsets[r.y]})`, r.edge ? String(r.edge.d) : '(= 2 × F)'].forEach((v, i) => tr.appendChild(make('td', i === 3 ? (vs === 'closer' ? 'closer' : vs === 'farther' ? 'farther' : 'same') : (i === 2 || i === 5 ? 'num' : ''), v)));
+            tr.addEventListener('click', () => { st.arm = k; render(); });
+            tb.appendChild(tr);
+        });
+        renderDetail(res[st.arm], ARMS.find(a => a[0] === st.arm));
+    }
+    function chainNodes(tree, x, lca, host) {
+        const ch = window.RT.chain(M, tree, x), stop = ch.indexOf(lca);
+        const box = make('div', 'chain');
+        ch.slice(0, stop + 1).forEach((v, i) => {
+            if (i) box.appendChild(make('span', 'arrow', '›'));
+            const n = make('span', 'node' + (v === lca ? ' lca' : '') + (i === 0 ? ' pick' : ''), M.lemma[v]);
+            if (v !== lca) {
+                const lk = tree !== 'first' && M.link[tree] && M.link[tree].get(v);
+                const tag = lk && BADGE[lk] ? BADGE[lk] : ['hypernym', 'b-at'];
+                n.appendChild(make('span', 'badge ' + tag[1], tag[0]));
+            }
+            box.appendChild(n);
+        });
+        if (stop < ch.length - 1) box.appendChild(make('span', 'arrow', ` › … ${ch.length - 1 - stop} more to ${M.lemma[ch[ch.length - 1]]}`));
+        host.appendChild(box);
+    }
+    function renderDetail(r, armDef) {
+        const [k, label, tree] = armDef;
+        $('chainIntro').textContent = `${k} picks ${name(r.x)} and ${name(r.y)}. Each chain runs from the sense to the root; the gold box is where the two chains meet (their lowest common ancestor). Badges name the link to the next node.`;
+        const cols = $('chainCols'); cols.textContent = '';
+        const trees = tree && tree !== 'first' ? ['first', tree] : ['first'];
+        trees.forEach(t => {
+            const c = make('div', 'col'); c.appendChild(make('h4', '', TREE_NAME[t]));
+            const lca = window.RT.lca(M, t, r.x, r.y);
+            chainNodes(t, r.x, lca, c);
+            chainNodes(t, r.y, lca, c);
+            const ed = window.RT.edgeDistance(M, t, r.x, r.y);
+            c.appendChild(make('div', 'k', `meet at ${M.lemma[lca]} · ${ed} edge${ed === 1 ? '' : 's'} apart`));
+            cols.appendChild(c);
+        });
+        // addresses
+        const ao = $('addrOut'); ao.textContent = '';
+        const show = (title, u, v) => {
+            const p = window.RT.commonPrefix(u, v), d = window.RT.letterDistance(u, v);
+            const h = make('div', 'k', `${title}: ${u.length} + ${v.length} − 2 × ${p} = ${d}`); ao.appendChild(h);
+            [u, v].forEach(w => { const l = make('div', 'wordline'); l.appendChild(make('span', 'pre', w.slice(0, p).join(''))); l.appendChild(document.createTextNode(w.slice(p).join(''))); ao.appendChild(l); });
+            return d;
+        };
+        const d5 = show('L3 word (w5, 6-branch tree)', window.RT.l3(M, r.x), window.RT.l3(M, r.y));
+        let total = d5;
+        if (tree) total += show(`sector word (w7) in ${TREE_NAME[tree]}`, window.RT.word(M, tree, r.x), window.RT.word(M, tree, r.y));
+        ao.appendChild(make('div', '', `${k}: ${tree ? `${d5} + ${total - d5} = ` : ''}${total}`));
+        // renumbering
+        const rp = $('renumPick'); rp.textContent = '';
+        [['x', name(r.x)], ['y', name(r.y)]].forEach(([f, label2]) => { const b = make('button', 'chip' + (st.focus === f ? ' on' : ''), label2); b.type = 'button'; b.addEventListener('click', () => { st.focus = f; renderDetail(r, armDef); }); rp.appendChild(b); });
+        const me = st.focus === 'x' ? r.x : r.y, rc = $('renumCols'); rc.textContent = '';
+        const t2 = tree && tree !== 'first' ? tree : 'part';
+        ['first', t2].forEach(t => {
+            const c = make('div', 'col');
+            const p = M.parent[t][me];
+            c.appendChild(make('h4', '', `${TREE_NAME[t]}: under ${p >= 0 ? M.lemma[p] : '(root)'}`));
+            if (p < 0) { c.appendChild(make('div', 'k', 'the root has no siblings')); rc.appendChild(c); return; }
+            const sib = M.kids[t][p], other = t === 'first' ? M.kids[t2][p] : M.kids.first[p];
+            const otherList = other || [], otherSet = new Set(otherList);
+            const digits = (k2, n) => { const m = Math.max(1, Math.ceil(Math.log(n) / Math.log(7) - 1e-12)), d = []; let x = k2; for (let q = 0; q < m; q++) { d.unshift(x % 7); x = Math.floor(x / 7); } return d.join(''); };
+            c.appendChild(make('div', 'k', `${sib.length} children; each takes ${digits(0, sib.length).length} base-7 letter(s)`));
+            if (t !== 'first' && M.parent.first[me] !== p) c.appendChild(make('div', 'k', `${M.lemma[me]} itself moved here from ${M.lemma[M.parent.first[me]]}`));
+            const box = make('div', 'sibs');
+            sib.forEach((v, k2) => {
+                const cls = v === me ? 'me' : (t !== 'first' && !otherSet.has(v) ? 'sib-in' : (t === 'first' && !otherSet.has(v) ? 'sib-out' : ''));
+                let label = `${String(k2).padStart(3, ' ')}  ${digits(k2, sib.length)}`;
+                if (t === 'first' && otherSet.has(v)) { const nk = otherList.indexOf(v), nd = digits(nk, otherList.length); if (nd !== digits(k2, sib.length)) label += ` → ${nd}`; }
+                box.appendChild(make('div', cls, `${label}  ${M.lemma[v]}${cls === 'sib-in' ? '  (arrived)' : cls === 'sib-out' ? '  (leaves)' : ''}`));
+            });
+            c.appendChild(box);
+            rc.appendChild(c);
+        });
+    }
+})();
+</script>
+<!-- page-chrome:start -->
+<script type="module" src="../../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube hub&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The section, the finding, the claims ledger and the roadmap&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../scripture/index.html&quot;,&quot;label&quot;:&quot;The Canon Hub&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 85 books of four canons on the cube's two trees&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../scripture/septuagint/index.html&quot;,&quot;label&quot;:&quot;Two Septuagints&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;623,693 words and the 420,000 budget, switch by switch&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../engine.html&quot;,&quot;label&quot;:&quot;The engine: 2D, 3D, 4D&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Square, cube and tesseract, the chiral inversion and the ledger&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../mathematics.html&quot;,&quot;label&quot;:&quot;The mathematics&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The architecture document with each claim checked&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../analysis.html&quot;,&quot;label&quot;:&quot;The analysis&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The cube as the centroid engine: two trees, a contained system, lexicons&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;ac7-ac8.html&quot;,&quot;label&quot;:&quot;AC7 and AC8 explained&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Why part-whole and topic domain came out inconclusive&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;relation-trees.html&quot;,&quot;label&quot;:&quot;The four trees, word by word&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Any two nouns: distances, chains and renumbering&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;}]},{&quot;label&quot;:&quot;Elsewhere&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../../Fractal%20Processing/Geometric%20Engine%20of%20Time/Geometric%20Engine%20of%20Time%20Interactive%20Explainer.html&quot;,&quot;label&quot;:&quot;Geometric Engine of Time&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The five tiers and six channels&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Geometric%20Calculator/Zero%20Point%20Calculations/zero_point_tri_engine.html&quot;,&quot;label&quot;:&quot;Zero-Point Tri-Engine&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;note&quot;:&quot;The same eight-step clock 1 + i&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The orbital core's home&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree the cube's six channels generate&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Onloads at k = 2, offloads at k = 6&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Exact WordNet addresses on the norm-5 tree&quot;,&quot;section&quot;:&quot;Built on&quot;}]}]"></script>
+<!-- page-chrome:end -->
+</body>
+</html>
