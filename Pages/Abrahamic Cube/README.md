@@ -23,6 +23,8 @@ Geometric Engine of Time: its six channels, five tiers and torsional one-way Mar
 | `explainers/ac7-ac8.html` | Why AC7 and AC8 came out inconclusive: deciding numbers, bootstrap, power, mechanisms |
 | `explainers/relation-trees.html` | The four trees, word by word: any two nouns' distances, chains and renumbering, live |
 | `tests/explainers.cjs` | The explorer's addresses against the reference's hashes; the explainer's numbers against the record |
+| `scripture/explorer/` | The Scripture geometry explorer: a first-person 3D introduction (letters, words, verse tiles, the S1 books on the cube, the five modes). A pinned copy of the root in BioChainAI/BioChain-AI; do not edit it here (`VENDOR.json`, `verify.mjs`) |
+| `tests/scripture_explorer.cjs` | The explorer copy against its pin, and its 89 embedded placements against `scripture/results/placements.json` |
 | `reference/build_mathematics.py` | Rebuilds `mathematics.html` from the document and its check callouts (then run `node scripts/install-page-chrome.mjs`) |
 
 ## Checks
