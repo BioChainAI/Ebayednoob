@@ -19,6 +19,8 @@ const RUNS = [
     // proposal S1: the Canon Hub's data file and its in-page certificate check
     ['abrahamic-cube', 'S1 Canon Hub: data current, 89 certificates peel exactly', ['node', AC + 'tests/scripture_hub.cjs']],
     ['abrahamic-cube', 'S1 Canon Hub: assets/canon-data.js matches the placements', ['python3', '-B', '-I', AC + 'scripture/build_hub.py', '--check']],
+    // the Scripture geometry explorer: a pinned copy of the root in BioChainAI/BioChain-AI, and its embedded placements
+    ['abrahamic-cube', 'Scripture geometry explorer: copy matches its pin, placements match S1', ['node', AC + 'tests/scripture_explorer.cjs']],
     // Two Septuagints: counts, profiles and the page's change log
     ['abrahamic-cube', 'Two Septuagints: the page counts every profile as lxx_profiles.py does', ['node', AC + 'tests/septuagint.cjs']],
     ['abrahamic-cube', 'Two Septuagints: counts add up and assets/lxx-data.js is current', ['python3', '-B', '-I', AC + 'scripture/septuagint/lxx_profiles.py', '--check']],
