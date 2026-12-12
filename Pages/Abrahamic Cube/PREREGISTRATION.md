@@ -456,3 +456,113 @@ was changed. The results are in `reference/results/ac/RESULTS.md`.
    - a topology-only distance.
    They are published as aggregates only, under the Lexicon's rule for these sets. The explainers
    (`explainers/ac7-ac8.html`, `explainers/relation-trees.html`) present them, marked as exploratory.
+
+### Amendment 4 · 2026-12-12, AC9–AC11: part against member, on a distance renumbering cannot move, sized for +0.06
+
+Written on 2026-12-12 for roadmap phase 3c, before any module, loader, scorer or runner for these claims existed. It
+registers three claims, AC9–AC11. Nothing registered above is changed. AC7 found part–whole pointing the right way
+on MEN, but too small to confirm. The explainer (`explainers/ac7-ac8.html`, §11) proposed three changes, and this
+amendment makes all three:
+- split the relation into part and member links;
+- measure distance on the trees' topology, which renumbering cannot move;
+- size the test so that a gain of +0.06 has at least 80% power, and make "no gain of that size" a possible outcome.
+
+**What was known before this amendment.**
+- Everything in `reference/results/ac/`, including the exploratory `ac7-ac8-explain.json`. In particular:
+  - the topology-only arms on MEN: ρ(F_e) = 0.3832, and 0.3966 for the combined part–whole tree, interval of the
+    difference [−0.033, +0.061];
+  - the link types on the winning paths of MEN pairs.
+  MEN has now been used by AC6's dry run, AC7, AC8 and their diagnostics.
+- **MTurk-771** was fetched once, hashed and counted on 2026-12-12 (counts only; no score was used):
+  - 771 rows, 770 covered in U_full, 1,111 word types;
+  - 235 word types shared with MEN, 1,521 in the union with MEN's 645, and 9 pairs present in both sets.
+  Reading the file's first lines to count its columns showed five rows, scores included. Nothing was computed from
+  them.
+- Counts on WordNet 3.0 nouns, structure only, under the greedy rule of Amendment 2, item 1:
+  - **T_p** (`#p` only): 7,859 synsets take a whole and none is rejected; 18,534 synsets change their root chain.
+  - **T_m** (`#m` only): 12,201 take a whole and none is rejected; 27,093 change their root chain.
+  - Substance (`#s`, 551 synsets) is too small to test alone and is not used.
+
+| # | Claim | Kind | Track |
+| --- | --- | --- | --- |
+| AC9 | With part links (`#p`) alone as the second relation, topology-only product distance tracks relatedness better than L3 alone and than the same tree with the targets shuffled | statistical | CPU |
+| AC10 | The same with member links (`#m`) alone | statistical | CPU |
+| AC11 | Part links and member links track relatedness differently: the part arm is ahead, or the member arm is | statistical | CPU |
+
+**1. The trees.**
+- T_p and T_m are built by Amendment 2's greedy rule, with R = {`#p`} and R = {`#m`} respectively.
+- S_p and S_m are their shuffles as in Amendment 2, item 2, with π = `Rng(6400).shuffle` and `Rng(6500).shuffle`.
+
+**2. The distance.** d_T(x, y) is the number of edges on the path between synsets x and y in tree T. Child
+numbering does not enter it. The arms, each read by Sym (the maximum over sense pairs of −distance):
+- F_e: d_{T_first};
+- P_p: d_{T_first} + d_{T_p};
+- P_m: d_{T_first} + d_{T_m};
+- S_p and S_m: d_{T_first} plus the distance in the shuffled tree;
+- F_e^sh, the words-shuffled control: d_{T_first}(π(x), π(y)), where synset k in offset order takes T_first's position
+  of synset π(k), and π = `Rng(6100).shuffle`.
+- Reported only: P_pms (AC7's combined tree on this distance) and P_last_e.
+- In this distance AC7's arm C is 2·F_e, which has the same ranks, so "no relation" and "L3 alone" coincide.
+
+**3. Instances.**
+- **MEN:** as in AC7, the 2,005 noun–noun pairs, gold 0–50.
+- **MT:** MTurk-771, the 770 pairs covered in U_full, gold 1–5. It is fetched from
+  `https://raw.githubusercontent.com/mfaruqui/eval-word-vectors/master/data/word-sim/EN-MTurk-771.txt` into its own
+  cache folder, and refused unless it is 19,628 bytes with SHA-256
+  `04dc297c9e86b6fa7cf8ef0e4ba2e2c8d3399ec68d92fb7a53c0b4aae27198b5`. Its rows are word, word, score, separated by tabs.
+  No licence is stated, so as the Lexicon does for such sets, only hashes and aggregates are committed. The 9 pairs
+  shared with MEN stay in both sets.
+- **Reported, not deciding:** SL and WSR, as in AC7.
+
+**4. The pooled statistic.**
+- For arms A and B, Δ_s = ρ_s(A) − ρ_s(B) on set s, with `lexicon.stats2.rho` on exact tie-class codes. The deciding
+  statistic is the pair-weighted mean Δ = (2005·Δ_MEN + 770·Δ_MT) / 2775.
+- **Its interval** is a word-level bootstrap over the union of the two sets' word types (N_S forms, code-point order;
+  1,521 by the count above). Each of 10,000 resamples draws V word indices with replacement (numpy `default_rng(7)`),
+  forms m = bincount, and gives each row of each set the multiplicity m[x]·m[y]. Each set's Δ_s is then recomputed as
+  `stats2._RhoBoot` does, and pooled with the fixed weights. A set with fewer than 3 rows in a resample counts that ρ
+  as 0, as `_RhoBoot` does. The 95% interval is percentiles 2.5 and 97.5.
+- Reported beside it: the per-set word-level intervals (`ci_rho`) and the pooled bootstrap's SD.
+
+**5. Power.**
+- AC7's exploratory topology-only interval on MEN alone implies a word-level SD of about 0.024. At that SD, +0.06 is
+  confirmed about 70% of the time.
+- Scaling by √(word types) from 645 to 1,521 gives about 0.016 for the pool, which confirms +0.06 about 95% of the
+  time, and AC7's +0.02 about 25% of the time.
+- The realized SD and the realized power at +0.06, Φ(0.06/SD − 1.96), are reported.
+
+**6. Checks that must pass** (a failure stops the run with no result):
+- each of T_p, T_m, S_p and S_m is one tree rooted at entity.n.01 over all 82,115 synsets;
+- E6's certificate on T_p and on T_m decodes to its two words on every synset;
+- MEN has 2,005 rows, MT 770 covered of 771, and the pooled word types number 1,521.
+
+**7. Controls that must fail.** If any fails as required, every claim of this amendment is void.
+1. *Gold shuffled.* For each arm and each set, 20 permutations (`permute_rows(gold, 6000 + i)` on MEN,
+   `6020 + i` on MT) give |mean ρ| within the set's band: 0.0250 on MEN, 5/√(20·769) = 0.0403 on MT.
+2. *Words shuffled.* The pooled interval of F_e − F_e^sh lies above 0.
+
+**8. Decision.** δ = 0.06 is the smallest gain worth claiming: it is the gain AC7's test had 80% power for. For
+AC9 (R = p) and AC10 (R = m), with I_F the pooled interval of P_R − F_e and I_S that of P_R − S_R:
+- **refuted** if I_F or I_S lies entirely at or below 0;
+- otherwise **supported** if both lie above 0 and MT's own estimate of P_R − F_e is positive (a sign check on the
+  fresh set);
+- otherwise **bounded**, no gain of δ or more, if I_F's upper end is below δ;
+- otherwise **inconclusive**.
+- A supported claim whose I_F also ends below δ is reported as "supported, below +0.06".
+
+AC11 uses the pooled interval of P_p − P_m. **Part ahead** if it lies above 0, **member ahead** if it lies below 0,
+**inconclusive** otherwise.
+
+No correction is made for there being three claims. All are reported whatever they show.
+
+**9. Dry run.** All arms on both sets with the gold sealed: the codes, the counts and the checks of item 6. No ρ and no
+interval. It fixes code, never a threshold.
+
+**10. Prediction.**
+- **AC9: bounded is most likely, supported possible.**
+  - On the winning paths of the MEN pairs that part–whole brought closer, part links were relatively more frequent
+    than member links. That favours P_p.
+  - But a gain near AC7's +0.02 would be confirmed only about a quarter of the time. It would most often end
+    "bounded".
+- **AC10: bounded.** Member links are largely taxonomic, closer to hypernymy than to relatedness.
+- **AC11: uncertain, leaning part ahead.**
