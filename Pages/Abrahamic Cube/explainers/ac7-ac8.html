@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC7 and AC8 explained: why both came out inconclusive - Ebayednoob</title>
+    <meta name="description" content="An interactive breakdown of the Abrahamic Cube's preregistered claims AC7 (part-whole) and AC8 (topic domain): the deciding numbers, the bootstrap, the power of the test, and the mechanisms behind both verdicts.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/ac.css">
+    <script src="assets/ac78-data.js"></script>
+    <script src="assets/viz.js"></script>
+    <style>
+        .viz { background: #0b1222; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
+        .viz svg { display: block; }
+        .viz-tip { position: fixed; display: none; z-index: 50; pointer-events: none; background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 6px 9px; font: 12px Inter, sans-serif; color: #cbd5e1; max-width: 320px; }
+        .viz-tip .h { color: #f8fafc; font-weight: 600; margin-bottom: 2px; }
+        .verdict-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .vcard { border: 1px solid #334155; border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.75); }
+        .vcard h4 { margin: 0 0 6px; }
+        .vcard .row { display: flex; justify-content: space-between; gap: 8px; font: 0.82rem 'Fira Code', monospace; padding: 3px 0; border-top: 1px solid #1e293b; }
+        .vcard .row:first-of-type { border-top: 0; }
+        .yes { color: #34d399; } .no { color: #fb7185; } .mid { color: #fbbf24; }
+        .toy { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .toy button { font: 0.8rem 'Fira Code', monospace; padding: 6px 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; cursor: pointer; min-width: 74px; text-align: left; }
+        .toy button.gone { opacity: 0.35; text-decoration: line-through; }
+        .toy button.changed { border-color: #e76624; }
+        .toy b { color: #fbbf24; }
+        .words { columns: 2; font: 0.82rem 'Fira Code', monospace; }
+        .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .flow div { border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 0.9rem; }
+        @media (max-width: 720px) { .verdict-grid, .flow { grid-template-columns: 1fr; } .words { columns: 1; } }
+    </style>
+</head>
+<body data-root="../">
+<header class="hero">
+    <div class="eyebrow">BioChain AI &middot; The Abrahamic Cube &middot; Explainer</div>
+    <h1>AC7 and AC8: why both came out inconclusive</h1>
+    <p class="lede">Two preregistered tests asked whether the cube&rsquo;s second address factor helps a lexicon when it carries a relation the hypernym tree does not hold: part&ndash;whole (AC7) or topic domain (AC8). Both verdicts are <b>inconclusive</b>, for different reasons. Part&ndash;whole points the right way but is too small for this set to confirm. Topic domain barely moves the meaning and mostly reshuffles addresses. This page shows the deciding numbers, then takes the reasons apart one at a time.</p>
+    <div class="hero-actions">
+        <a class="btn btn-ghost" href="../index.html">&larr; Hub</a>
+        <a class="btn btn-primary" href="relation-trees.html">Word explorer</a>
+        <a class="btn btn-ghost" href="../PREREGISTRATION.md">Registration (Amendment 2)</a>
+        <a class="btn btn-ghost" href="../reference/results/ac/RESULTS.md">Results record</a>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="toc" aria-label="Contents">
+        <div class="toc-title">Contents</div>
+        <ol>
+            <li><a href="#verdicts">0. The verdicts</a></li>
+            <li><a href="#test">1. What was tested</a></li>
+            <li><a href="#numbers">2. The deciding numbers</a></li>
+            <li><a href="#power">3. How big an effect MEN can see</a></li>
+            <li><a href="#direction">4. Part&ndash;whole points the right way</a></li>
+            <li><a href="#halves">5. Half the distance stays</a></li>
+            <li><a href="#churn">6. Renumbering churn</a></li>
+            <li><a href="#shuffle">7. Why the shuffled tree collapses</a></li>
+            <li><a href="#relsim">8. Relatedness, not similarity</a></li>
+            <li><a href="#residue">9. A small residue of big moves</a></li>
+            <li><a href="#edges">10. Without the numbering</a></li>
+            <li><a href="#next">11. What would decide it</a></li>
+        </ol>
+    </nav>
+    <main>
+        <section class="chapter" id="verdicts">
+            <div class="chapter-num">00</div>
+            <h2>The verdicts</h2>
+            <p>Each claim had to win three comparisons on MEN&rsquo;s 2,005 noun pairs: its 95% word-level interval had to lie above zero against each one. It is refuted if any interval lies at or below zero, and inconclusive otherwise.</p>
+            <div class="verdict-grid" id="vcards"></div>
+            <div class="callout note"><span class="label">How to read this page</span><p>Sections 1&ndash;3 are the registered test and its numbers. Sections 4&ndash;10 are <b>exploratory</b>: diagnostics computed after the decisive run, to explain it. They change no verdict. Following the Lexicon&rsquo;s rule for these benchmarks, only aggregates are published. No MEN, SimLex-999 or WordSim-353 pair or rating appears here or in the data file. Examples of word pairs are WordNet pairs chosen to illustrate a mechanism, and the <a href="relation-trees.html">word explorer</a> computes them live.</p></div>
+        </section>
+
+        <section class="chapter" id="test">
+            <div class="chapter-num">01</div>
+            <h2>What was tested</h2>
+            <p>Every noun synset already has two exact addresses: its L3 word on the 6-branch tree (w5) and a sector word on the cube&rsquo;s 8-branch tree (w7). AC6 put a second <i>hypernym</i> parent into w7, and it was inconclusive. AC7 and AC8 build w7 from a relation the hypernym tree does not hold:</p>
+            <ul>
+                <li><b>T_part</b> sends each synset with a holonym (&ldquo;is a part, member or substance of&rdquo;) under its whole. 20,405 synsets move; 56% of all nouns get a new chain to the root.</li>
+                <li><b>T_dom</b> sends each synset with a topic domain under that domain (a surgical term under &ldquo;surgery&rdquo;, a musical one under &ldquo;music&rdquo;). The registered greedy rule keeps 4,092 domain links and rejects 6 that would close a cycle. 4,066 synsets change parent; the other 26 already had their domain as parent.</li>
+            </ul>
+            <p>A pair&rsquo;s score under an arm is the smallest product distance d(w5) + d(w7) over its sense pairs (Sym). Spearman&rsquo;s ρ then compares the scores with MEN&rsquo;s human relatedness ratings. Each relation arm P_R had three opponents, so the test isolates the relation itself:</p>
+            <div class="flow">
+                <div><b>F</b> &middot; L3 alone. Is the product better than the address the Lexicon already has?</div>
+                <div><b>C</b> &middot; the second factor without the relation (the first-parent tree, written the cube&rsquo;s way). Does the <i>relation</i> help, beyond adding a second tree?</div>
+                <div><b>S_R</b> &middot; the same tree with the relation&rsquo;s targets shuffled among the same synsets. Is it the relation&rsquo;s <i>content</i>, or just restructuring?</div>
+            </div>
+        </section>
+
+        <section class="chapter" id="numbers">
+            <div class="chapter-num">02</div>
+            <h2>The deciding numbers</h2>
+            <div class="lab">
+                <div class="lab-title">Explore the registered results</div>
+                <div class="pill-row" id="setPick" aria-label="Benchmark set"></div>
+                <div class="pill-row" id="cmpPick" aria-label="Comparison"></div>
+                <div class="pill-row" id="unitPick" aria-label="Bootstrap unit"></div>
+                <div class="viz" id="vizBars"></div>
+                <div class="viz" id="vizHist"></div>
+                <div class="out" id="numOut" aria-live="polite"></div>
+            </div>
+            <div class="callout plain"><span class="label">Why the word is the unit</span><p>MEN&rsquo;s 2,005 pairs are built from only 645 different words, and most words appear in several pairs. Resampling <i>pairs</i> treats them as independent and gives intervals about half as wide. Resampling <i>words</i> (the Lexicon&rsquo;s registered rule) keeps a word&rsquo;s pairs together. That is the honest unit when one word&rsquo;s senses drive many scores. Switch the unit above: part&ndash;whole against L3 alone clears zero under the row bootstrap (98% of draws above zero) but not under the word bootstrap (83%). The registration decides on words.</p></div>
+        </section>
+
+        <section class="chapter" id="power">
+            <div class="chapter-num">03</div>
+            <h2>How big an effect MEN can see</h2>
+            <p>An interval lies above zero only when the estimate is about 1.96 standard errors from zero. The word bootstrap&rsquo;s spread of each difference gives the curve below: the chance that a study like this one confirms a true difference of a given size.</p>
+            <div class="lab">
+                <div class="lab-title">Power of the registered test</div>
+                <div class="pill-row" id="powPick"></div>
+                <div class="lab-row"><label>True Δρ to try <input type="range" id="powProbe" min="-20" max="140" value="60"> <span id="powProbeV"></span></label></div>
+                <div class="viz" id="vizPow"></div>
+                <div class="out" id="powOut" aria-live="polite"></div>
+            </div>
+            <p>For part&ndash;whole against L3 alone, the observed +0.020 would be confirmed in only about 16% of samples like MEN. A true gain would need to be about +0.042 to be confirmed half the time, and about +0.059 to reach the usual 80%. <b>Inconclusive here means &ldquo;too small to see with 645 words&rdquo;, not &ldquo;no effect&rdquo;.</b></p>
+        </section>
+
+        <section class="chapter" id="direction">
+            <div class="chapter-num">04</div>
+            <h2>Part&ndash;whole points the right way <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>Against C, each arm brings some pairs closer, pushes some farther, and leaves the rest. If the relation carries real relatedness, the pairs it brings closer should be ones people rate as more related. The second chart shows each group&rsquo;s average position in MEN&rsquo;s ranking (0.5 is the middle).</p>
+            <div class="viz" id="vizMoves"></div>
+            <div class="viz" id="vizPct"></div>
+            <p>Part&ndash;whole has by far the clearest split (AC6&rsquo;s last-parent arm shows a small one). Pairs it pulls together sit at the 56th percentile of MEN&rsquo;s ratings, and pairs it pushes apart at the 46th. The shuffled part tree splits the <i>wrong</i> way (43rd against 49th) and pushes 1,315 pairs apart. Topic domain moves 844 pairs with no real split (43rd against 44th), the same as its shuffle. That is AC8&rsquo;s story in one chart: the domain tree changes many scores without changing their relation to meaning.</p>
+        </section>
+
+        <section class="chapter" id="halves">
+            <div class="chapter-num">05</div>
+            <h2>Half the distance stays <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>A pair&rsquo;s product distance is L3&rsquo;s distance plus the relation tree&rsquo;s distance. A part&ndash;whole link can shrink only the second half. And because Sym keeps the closest sense pair, a link that pulls one pair of senses together can be outweighed by another sense pair that the relation tree pulls apart.</p>
+            <div class="viz" id="vizLinks"></div>
+            <ul>
+                <li><b>oak / acorn</b>: in T_part the acorn is part of the oak (2 letters apart), so the product distance falls from 54 to 32 even though L3 still separates them by 30.</li>
+                <li><b>face / nose</b>: under the hypernym tree, the closest senses are the <i>artifact</i> ones, the face of a watch and the nose of an aircraft. Both sit under &ldquo;front&rdquo;, 4 apart. T_part moves each under its whole (watch; aircraft, then fleet, then airline), and they end up 49 apart. The body senses do come together (nose under face), but L3 keeps them 13 apart. The pair ends at 15. One relation, applied to every sense, can undo a closeness that Sym had found.</li>
+                <li><b>Member links do most of the work</b>: on the winning paths of the pairs part&ndash;whole brings closer, &ldquo;member of&rdquo; edges outnumber &ldquo;part of&rdquo; edges 563 to 348. Many member links are taxonomic (oak is a member of <i>Quercus</i>, which is a member of Fagaceae), so T_part partly rebuilds biology&rsquo;s taxonomy rather than part&ndash;whole relatedness.</li>
+            </ul>
+            <p><a href="relation-trees.html#oak/acorn/P_part">Open oak / acorn</a> &middot; <a href="relation-trees.html#face/nose/P_part">open face / nose</a> &middot; <a href="relation-trees.html#orchestra/musician/P_part">open orchestra / musician</a> in the explorer to see the chains.</p>
+        </section>
+
+        <section class="chapter" id="churn">
+            <div class="chapter-num">06</div>
+            <h2>Renumbering churn <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>The sector rule numbers a node&rsquo;s children by their position in offset order, and writes each position in base 7. Move one child away and every later sibling&rsquo;s number shifts, and with it the address of everything beneath those siblings, though none of them moved. Letter distance reads shared leading digits as closeness, so a shifted number can make two untouched synsets look nearer or farther.</p>
+            <div class="lab">
+                <div class="lab-title">Try it: a family of 12 children, written in base 7</div>
+                <p>Each child takes two base-7 letters (12 &gt; 7). Click a child to move it to another parent; the siblings&rsquo; numbers are recomputed, and those that changed are outlined. The bold digit is the leading letter, the one that groups siblings.</p>
+                <div class="toy" id="toy"></div>
+                <div class="out" id="toyOut" aria-live="polite"></div>
+            </div>
+            <div class="viz" id="vizChurn"></div>
+            <p>In T_dom only 4,066 synsets change parent, yet 55,380 synsets keep their chain to the root and still get a new address. Only 1,977 nouns are untouched. 261 of the 844 MEN pairs whose score changes under the domain arm change <i>only</i> this way. Part&ndash;whole moves far more synsets, so most of its changes are real moves: only 45 of its 1,403 changed pairs are pure renumbering. That is the second half of AC8&rsquo;s story. A large share of what the domain tree does to MEN is numbering noise, not meaning.</p>
+        </section>
+
+        <section class="chapter" id="shuffle">
+            <div class="chapter-num">07</div>
+            <h2>Why the shuffled tree collapses <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>The third comparison is the only one AC7 won, and it won by a wide margin: +0.19 [0.13, 0.27]. The reason is visible in the trees&rsquo; shapes. A random &ldquo;whole&rdquo; stacks unrelated synsets into long chains: the shuffled part tree has a mean depth of 15 (max 51) and sector words of 25 letters on average (max 75). Distances become long and arbitrary, and ρ falls to 0.23. The real part tree stays close to the hypernym tree&rsquo;s shape: mean depth 11, words of 19 letters.</p>
+            <div class="table-wrap"><table id="shapeTable"><thead><tr><th>Tree</th><th>Mean depth</th><th>Max depth</th><th>Mean word (letters)</th><th>Longest word</th></tr></thead><tbody></tbody></table></div>
+            <p>So &ldquo;P_part beats S_part&rdquo; shows that the relation&rsquo;s content is far from random. It does not show that it beats hypernymy. The other two comparisons ask that, and there the gain is small.</p>
+        </section>
+
+        <section class="chapter" id="relsim">
+            <div class="chapter-num">08</div>
+            <h2>Relatedness, not similarity <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>Each tree&rsquo;s own distance, read alone, on the three sets. MEN and WordSim-353 (relatedness) reward knowing that a petal belongs to a flower. SimLex-999 (similarity) penalizes it, because a petal is not <i>like</i> a flower.</p>
+            <div class="pill-row" id="relPick"></div>
+            <div class="viz" id="vizAlone"></div>
+            <p>On MEN the part tree read alone is the best single tree measured (ρ 0.427, against 0.403 for L3 alone). On SimLex it is the worst real tree (0.515 against 0.590). The registered prediction was that neither arm would beat L3 on SimLex, and neither does. On WordSim-353&rsquo;s 245 pairs every tree is near zero, and the domain tree is highest (0.109). With so few pairs every interval there is wide, so it is reported only.</p>
+        </section>
+
+        <section class="chapter" id="residue">
+            <div class="chapter-num">09</div>
+            <h2>A small residue of big moves <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>Remove one word&rsquo;s pairs and recompute ρ(P_R) − ρ(F): the change is that word&rsquo;s influence on the result. For part&ndash;whole the net gain is +0.020, but the positive influences alone add up to +0.147, and the negative ones cancel most of it. The ten most helpful words carry 153% of the net. The result is a residue of many large movements in both directions, which is why resampling words moves it so much.</p>
+            <div class="pill-row" id="inflPick"></div>
+            <div class="viz" id="vizInfl"></div>
+            <div class="words" id="inflWords"></div>
+        </section>
+
+        <section class="chapter" id="edges">
+            <div class="chapter-num">10</div>
+            <h2>Without the numbering <span class="tag t-INTERPRETIVE">exploratory</span></h2>
+            <p>If renumbering were hiding a real effect, measuring distance by the tree&rsquo;s topology (edges between synsets, which numbering cannot change) would reveal it. It does not.</p>
+            <div class="table-wrap"><table id="edgeTable"><thead><tr><th>Set</th><th>Comparison (edges)</th><th>Δρ</th><th>95% word interval</th></tr></thead><tbody></tbody></table></div>
+            <p>Edge distance tracks MEN slightly <i>worse</i> overall (L3 alone falls from 0.403 to 0.383). Offset order is not random, so sibling numbers carry a little meaning of their own. Part&ndash;whole&rsquo;s gain stays small and uncertain (+0.013). The churn adds noise, but the effect it might have hidden is not there to find at this size. One exploratory interval does clear zero: on SimLex, topic domain makes similarity <i>worse</i> (−0.034).</p>
+        </section>
+
+        <section class="chapter" id="next">
+            <div class="chapter-num">11</div>
+            <h2>What would decide it</h2>
+            <ul>
+                <li><b>AC7 needs a bigger or sharper test.</b> At MEN&rsquo;s size, a gain of about +0.06 is needed for 80% power. The observed +0.02 would need roughly nine times as many independent words to reach that, or a set built to probe part&ndash;whole pairs directly.</li>
+                <li><b>Split the relation.</b> &ldquo;Member of&rdquo; links do most of the moving and are often taxonomic. A registered follow-up could test part (<code>#p</code>) alone against member (<code>#m</code>) alone.</li>
+                <li><b>Separate address from geometry.</b> Sector words are exact addresses, but letter distance mixes the tree with its numbering. A distance on the tree itself, or children ordered by meaning, would remove the churn that dominates AC8.</li>
+                <li><b>Topic domain is not promising for general vocabulary.</b> It moves mostly technical synsets, its moves do not line up with ratings, and it lowered SimLex similarity in the exploratory check.</li>
+            </ul>
+            <p>Any of these would be registered, as an amendment, before any code that tests it.</p>
+        </section>
+    </main>
+</div>
+<footer>The Abrahamic Cube &middot; <a href="../index.html">hub</a> &middot; <a href="relation-trees.html">word explorer</a> &middot; aggregates from <code>reference/explain_ac78.py</code> (exploratory) and <code>reference/run_ac.py ac78</code> (registered)</footer>
+<script>
+(function () {
+    'use strict';
+    const X = window.AC78, V = window.VIZ;
+    if (!X || !V) return;
+    const $ = id => document.getElementById(id);
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const ARM = { P_part: 'P_part · part–whole', P_dom: 'P_dom · topic domain', F: 'F · L3 alone', C: 'C · no relation', S_part: 'S_part · part shuffled', S_dom: 'S_dom · domain shuffled', P_last: 'P_last · AC6 arm', F_shuffled: 'F shuffled (control)' };
+    const CMP = { 'P_part-F': 'AC7 vs L3 alone', 'P_part-C': 'AC7 vs no relation', 'P_part-S_part': 'AC7 vs shuffled', 'P_dom-F': 'AC8 vs L3 alone', 'P_dom-C': 'AC8 vs no relation', 'P_dom-S_dom': 'AC8 vs shuffled' };
+    const verdictCls = v => (v === 'supported' ? 'yes' : v === 'refuted' ? 'no' : 'mid');
+    // ---------------------------------------------------------------- verdict cards
+    [['AC7', 'part', 'Part–whole as the second relation'], ['AC8', 'dom', 'Topic domain as the second relation']].forEach(([id, rel, title]) => {
+        const c = make('div', 'vcard');
+        const h = make('h4'); h.appendChild(make('span', '', `${id} · ${title} · `)); h.appendChild(make('span', verdictCls(X.verdicts[id]), X.verdicts[id])); c.appendChild(h);
+        ['F', 'C', 'S_' + rel].forEach(o => {
+            const k = `P_${rel}-${o}`, iv = X.registered.MEN.intervals[k];
+            const r = make('div', 'row');
+            r.appendChild(make('span', '', CMP[k]));
+            r.appendChild(make('span', iv.lo > 0 ? 'yes' : iv.hi <= 0 ? 'no' : 'mid', `${V.fmt(iv.est)} [${V.fmt(iv.lo)}, ${V.fmt(iv.hi)}]`));
+            c.appendChild(r);
+        });
+        $('vcards').appendChild(c);
+    });
+    // ---------------------------------------------------------------- section 2: the numbers
+    const S = { set: 'MEN', cmp: 'P_part-F', unit: 'word' };
+    function chips(host, opts, key, onPick) {
+        host.textContent = '';
+        opts.forEach(([v, label]) => { const b = make('button', 'chip' + (S[key] === v ? ' on' : ''), label); b.type = 'button'; b.addEventListener('click', () => { S[key] = v; chips(host, opts, key, onPick); onPick(); }); host.appendChild(b); });
+    }
+    function renderNumbers() {
+        const R = X.registered[S.set];
+        const [A, B] = S.cmp.split('-');
+        const order = ['P_part', 'P_dom', 'P_last', 'C', 'F', 'S_dom', 'S_part', 'F_shuffled'];
+        V.bars($('vizBars'), order.map(k => ({ label: ARM[k], value: R.rho[k], hi: k === A || k === B, color: k === A ? V.COL.blue : V.COL.aqua })),
+            { label: `Spearman rho of every arm on ${S.set}`, ticks: [0, 0.2, 0.4, 0.6], min: Math.min(-0.1, ...Object.values(R.rho)), max: 0.65 });
+        const iv = R.intervals[S.cmp], out = $('numOut');
+        out.textContent = '';
+        const line = (k, v) => { const d = make('div'); d.appendChild(make('span', 'k', k + ' ')); d.appendChild(make('span', '', v)); out.appendChild(d); };
+        line(`${S.set} · ${CMP[S.cmp]}`, `Δρ = ρ(${A}) − ρ(${B}) = ${V.fmt(iv.est, 4)}`);
+        line('95% word-level interval', `[${V.fmt(iv.lo, 4)}, ${V.fmt(iv.hi, 4)}] ${iv.lo > 0 ? '— above zero' : iv.hi <= 0 ? '— at or below zero' : '— spans zero'}`);
+        line('95% row-level interval (reported)', `[${V.fmt(iv.rows_lo, 4)}, ${V.fmt(iv.rows_hi, 4)}]`);
+        line('Deciding?', S.set === 'MEN' ? 'yes: MEN decides AC7 and AC8' : 'no: reported only');
+        const host = $('vizHist');
+        if (S.set === 'MEN') {
+            const b = X.bootstrap[S.cmp][S.unit];
+            V.histogram(host, b.hist, { est: iv.est, ci: S.unit === 'word' ? [iv.lo, iv.hi] : [iv.rows_lo, iv.rows_hi], label: `bootstrap distribution of ${CMP[S.cmp]} (${S.unit} unit)` });
+            line(`${S.unit} bootstrap`, `SD ${b.sd.toFixed(4)}; ${Math.round(b.share_above_0 * 100)}% of 10,000 resamples above zero`);
+        } else {
+            host.textContent = '';
+            host.appendChild(make('p', '', 'Bootstrap histograms are drawn for MEN, the deciding set. For SimLex-999 and WordSim-353 the registered run recorded the intervals only.'));
+        }
+    }
+    chips($('setPick'), [['MEN', 'MEN (deciding)'], ['SL', 'SimLex-999 (reported)'], ['WSR', 'WordSim-353 rel. (reported)']], 'set', renderNumbers);
+    chips($('cmpPick'), Object.entries(CMP), 'cmp', renderNumbers);
+    chips($('unitPick'), [['word', 'word bootstrap (registered)'], ['row', 'row bootstrap (reported)']], 'unit', renderNumbers);
+    renderNumbers();
+    // ---------------------------------------------------------------- section 3: power
+    const P = { cmp: 'P_part-F' };
+    function renderPower() {
+        const b = X.bootstrap[P.cmp].word, est = X.registered.MEN.intervals[P.cmp].est, probe = Number($('powProbe').value) / 1000;
+        $('powProbeV').textContent = V.fmt(probe);
+        V.power($('vizPow'), b.sd, est, { probe, label: `power of the word-level test for ${CMP[P.cmp]}` });
+        const out = $('powOut'); out.textContent = '';
+        const add = (k, v) => { const d = make('div'); d.appendChild(make('span', 'k', k + ' ')); d.appendChild(make('span', '', v)); out.appendChild(d); };
+        add(CMP[P.cmp], `word-bootstrap SD ${b.sd.toFixed(4)}`);
+        add('confirmed half the time at', `Δρ ≈ ${V.fmt(1.96 * b.sd)}`);
+        add('confirmed 80% of the time at', `Δρ ≈ ${V.fmt(2.8 * b.sd)}`);
+    }
+    const pp = $('powPick');
+    Object.entries(CMP).forEach(([k, label]) => { const btn = make('button', 'chip' + (k === P.cmp ? ' on' : ''), label); btn.type = 'button'; btn.addEventListener('click', () => { P.cmp = k; [...pp.children].forEach(c => c.classList.toggle('on', c === btn)); renderPower(); }); pp.appendChild(btn); });
+    $('powProbe').addEventListener('input', renderPower);
+    renderPower();
+    // ---------------------------------------------------------------- section 4: moves
+    const mv = X.moves_against_C, armsMv = ['P_part', 'S_part', 'P_dom', 'S_dom', 'P_last'];
+    V.stacked($('vizMoves'), armsMv.map(k => ({ label: ARM[k], parts: { closer: mv[k].closer, unchanged: mv[k].unchanged, farther: mv[k].farther } })),
+        [{ key: 'closer', label: 'brought closer', color: V.COL.blue }, { key: 'unchanged', label: 'unchanged', color: V.COL.muted }, { key: 'farther', label: 'pushed farther', color: V.COL.orange }],
+        { label: 'MEN pairs each arm moves against C' });
+    V.dots($('vizPct'), armsMv.map(k => ({ label: ARM[k], hi: k === 'P_part', dots: [{ key: 'closer', value: mv[k].gold_percentile_closer }, { key: 'farther', value: mv[k].gold_percentile_farther }] })),
+        [{ key: 'closer', label: 'pairs brought closer', color: V.COL.blue }, { key: 'farther', label: 'pairs pushed farther', color: V.COL.orange }],
+        { min: 0.38, max: 0.62, ticks: [0.4, 0.45, 0.5, 0.55, 0.6], ref: 0.5, refLabel: 'middle of MEN', valFmt: v => `${(v * 100).toFixed(1)}th percentile of MEN's ratings`, tickFmt: t => `${Math.round(t * 100)}%`, label: 'average MEN percentile of moved pairs' });
+    // ---------------------------------------------------------------- section 5: link types
+    const lk = X.link_on_winning_path;
+    const linkRows = [['part', 'closer', 'part–whole, closer'], ['part', 'farther', 'part–whole, farther'], ['dom', 'closer', 'domain, closer'], ['dom', 'farther', 'domain, farther']]
+        .map(([r, side, label]) => ({ label, parts: lk[r][side].edge_types_on_winning_paths }));
+    V.stacked($('vizLinks'), linkRows, [{ key: '#m', label: 'member of', color: V.COL.blue }, { key: '#p', label: 'part of', color: V.COL.orange }, { key: '#s', label: 'substance of', color: V.COL.aqua }, { key: ';c', label: 'topic', color: V.COL.yellow }, { key: '@', label: 'hypernym', color: V.COL.muted }],
+        { percent: true, label: 'edge types on the winning sense paths of moved MEN pairs' });
+    // ---------------------------------------------------------------- section 6: churn (chart and toy)
+    const ch = X.address_churn;
+    V.stacked($('vizChurn'), [['part', 'T_part'], ['S_part', 'T_part shuffled'], ['dom', 'T_dom'], ['S_dom', 'T_dom shuffled']].map(([k, label]) => ({ label, parts: { moved: ch[k].synsets_chain_changed, renum: ch[k].synsets_renumbered_only, same: ch[k].synsets_untouched } })),
+        [{ key: 'moved', label: 'chain changed', color: V.COL.blue }, { key: 'renum', label: 'renumbered only', color: V.COL.orange }, { key: 'same', label: 'untouched', color: V.COL.muted }],
+        { label: 'what each tree does to the 82,115 noun addresses' });
+    const NAMES = ['acorn', 'bark', 'branch', 'bud', 'cone', 'leaf', 'needle', 'resin', 'root', 'sap', 'stem', 'twig'];
+    const gone = new Set();
+    let before = null;
+    function code(k, c) { const m = Math.max(1, Math.ceil(Math.log(c) / Math.log(7) - 1e-12)); const d = []; let x = k; for (let t = 0; t < m; t++) { d.unshift(x % 7); x = Math.floor(x / 7); } return d; }
+    function renderToy() {
+        const stay = NAMES.filter(n => !gone.has(n)), now = {};
+        stay.forEach((n, k) => { now[n] = code(k, stay.length).join(''); });
+        const host = $('toy'); host.textContent = '';
+        NAMES.forEach(n => {
+            const b = make('button', gone.has(n) ? 'gone' : (before && before[n] && before[n] !== now[n] ? 'changed' : '')); b.type = 'button';
+            if (gone.has(n)) b.textContent = `${n} · moved`;
+            else { b.appendChild(make('b', '', now[n][0])); b.appendChild(document.createTextNode((now[n].slice(1) || '') + ` · ${n}`)); }
+            b.addEventListener('click', () => { before = now; if (gone.has(n)) gone.delete(n); else gone.add(n); renderToy(); });
+            host.appendChild(b);
+        });
+        const changed = before ? stay.filter(n => before[n] && before[n] !== now[n]).length : 0;
+        const out = $('toyOut'); out.textContent = '';
+        const d = make('div'); d.textContent = before ? `${changed} sibling${changed === 1 ? '' : 's'} got a new number, and every synset below them a new address, though none of them moved.` : 'Siblings with the same bold digit share a leading letter, so letter distance reads them as closer.';
+        out.appendChild(d);
+    }
+    renderToy();
+    // ---------------------------------------------------------------- section 7: shapes
+    const tb = document.querySelector('#shapeTable tbody');
+    Object.entries(X.tree_shape).forEach(([name, s]) => { const tr = make('tr'); [name, s.mean_depth.toFixed(2), s.max_depth, s.mean_sector_word_letters.toFixed(1), s.max_sector_word_letters].forEach((v, i) => tr.appendChild(make('td', i ? 'num' : '', String(v)))); tb.appendChild(tr); });
+    // ---------------------------------------------------------------- section 8: each tree alone
+    const R8 = { set: 'MEN' };
+    function renderAlone() {
+        const A = X.factor_alone_rho[R8.set];
+        V.dots($('vizAlone'), Object.keys(A).map(k => ({ label: k, hi: k === 'd7 part' || k === 'd7 domain', dots: [{ key: 'rho', value: A[k] }] })),
+            [{ key: 'rho', label: 'ρ', color: V.COL.blue }], { min: -0.1, max: 0.65, ticks: [0, 0.2, 0.4, 0.6], ref: 0, label: `each tree's distance alone on ${R8.set}` });
+    }
+    const rp = $('relPick');
+    [['MEN', 'MEN · relatedness'], ['SL', 'SimLex-999 · similarity'], ['WSR', 'WordSim-353 · relatedness']].forEach(([k, label]) => { const btn = make('button', 'chip' + (k === R8.set ? ' on' : ''), label); btn.type = 'button'; btn.addEventListener('click', () => { R8.set = k; [...rp.children].forEach(c => c.classList.toggle('on', c === btn)); renderAlone(); }); rp.appendChild(btn); });
+    renderAlone();
+    // ---------------------------------------------------------------- section 9: influence
+    const I9 = { rel: 'part' };
+    function renderInfl() {
+        const I = X.influence_P_minus_F[I9.rel];
+        V.histogram($('vizInfl'), I.hist, { est: 0, label: `influence of each of the ${I.word_types} MEN word types on ρ(P_${I9.rel}) − ρ(F)`, xlabel: 'influence on Δρ', color: V.COL.blue });
+        const host = $('inflWords'); host.textContent = '';
+        host.appendChild(make('div', 'k', `net Δρ ${V.fmt(I.delta_rho_full, 4)}; positive influences add to ${V.fmt(I.sum_of_positive_influences, 3)}; the top ten carry ${V.fmt(I.top10_sum, 4)}`));
+        host.appendChild(make('div', '', 'Most helpful words:'));
+        I.most_positive.forEach(w => host.appendChild(make('div', '', `${w.word} ${V.fmt(w.influence, 4)} (${w.pair_count} pairs)`)));
+        host.appendChild(make('div', '', 'Most harmful words:'));
+        I.most_negative.forEach(w => host.appendChild(make('div', '', `${w.word} ${V.fmt(w.influence, 4)} (${w.pair_count} pairs)`)));
+    }
+    const ip = $('inflPick');
+    [['part', 'AC7 · part–whole'], ['dom', 'AC8 · topic domain']].forEach(([k, label]) => { const btn = make('button', 'chip' + (k === I9.rel ? ' on' : ''), label); btn.type = 'button'; btn.addEventListener('click', () => { I9.rel = k; [...ip.children].forEach(c => c.classList.toggle('on', c === btn)); renderInfl(); }); ip.appendChild(btn); });
+    renderInfl();
+    // ---------------------------------------------------------------- section 10: edges
+    const et = document.querySelector('#edgeTable tbody');
+    ['MEN', 'SL', 'WSR'].forEach(s => Object.entries(X.edge_metric[s].intervals).forEach(([k, iv]) => {
+        const tr = make('tr');
+        [s, k.replace(/_edge/g, ''), V.fmt(iv.est, 4), `[${V.fmt(iv.lo, 4)}, ${V.fmt(iv.hi, 4)}]`].forEach((v, i) => tr.appendChild(make('td', i > 1 ? 'num' : '', v)));
+        et.appendChild(tr);
+    }));
+})();
+</script>
+<!-- page-chrome:start -->
+<script type="module" src="../../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube hub&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The section, the finding, the claims ledger and the roadmap&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../scripture/index.html&quot;,&quot;label&quot;:&quot;The Canon Hub&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 85 books of four canons on the cube's two trees&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../scripture/septuagint/index.html&quot;,&quot;label&quot;:&quot;Two Septuagints&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;623,693 words and the 420,000 budget, switch by switch&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../engine.html&quot;,&quot;label&quot;:&quot;The engine: 2D, 3D, 4D&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Square, cube and tesseract, the chiral inversion and the ledger&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../mathematics.html&quot;,&quot;label&quot;:&quot;The mathematics&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The architecture document with each claim checked&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../analysis.html&quot;,&quot;label&quot;:&quot;The analysis&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The cube as the centroid engine: two trees, a contained system, lexicons&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;ac7-ac8.html&quot;,&quot;label&quot;:&quot;AC7 and AC8 explained&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Why part-whole and topic domain came out inconclusive&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;relation-trees.html&quot;,&quot;label&quot;:&quot;The four trees, word by word&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Any two nouns: distances, chains and renumbering&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;}]},{&quot;label&quot;:&quot;Elsewhere&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../../Fractal%20Processing/Geometric%20Engine%20of%20Time/Geometric%20Engine%20of%20Time%20Interactive%20Explainer.html&quot;,&quot;label&quot;:&quot;Geometric Engine of Time&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The five tiers and six channels&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Geometric%20Calculator/Zero%20Point%20Calculations/zero_point_tri_engine.html&quot;,&quot;label&quot;:&quot;Zero-Point Tri-Engine&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;note&quot;:&quot;The same eight-step clock 1 + i&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The orbital core's home&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree the cube's six channels generate&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Onloads at k = 2, offloads at k = 6&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Exact WordNet addresses on the norm-5 tree&quot;,&quot;section&quot;:&quot;Built on&quot;}]}]"></script>
+<!-- page-chrome:end -->
+</body>
+</html>

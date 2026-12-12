@@ -5,6 +5,7 @@
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac4 [--dry]
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac5 [--dry]
     python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac6 [--dry]
+    python3 -B -I "Pages/Abrahamic Cube/reference/run_ac.py" ac78 [--dry]     AC7 and AC8 (Amendment 2; the dry run keeps the gold sealed)
 
 --dry runs the registered dry run (the verb forest; q = 5; MEN) and writes results/ac/dry/<claim>.json: it fixes code,
 never a threshold, and decides nothing. Every run prints its console and records its own SHA-256 inputs.
@@ -683,6 +684,242 @@ def run_ac6(dry):
     return out
 
 
+# ================================================================ AC7 and AC8 (Amendment 2)
+REL = {'part': ('#p', '#m', '#s'), 'dom': (';c',)}
+SHUFFLE_SEED = {'part': 6200, 'dom': 6300}
+
+
+def rel_targets(m, syms):
+    """{offset: first target (data-line order) among the synset's pointers in syms that point to a noun}."""
+    out = {}
+    for o, syn in m.items():
+        for sy, t, pos in syn.ptrs:
+            if sy in syms and pos == 'n' and t in m:
+                out[o] = t
+                break
+    return out
+
+
+def greedy_tree(m, first_parent, targets):
+    """Amendment 2, item 1: from T_first, in offset order, a synset with a target d takes d as its parent unless it is
+    d or an ancestor of d in the tree as it stands. Returns (parent, kids, roots, kept, rejected)."""
+    par = dict(first_parent)
+    kept = rejected = 0
+    for o in sorted(targets):
+        d = targets[o]
+        x, anc = d, False
+        while x is not None:
+            if x == o:
+                anc = True
+                break
+            x = par[x]
+        if anc:
+            rejected += 1
+        else:
+            par[o] = d
+            kept += 1
+    kids, roots = {}, []
+    for o, p in par.items():
+        if p is None:
+            roots.append(o)
+        else:
+            kids.setdefault(p, []).append(o)
+    for lst in kids.values():
+        lst.sort()
+    roots.sort()
+    return par, kids, roots, kept, rejected
+
+
+def shuffled_targets(targets, seed):
+    """Amendment 2, item 2: the k-th R-bearing synset in offset order takes the target of the pi(k)-th."""
+    keys = sorted(targets)
+    pi = Rng(seed).shuffle(list(range(len(keys))))
+    return {keys[k]: targets[keys[pi[k]]] for k in range(len(keys))}
+
+
+def relation_setup():
+    """The nouns, the base words and every tree and word list AC7 and AC8 use, with the item 5 tree checks."""
+    wn, m, F, L, w5, w7, w7f = setup(False)
+    first = F[0]
+    trees_ = {}
+    for rel, syms in REL.items():
+        tg = rel_targets(m, syms)
+        for name, tgt in ((rel, tg), ('S_' + rel, shuffled_targets(tg, SHUFFLE_SEED[rel]))):
+            par, kids, roots, kept, rej = greedy_tree(m, first, tgt)
+            if roots != [W.ENTITY]:
+                raise SystemExit(f'check failed: {name} has roots {roots[:3]}')
+            words = trees.words7(par, kids, roots, LA.NOUN_ROOT, virtual=False)   # raises if any synset is unreachable
+            trees_[name] = {'parent': par, 'kids': kids, 'words': words, 'kept': kept, 'rejected': rej,
+                            'with_relation': len(tgt),
+                            'chain_differs': None}
+    return wn, m, F, L, w5, w7, w7f, trees_
+
+
+def certificate_check(w5, w7R, offs):
+    bad = []
+    for o in offs:
+        g = certs.gamma57(w5[o], w7R[o])
+        try:
+            if certs.decode(g) != (w5[o], w7R[o]):
+                bad.append(o)
+        except Q.PeelError as e:
+            bad.append(f'{o}: {e}')
+    return bad
+
+
+def relation_arms(w5, w7, w7f, trees_, rng_seed=6100):
+    D = trees.letter_distance
+    offs = sorted(w5)
+    pi = Rng(rng_seed).shuffle(list(range(len(offs))))
+    w5_sh = {offs[k]: w5[offs[pi[k]]] for k in range(len(offs))}
+    wp, wd = trees_['part']['words'], trees_['dom']['words']
+    sp, sd = trees_['S_part']['words'], trees_['S_dom']['words']
+    return {
+        'P_part': lambda x, y: D(w5[x], w5[y]) + D(wp[x], wp[y]),
+        'P_dom': lambda x, y: D(w5[x], w5[y]) + D(wd[x], wd[y]),
+        'F': lambda x, y: D(w5[x], w5[y]),
+        'C': lambda x, y: D(w5[x], w5[y]) + D(w7f[x], w7f[y]),
+        'S_part': lambda x, y: D(w5[x], w5[y]) + D(sp[x], sp[y]),
+        'S_dom': lambda x, y: D(w5[x], w5[y]) + D(sd[x], sd[y]),
+        'P_last': lambda x, y: D(w5[x], w5[y]) + D(w7[x], w7[y]),
+        'F_shuffled': lambda x, y: D(w5_sh[x], w5_sh[y]),
+    }
+
+
+def relation_rows(wn, which):
+    from lexicon import senses as LS
+    from lexicon import stage2data as S2
+    U = LS.universe_full(wn)
+    store = S2.default_store()
+    if which == 'MEN':
+        rows = [(r, a, b) for r, a, ta, b, tb in S2.men_words(store) if ta == '-n' and tb == '-n']
+    elif which == 'SL':
+        rows = [(r, a, b) for r, a, b, pos in S2.simlex_words(store) if pos == 'N']
+    else:
+        rows = [(r, a, b) for r, a, b in S2.ws353_words('ws353-rel', store)]
+    total = len(rows)
+    rows = [(r, a, b) for r, a, b in rows if LS.covered(a, b, U, wn)]
+    return rows, total, U
+
+
+def score_rows(rows, U, wn, arms):
+    from lexicon import senses as LS
+    scores = {k: [] for k in arms}
+    for r, a, b in rows:
+        sa, sb = LS.senses(a, U, wn), LS.senses(b, U, wn)
+        for k, f in arms.items():
+            scores[k].append(max(-f(x, y) for x in sa for y in sb))
+    return scores
+
+
+def relation_gold(which, rows):
+    from lexicon import stage2data as S2
+    store = S2.default_store()
+    S2.open_gold()
+    try:
+        g = dict(S2.men_gold(store) if which == 'MEN' else S2.simlex_gold(store) if which == 'SL' else S2.ws353_gold('ws353-rel', store))
+    finally:
+        S2.close_gold()
+    return [g[r] for r, _, _ in rows]
+
+
+def run_ac78(dry):
+    from lexicon import senses as LS
+    from lexicon import stats2 as ST
+    t0 = time.time()
+    wn, m, F, L, w5, w7, w7f, T = relation_setup()
+    offs = sorted(m)
+    out = {'claim': 'AC7+AC8', 'dry': dry, 'n_synsets': len(offs)}
+    # item 5: the certificates on T_part and T_dom
+    cert = {rel: certificate_check(w5, T[rel]['words'], offs) for rel in ('part', 'dom')}
+    if any(cert.values()):
+        raise SystemExit(f'check failed: certificates {[(k, v[:3]) for k, v in cert.items()]}')
+    first = F[0]
+
+    def chain(par, o):
+        c = []
+        while o is not None:
+            c.append(o)
+            o = par[o]
+        return tuple(c)
+    out['trees'] = {}
+    for name, t in T.items():
+        kids = Counter(p for p in t['parent'].values() if p is not None)
+        out['trees'][name] = {'with_relation': t['with_relation'], 'kept': t['kept'], 'rejected': t['rejected'],
+                              'chain_differs_from_T_first': sum(1 for o in offs if chain(t['parent'], o) != chain(first, o)),
+                              'nodes_over_5_children': sum(1 for c in kids.values() if c > 5), 'max_children': max(kids.values()),
+                              'longest_w7': max(len(w) for w in t['words'].values()),
+                              'words_sha256': LA.words_sha256(t['words'])}
+    out['certificates_decode_on_every_synset'] = {'part': True, 'dom': True}
+    arms = relation_arms(w5, w7, w7f, T)
+    sets = {}
+    for which in ('MEN', 'SL', 'WSR'):
+        rows, total, U = relation_rows(wn, which)
+        sc = score_rows(rows, U, wn, arms)
+        sets[which] = (rows, total, sc)
+    nmen = len(sets['MEN'][0])
+    if nmen != 2005:
+        raise SystemExit(f'check failed: MEN count {nmen}')
+    out['counts'] = {k: {'rows': len(v[0]), 'file_rows': v[1]} for k, v in sets.items()}
+    men_sc = sets['MEN'][2]
+    out['men_changed_against_C'] = {k: sum(1 for a, c in zip(men_sc[k], men_sc['C']) if a != c) for k in ('P_part', 'P_dom', 'S_part', 'S_dom', 'P_last')}
+    out['men_changed_against_shuffled'] = {rel: sum(1 for a, c in zip(men_sc['P_' + rel], men_sc['S_' + rel]) if a != c) for rel in ('part', 'dom')}
+    out['codes_sha256'] = {k: sha(','.join(map(str, v))) for k, v in men_sc.items()}
+    if dry:
+        out['verdict'] = 'dry run: gold sealed, no rho, no interval'
+        out['seconds'] = round(time.time() - t0, 1)
+        print(json.dumps(out, indent=1))
+        write('ac7-ac8', out, True)
+        return out
+    # pass 2: the gold
+    res_sets = {}
+    for which, (rows, total, sc) in sets.items():
+        gold = relation_gold(which, rows)
+        codes = {k: ST.exact_codes(v) for k, v in sc.items()}
+        pairs = [(LS.N_S(a), LS.N_S(b)) for _, a, b in rows]
+        rho = {k: ST.rho(codes[k], gold) for k in sc}
+        entry = {'n': len(rows), 'rho': {k: round(float(v), 6) for k, v in rho.items()}, 'intervals': {}}
+        comps = {'P_part-F': ('P_part', 'F'), 'P_part-C': ('P_part', 'C'), 'P_part-S_part': ('P_part', 'S_part'),
+                 'P_dom-F': ('P_dom', 'F'), 'P_dom-C': ('P_dom', 'C'), 'P_dom-S_dom': ('P_dom', 'S_dom'),
+                 'F-F_shuffled': ('F', 'F_shuffled')}
+        for name, (A, Bn) in comps.items():
+            info = {}
+            ci = ST.ci_rho(codes[A], codes[Bn], gold, pairs, info=info)
+            cr = ST.ci_rho_rows(codes[A], codes[Bn], gold)
+            entry['intervals'][name] = {'est': round(ci[0], 6), 'lo': round(ci[1], 6), 'hi': round(ci[2], 6),
+                                        'rows_lo': round(cr[1], 6), 'rows_hi': round(cr[2], 6), 'V': info.get('V')}
+        if which == 'MEN':
+            band = {}
+            for k in ('P_part', 'P_dom', 'F', 'C', 'S_part', 'S_dom', 'P_last'):
+                rr = [float(ST.rho(codes[k], ST.permute_rows(gold, 6000 + i))) for i in range(20)]
+                band[k] = {'mean': round(math.fsum(rr) / 20, 6), 'holds': ST.gold_band_holds(rr, len(rows))}
+            entry['control_1_gold_shuffled'] = {'band': round(ST.gold_band(len(rows)), 6), 'arms': band}
+            entry['control_2_words_shuffled'] = {'lies_above_0': entry['intervals']['F-F_shuffled']['lo'] > 0}
+        res_sets[which] = entry
+    out['sets'] = res_sets
+    men = res_sets['MEN']
+    void = not (all(b['holds'] for b in men['control_1_gold_shuffled']['arms'].values()) and men['control_2_words_shuffled']['lies_above_0'])
+    verdicts = {}
+    for claim, rel in (('AC7', 'part'), ('AC8', 'dom')):
+        ivs = [men['intervals'][f'P_{rel}-F'], men['intervals'][f'P_{rel}-C'], men['intervals'][f'P_{rel}-S_{rel}']]
+        if void:
+            v = 'void'
+        elif all(x['lo'] > 0 for x in ivs):
+            v = 'supported'
+        elif any(x['hi'] <= 0 for x in ivs):
+            v = 'refuted'
+        else:
+            v = 'inconclusive'
+        verdicts[claim] = v
+    out['verdicts'] = verdicts
+    out['seconds'] = round(time.time() - t0, 1)
+    print(json.dumps({'verdicts': verdicts, 'MEN_rho': men['rho'], 'MEN_intervals': men['intervals'],
+                      'controls': [men['control_1_gold_shuffled'], men['control_2_words_shuffled']],
+                      'SL_rho': res_sets['SL']['rho'], 'WSR_rho': res_sets['WSR']['rho'], 'counts': out['counts']}, indent=1))
+    write('ac7-ac8', out, False)
+    return out
+
+
 def parent_by_prefix(table, w):
     for k in range(len(w) - 1, 0, -1):
         o = table.get(w[:k])
@@ -698,12 +935,13 @@ def main_check(claims):
     if not W.available():
         print(f'skipped: no WordNet archive at {W.ZIP_PATH} (Pages/Hyperbolic Lexicon/reference/golden/make_wordnet_v1.cjs)')
         return 2
-    if 'ac6' in claims and not S2.available(S2.default_store()) and not all(
-            os.path.isfile(os.path.join(S2.STAGE2, n)) for n in ('simlex/SimLex-999.txt', 'men/MEN_dataset_lemma_form_full')):
-        print('skipped: SimLex-999 or MEN is not in the Stage-2 cache (make_stage2_v1.py --check with their pins)')
+    if ('ac6' in claims or 'ac78' in claims) and not S2.available(S2.default_store()) and not all(
+            os.path.isfile(os.path.join(S2.STAGE2, n)) for n in ('simlex/SimLex-999.txt', 'men/MEN_dataset_lemma_form_full')
+            + (('ws353-rel/wordsim_relatedness_goldstandard.txt',) if 'ac78' in claims else ())):
+        print('skipped: SimLex-999, MEN or WordSim-353 is not in the Stage-2 cache (make_stage2_v1.py --check with their pins)')
         return 2
     CHECK['on'] = True
-    runs = {'ac1': run_ac1, 'ac2': run_ac2, 'ac4': run_ac4, 'ac5': run_ac5, 'ac6': run_ac6}
+    runs = {'ac1': run_ac1, 'ac2': run_ac2, 'ac4': run_ac4, 'ac5': run_ac5, 'ac6': run_ac6, 'ac78': run_ac78}
     for c in claims:
         runs[c](False)
     bad = CHECK['mismatches']
@@ -727,6 +965,8 @@ if __name__ == '__main__':
         run_ac5(dry)
     elif cmd == 'ac6':
         run_ac6(dry)
+    elif cmd == 'ac78':
+        run_ac78(dry)
     else:
         print(__doc__)
         sys.exit(2)

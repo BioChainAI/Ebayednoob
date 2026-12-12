@@ -433,3 +433,26 @@ and no interval. It fixes code, never a threshold.
 - **AC8: inconclusive is most likely.** Topic domains cover 4,092 mostly technical synsets, and MEN's words are
   common ones.
 - On SL (similarity, reported), neither arm is expected to beat F.
+
+### Amendment 3 · 2026-12-12, AC7 and AC8 write-up
+
+Written after the decisive run, which ran under Amendment 2 as committed (`941b0a8`). No threshold, instance or arm
+was changed. The results are in `reference/results/ac/RESULTS.md`.
+
+1. **Order.** The blind dry run computed the arms on MEN with the gold sealed. It passed every check of item 5:
+   - all four trees are single trees over the 82,115 nouns;
+   - the certificate decodes on every synset for T_part and T_dom;
+   - MEN has 2,005 rows, SimLex 666 and WordSim-353 245 of 252.
+   The decisive run followed.
+2. **The shuffled trees.** The greedy rule rejected 7 links in S_part and none in S_dom (item 4 asked for the counts).
+3. **Exploratory work, not registered.** `reference/explain_ac78.py` was written after the decisive run, to explain
+   it. Its diagnostics decide nothing:
+   - the bootstrap distributions, replicated draw for draw and checked against the recorded intervals;
+   - the direction of each arm's moves against MEN's ordering;
+   - the link types on winning paths;
+   - the renumbering churn;
+   - each tree read alone;
+   - the leave-one-word-out influence;
+   - a topology-only distance.
+   They are published as aggregates only, under the Lexicon's rule for these sets. The explainers
+   (`explainers/ac7-ac8.html`, `explainers/relation-trees.html`) present them, marked as exploratory.
