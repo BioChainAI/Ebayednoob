@@ -12,13 +12,15 @@
     <script src="../assets/canon-data.js"></script>
     <script src="rotations-data.js"></script>
     <script src="rotations.js"></script>
+    <script src="../reader/verse-reader.js"></script>
     <style>
         .lab canvas { display: block; width: 100%; height: auto; background: #020617; border: 1px solid #1e293b; border-radius: 10px; }
         .dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .dials.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .dials figure { margin: 0; }
         .dials figcaption { margin-top: 4px; font-size: 0.8rem; }
-        .lab select { font: 0.85rem var(--mono); background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+        .lab-row label { max-width: 100%; min-width: 0; }
+        .lab select { min-width: 0; font: 0.85rem var(--mono); background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; max-width: 100%; }
         button.act { font: 600 0.82rem var(--mono); background: #0f1a30; color: #e2e8f0; border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
         button.act:hover { border-color: var(--cyan); }
         .out p { margin: 0.2rem 0; }
@@ -36,17 +38,17 @@
 <header class="hero">
     <div class="eyebrow">BioChain AI &middot; Scripture geometry &middot; Explainer</div>
     <h1>Rotations and circles</h1>
-    <p class="lede">Three systems in this project turn things in circles. The Geometric Harmonics Calculator runs gears that mesh. The Abrahamic Cube runs quaternion turns that never come back. The Canon Atlas draws every verse as a seal with clock hands. Where do they really meet, and where does a match only look meaningful? Twelve registered claims, each computed live on this page.</p>
+    <p class="lede">Three systems in this project turn things in circles. The Geometric Harmonics Calculator runs gears that mesh. The Abrahamic Cube runs quaternion turns that never come back. The Canon Atlas draws every verse as a seal with clock hands. Where do they really meet, and where does a match only look meaningful? A fourth wheel joins them: the S.P.I.R.E. pump clock that times BioChain's consensus. Sixteen registered claims, each computed live on this page.</p>
     <div class="hero-actions">
         <a class="btn btn-ghost" href="../geometry/index.html">&larr; Scripture geometry hub</a>
-        <a class="btn btn-primary" href="#register">The twelve claims</a>
+        <a class="btn btn-primary" href="#register">The sixteen claims</a>
         <a class="btn btn-ghost" href="PLAN.md">The registered plan</a>
     </div>
     <div class="hero-stats">
         <span class="stat"><b>89</b> certificates</span>
         <span class="stat"><b>573</b> pilot verses</span>
         <span class="stat"><b id="stHold">8</b> claims hold</span>
-        <span class="stat"><b>2</b> interop gaps</span>
+        <span class="stat"><b>2</b> gaps, <b>1</b> reader</span>
         <span class="stat"><b>1</b> coincidence retired</span>
     </div>
 </header>
@@ -64,8 +66,9 @@
             <li><a href="#psalm">6. Psalm 119 on the rotor</a></li>
             <li><a href="#coincidence">7. A near-match, retired</a></li>
             <li><a href="#riemann">8. The bridge to Riemann</a></li>
-            <li><a href="#register">9. The claims register</a></li>
-            <li><a href="#method">10. How a connection is judged</a></li>
+            <li><a href="#spire">9. A fourth wheel: S.P.I.R.E.</a></li>
+            <li><a href="#register">10. The claims register</a></li>
+            <li><a href="#method">11. How a connection is judged</a></li>
         </ol>
     </nav>
     <main>
@@ -146,7 +149,7 @@
         </section>
 
         <section class="chapter" id="tile">
-            <div class="chapter-num">CHAPTER 5 &middot; RC1, RC2, RC3</div>
+            <div class="chapter-num">CHAPTER 5 &middot; RC1, RC2, RC3, RC13</div>
             <h2>Same primes, different packing</h2>
             <p class="chapter-intro">The atlas hands and the engine's Form&nbsp;2 use the same three primes, 881, 883 and 887 (RC1). But the 64 bits are laid out differently. The verse tile (decision D1) puts its Form, 0x5, in bits 60&ndash;63 and packs three 10-bit remainders in the core. The engine's engram reads a cycle step from bits 61&ndash;63, its Form from bits 40&ndash;43, and its CRT value as the whole 32-bit core mod 690,017,701. The same word, read both ways, for the verse chosen above:</p>
             <div class="lab">
@@ -159,8 +162,9 @@
                     <div class="out" id="outD1"></div>
                     <div class="out" id="outEngine"></div>
                 </div>
+                <div class="out" id="outReader" aria-live="polite"></div>
             </div>
-            <div class="callout note"><div class="label">A decision to make</div><p>Today the engine cannot read a verse tile: 0 of 573 pilot verses come back right (RC2), and the engine reads every one as Form 5, which it does not have, or Form 0, a unit quaternion (RC3). Linking the systems for real needs one choice: give the engine a reader for D1's Form 0x5, or agree one Form 2 core layout that both sides use.</p></div>
+            <div class="callout note"><div class="label">Decided: a reader that is told the Kind</div><p>Read as an engram, a verse tile fails: 0 of 573 pilot verses come back right (RC2), and the engine reads every one as Form 5, which it does not have, or Form 0, a unit quaternion (RC3). The 64 bits cannot say which layout wrote them, so the fix is not a cleverer guess. D1's own migration plan says streams declare their Kind, and the engine's layout becomes the named profile <code>EINSTEIN1_TILES</code>. The new reader (<code>scripture/reader/</code>) reads only under a declared Kind and refuses a word without one. Under <code>BIBLE_VERSE_ADDRESS</code> it gives back all 573 verses; under <code>EINSTEIN1_TILES</code> the same tiles give back none, as they should (RC13). D1 stays as it is, and the calculator itself is not changed.</p></div>
         </section>
 
         <section class="chapter" id="psalm">
@@ -198,8 +202,31 @@
             <div class="callout limit"><div class="label">What is not claimed</div><p>This is a theorem about these graphs. It says nothing about the Riemann zeta function itself or about the hypothesis the Lean library states. Tags: PROVEN (literature) for the graphs, COMPUTED for the generator sets above.</p></div>
         </section>
 
+        <section class="chapter" id="spire">
+            <div class="chapter-num">CHAPTER 9 &middot; RC14, RC15, RC16</div>
+            <h2>A fourth wheel: S.P.I.R.E.</h2>
+            <p class="chapter-intro">S.P.I.R.E. is the validation core of BioChain and the Owl Academy. Its pump clock is the engine's own: 720 frames, cut into 12 sectors of &pi;/6 (60 frames each). Records hand off at every sector boundary, and the inner gear crystallizes into the core only at ticks 6 and 12, frames 360 and 0. Its 64-bit kernel puts the Form at bits 60&ndash;63, exactly where D1 puts it, and keeps bit 59 as an even-parity check over the other 63 bits. Its chain weave multiplies quaternions in order, as the cube does.</p>
+            <div class="lab">
+                <div class="lab-title">Lab &middot; the verse from chapter 4 on the pump clock</div>
+                <div class="dials">
+                    <figure><canvas id="cvPump" width="360" height="360" aria-label="The S.P.I.R.E. pump clock: 720 frames, 12 sectors, two crystallization windows"></canvas><figcaption>Pump clock: 12 sectors of &pi;/6; gold = crystallization windows (ticks 6 and 12)</figcaption></figure>
+                    <figure><canvas id="cvFlip" width="360" height="360" aria-label="The verse tile with one bit flipped"></canvas><figcaption>The tile with one bit flipped (red); bit 59 is S.P.I.R.E.'s parity bit</figcaption></figure>
+                </div>
+                <div class="lab-row"><label>Flip bit <input type="range" id="flipBit" min="0" max="63" value="38" aria-label="Bit to flip"><span id="flipBitV" class="mono">38</span></label><label><input type="checkbox" id="useParity" checked> write S.P.I.R.E. parity into bit 59</label></div>
+                <div class="vs">
+                    <div class="out" id="outPump" aria-live="polite"></div>
+                    <div class="out" id="outFlip" aria-live="polite"></div>
+                </div>
+            </div>
+            <p><b>Where verses land (RC15).</b> A verse address is a multiple of 200, so on the 720-frame clock it can only sit on a multiple of 40 (RC7). It sits on a sector boundary exactly when its verse number is divisible by 3, the same verses that sit on node 0 of the engine's 30-node clock, and in a crystallization window exactly when m = (book&middot;152 + chapter)&middot;177 + verse is divisible by 9: <span id="rc15Line" class="mono"></span> These are synchronicities by construction: 177 = 3&nbsp;&times;&nbsp;59 makes m and the verse number agree modulo 3, and 200 and 720 share the factor 40.</p>
+            <p><b>What a check bit buys (RC14).</b> The validator (the decoding rules of BIBLE-VERSE-1, section 7) already catches every flip in the core: changing a remainder moves X off a multiple of 200, and a verse tile must have token 0. What it cannot catch is a flip that turns one legal label into another: a different witness, scheme, language or flag. <span id="rc14Line" class="mono"></span></p>
+            <p><b>The weave, exactly (RC16).</b> S.P.I.R.E. cuts a chain into segments, multiplies each segment's quaternions on its own shard, and weaves the pieces back by associativity. Every book certificate &gamma; is such a chain, in exact integers: peeling &gamma; letter by letter gives back the word, so the holonomy can be undone, which a floating-point weave cannot. The book chosen in chapter 1:</p>
+            <div class="out" id="outWeave" aria-live="polite"></div>
+            <div class="callout limit"><div class="label">The mirror chain adds nothing</div><p>S.P.I.R.E. also checks a "mirror" holonomy: the conjugates in reverse order. That is always the conjugate of the forward product, because conj(ab) = conj(b)&nbsp;conj(a). It holds for all 89 certificates exactly, and in S.P.I.R.E.'s own floating-point code to within 10<sup>&minus;15</sup>. So the mirror check repeats the forward check, and "forward and mirror differ" is true even for turns that commute. The reversed chain without conjugates is the test that really detects order: it differs for all 89 books and equals the forward chain for a single repeated letter.</p></div>
+        </section>
+
         <section class="chapter" id="register">
-            <div class="chapter-num">CHAPTER 9</div>
+            <div class="chapter-num">CHAPTER 10</div>
             <h2>The claims register</h2>
             <p class="chapter-intro">Every claim, its kind, what the Python reference found, and its tag. Press the button to recompute them all in this browser with the page's own arithmetic, including RC6's 10,000 Monte Carlo draws from the shared generator; each row then shows whether the browser agrees.</p>
             <div class="lab-row"><button class="act" id="recompute">Recompute in this browser</button><span class="mono" id="recomputeStatus"></span></div>
@@ -207,7 +234,7 @@
         </section>
 
         <section class="chapter" id="method">
-            <div class="chapter-num">CHAPTER 10</div>
+            <div class="chapter-num">CHAPTER 11</div>
             <h2>How a connection is judged</h2>
             <p class="chapter-intro">Put three circular systems side by side and matches turn up everywhere. Every candidate is sorted into one of four kinds before it is tested, and each kind has its own test.</p>
             <div class="kinds">
@@ -232,7 +259,7 @@
 <script>
 (function () {
     'use strict';
-    const R = window.RotMath, DATA = window.ROTATIONS, CANON = window.CANON_S1;
+    const R = window.RotMath, DATA = window.ROTATIONS, CANON = window.CANON_S1, VR = window.VerseReader;
     const $ = s => document.querySelector(s);
     const C = { cyan: '#22d3ee', fuchsia: '#e879f9', amber: '#fbbf24', emerald: '#34d399', rose: '#fb7185', sky: '#38bdf8', purple: '#c084fc',
         ink: '#e2e8f0', muted: '#94a3b8', faint: '#475569', grid: '#1e293b', bg: '#020617' };
@@ -419,7 +446,66 @@
         para(e2, [['cycle step ', 'k'], [String(en.cycleStep)], ['   wheel unit ', 'k'], [String(en.wheelUnit)], ['   locus ', 'k'], [`T${en.locus}`]]);
         para(e2, [['Form ', 'k'], [String(en.form), 'bad'], ['  ' + (formName[en.form] || 'not a form the engine has'), 'k']]);
         para(e2, [['CRT ', 'k'], [en.crt.toLocaleString('en-US'), en.crt === x ? 'good' : 'bad'], [en.crt === x ? '  = X' : '  ≠ X', en.crt === x ? 'good' : 'bad']]);
+        const rd = VR.read(w, 'BIBLE_VERSE_ADDRESS'), bad = VR.validate(w), e3 = $('#outReader'); e3.replaceChildren();
+        const h3 = document.createElement('h5'); h3.textContent = 'The Kind-aware reader, told BIBLE_VERSE_ADDRESS, reads'; e3.appendChild(h3);
+        para(e3, [['Form ', 'k'], ['0x5', 'good'], ['  locus ', 'k'], [rd.locus === 6 ? 'verse' : 'token'], ['  language ', 'k'], [['Hebrew', 'Aramaic', 'Greek', 'other'][rd.lang]], ['  witness ', 'k'], [String(rd.witness)], ['  scheme ', 'k'], [String(rd.scheme)]]);
+        para(e3, [['X = ', 'k'], [rd.x.toLocaleString('en-US'), rd.x === x ? 'good' : 'bad'], ['  → book ', 'k'], [`${rd.book}, ${rd.chapter}:${rd.verse}`, rd.x === x ? 'good' : 'bad'], ['  validator: ', 'k'], [bad.length ? bad.join('; ') : 'accepted', bad.length ? 'bad' : 'good']]);
+        let refused = ''; try { VR.read(w); } catch (err) { refused = err.message; }
+        para(e3, [['with no Kind declared: ', 'k'], [refused ? 'refused (' + refused + ')' : 'read without a Kind', refused ? 'good' : 'bad']]);
+        drawPump(); drawFlip();
     }
+
+    // ---------------------------------------------------------------- chapter 9: S.P.I.R.E.
+    const INNER = Array.from({ length: 11 }, (_, i) => Math.round(i * 72 / 10));
+    function pumpToken(x) { const f = x % R.PUMP_FRAMES, mid = Math.floor(f / 10); let inner = 0; while (inner < 9 && mid >= INNER[inner + 1]) inner++; return `PUMP.${Math.floor(x / R.PUMP_FRAMES)}.${Math.floor(f / 60)}.${mid}.${inner}`; }
+    function drawPump() {
+        const ref = verseRef(), { x } = R.verseTile(ref), f = x % R.PUMP_FRAMES, [b, c, v] = ref.split('.'), m = (R.BOOKNO[b] * 152 + +c) * 177 + +v;
+        const { g, w, h } = canvas('#cvPump'), cx = w / 2, cy = h / 2, r = w * 0.38;
+        ring(g, cx, cy, r, C.faint, 1.5);
+        for (let k = 0; k < 18; k++) { const [px, py] = polar(cx, cy, r, k * 20); dot(g, px, py, 2, C.muted); }
+        for (let sct = 0; sct < 12; sct++) { const [x1, y1] = polar(cx, cy, r - 10, sct * 30), [x2, y2] = polar(cx, cy, r + 10, sct * 30); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = sct % 6 === 0 ? C.amber : '#334155'; g.lineWidth = sct % 6 === 0 ? 5 : 3; g.stroke(); label(g, String(sct === 0 ? 12 : sct), ...polar(cx, cy, r + 24, sct * 30), sct % 6 === 0 ? C.amber : C.muted, 11); }
+        const onS = f % 60 === 0, inW = f === 0 || f === 360;
+        hand(g, cx, cy, r - 14, f / 2, inW ? C.amber : onS ? C.emerald : C.cyan, 3); dot(g, cx, cy, 3, C.ink);
+        label(g, `frame ${f}`, cx, cy + r * 0.35, C.ink, 13);
+        out($('#outPump'), [
+            [[refText(ref) + ' ', 'k'], ['X mod 720 = ', 'k'], [String(f)], ['  ' + pumpToken(x), 'k']],
+            [['sector boundary: ', 'k'], [onS ? 'yes' : 'no', onS ? 'good' : ''], ['   rule v ≡ 0 (mod 3): ', 'k'], [+v % 3 === 0 ? 'yes' : 'no'], [onS === (+v % 3 === 0) ? '  ✓' : '  ✗', onS === (+v % 3 === 0) ? 'good' : 'bad']],
+            [['crystallization window: ', 'k'], [inW ? 'yes' : 'no', inW ? 'good' : ''], ['   rule m ≡ 0 (mod 9): ', 'k'], [m % 9 === 0 ? 'yes' : 'no'], [inW === (m % 9 === 0) ? '  ✓' : '  ✗', inW === (m % 9 === 0) ? 'good' : 'bad']]
+        ]);
+    }
+    const FIELD_NAMES = [[60, 63, 'Form'], [59, 59, 'bit 59 (S.P.I.R.E. parity)'], [56, 58, 'reserved'], [53, 55, 'locus'], [52, 52, 'sigma'], [50, 51, 'language'], [48, 49, 'flags'], [44, 47, 'reserved'], [40, 43, 'scheme'], [36, 39, 'witness'], [32, 35, 'scale'], [30, 31, 'core 30-31'], [20, 29, 'X mod 881'], [10, 19, 'X mod 883'], [0, 9, 'X mod 887']];
+    function drawFlip() {
+        const k = +$('#flipBit').value, par = $('#useParity').checked; $('#flipBitV').textContent = k;
+        const { w: tile } = R.verseTile(verseRef()), w0 = par ? VR.withParity(tile) : tile, w1 = w0 ^ (1n << BigInt(k));
+        const { g, w, h } = canvas('#cvFlip'), cx = w / 2, cy = h / 2, r = w * 0.4;
+        for (let b = 0; b < 64; b++) { const a = (63 - b) * 360 / 64, on = R.bits(w1, b, b), col = b === k ? C.rose : b === 59 ? C.amber : on ? C.ink : C.muted;
+            if (on) { const [x1, y1] = polar(cx, cy, r - 20, a), [x2, y2] = polar(cx, cy, r, a); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = col; g.lineWidth = b === k ? 3.5 : 2.4; g.stroke(); }
+            else { const [px, py] = polar(cx, cy, r - 8, a); dot(g, px, py, b === k ? 3.5 : 1.6, col); } }
+        const bad = VR.validate(w1, par), rd = VR.read(w1, 'BIBLE_VERSE_ADDRESS'), name = FIELD_NAMES.find(([lo, hi]) => k >= lo && k <= hi)[2];
+        label(g, bad.length ? 'rejected' : 'accepted', cx, cy, bad.length ? C.emerald : C.rose, 15);
+        const d = DATA.RC14, lines = [[['bit ', 'k'], [String(k)], ['  in ', 'k'], [name]],
+            [['validator' + (par ? ' with parity: ' : ': '), 'k'], [bad.length ? 'rejected (' + bad.join('; ') + ')' : 'accepted', bad.length ? 'good' : 'bad']]];
+        if (!bad.length) lines.push([['it now reads as ', 'k'], [`book ${rd.book}, ${rd.chapter}:${rd.verse}`], [', witness ', 'k'], [String(rd.witness)], [', scheme ', 'k'], [String(rd.scheme)], [', language ', 'k'], [String(rd.lang)], [', flags ', 'k'], [`${rd.divergent}${rd.disputed}`]]);
+        lines.push([['over all 573 tiles × 64 bits: ', 'k'], [par ? `${d.caught_with_parity.toLocaleString('en-US')} of ${d.single_flips.toLocaleString('en-US')} caught` : `${d.caught_without_parity.toLocaleString('en-US')} of ${d.single_flips.toLocaleString('en-US')} caught`, par ? 'good' : '']]);
+        out($('#outFlip'), lines);
+    }
+    $('#flipBit').addEventListener('input', drawFlip); $('#useParity').addEventListener('change', drawFlip);
+    function drawWeave() {
+        const row = BOOKS[+$('#bookSel').value] || BOOKS[0], gm = row.q;
+        const [l5, rem] = R.peel(gm, R.S5, 5), [l7, unit] = R.peel(rem, R.S7, 7), word = l5.map(s => ['S5.' + s, R.S5[s]]).concat(l7.map(s => ['S7.' + (s + 1), R.S7[s]]));
+        let fwd = [1, 0, 0, 0], mir = [1, 0, 0, 0], rev = [1, 0, 0, 0];
+        word.forEach(([, q]) => { fwd = R.mul(fwd, q); }); word.slice().reverse().forEach(([, q]) => { mir = R.mul(mir, R.conj(q)); rev = R.mul(rev, q); });
+        const eq = (a, b) => a.every((v, i) => v === b[i]);
+        out($('#outWeave'), [
+            [[row.name + ': γ = ', 'k'], [qText(gm)], ['  N = ', 'k'], [R.norm(gm).toLocaleString('en-US')]],
+            [['peeled word (' + word.length + ' letters): ', 'k'], [word.map(([n]) => n).join(' · ')], ['  × unit ', 'k'], [qText(unit)]],
+            [['re-multiplied: ', 'k'], [eq(R.mul(fwd, unit), gm) ? 'γ exactly' : 'differs', eq(R.mul(fwd, unit), gm) ? 'good' : 'bad'], ['   mirror = conj(forward): ', 'k'], [eq(mir, R.conj(fwd)) ? 'yes, always' : 'no', 'good'], ['   reversed = forward: ', 'k'], [eq(rev, fwd) ? 'yes' : 'no (order matters)', eq(rev, fwd) ? '' : 'good']]
+        ]);
+    }
+    $('#bookSel').addEventListener('change', drawWeave);
+    { const d14 = DATA.RC14, d15 = DATA.RC15;
+        $('#rc15Line').textContent = `${d15.on_a_sector_boundary} of ${d15.of} pilot verses sit on a boundary and ${d15.in_a_crystallization_window} in a window; both rules hold for all ${d15.of}.`;
+        $('#rc14Line').textContent = `Without a check bit it catches ${d14.caught_without_parity.toLocaleString('en-US')} of ${d14.single_flips.toLocaleString('en-US')} single-bit flips; with S.P.I.R.E.'s parity in the reserved bit 59 it catches all ${d14.caught_with_parity.toLocaleString('en-US')}. Today ${d14.todays_tiles_a_spire_node_rejects_on_parity} of ${d14.of} tiles would fail a S.P.I.R.E. node's parity check, because bit 59 is left at 0.`; }
 
     // ---------------------------------------------------------------- chapter 6: Psalm 119
     const LETTERS = ['Aleph', 'Beth', 'Gimel', 'Daleth', 'He', 'Waw', 'Zayin', 'Heth', 'Teth', 'Yodh', 'Kaph', 'Lamedh', 'Mem', 'Nun', 'Samekh', 'Ayin', 'Pe', 'Tsadhe', 'Qoph', 'Resh', 'Shin', 'Taw'];
@@ -476,7 +562,11 @@
         ['RC9', 'Ps 119 is 22 stanzas of 8: one rotor turn each', 'Identity on counts', d => `holds: ${d.verses} = ${d.stanzas} × 8`, 'COMPUTED'],
         ['RC10', 'Chapter lengths favour the engine’s cycle lengths', 'Statistical', () => 'deferred until every verse count is loaded', 'OPEN'],
         ['RC11', 'S5 and S7 are the LPS generator sets for p = 5 and 7', 'Identity (literature)', d => `holds: ${d.lps_5_size} and ${d.lps_7_size} elements match`, 'PROVEN'],
-        ['RC12', 'The clock 1+i maps the letter sets to themselves and swaps light and dark', 'Identity', d => `holds: closed, swaps at every step, home after 4; control keeps ${d.control_1_plus_2i_keeps_S5} of 6`, 'PROVEN']
+        ['RC12', 'The clock 1+i maps the letter sets to themselves and swaps light and dark', 'Identity', d => `holds: closed, swaps at every step, home after 4; control keeps ${d.control_1_plus_2i_keeps_S5} of 6`, 'PROVEN'],
+        ['RC13', 'The Kind-aware reader gives back every verse under BIBLE_VERSE_ADDRESS and refuses a word with no Kind', 'Shared spec', d => `holds: ${d.gives_back_address} of ${d.of}; under EINSTEIN1_TILES ${d.control_einstein1_gives_back_X}`, 'COMPUTED'],
+        ['RC14', 'The validator accepts every honest tile; with S.P.I.R.E. parity at bit 59 it rejects every single-bit flip', 'Shared spec, identity', d => `holds: ${d.caught_with_parity} of ${d.single_flips} caught with parity (${d.caught_without_parity} without); parity alone misses ${d.control_two_bit_flips_missed_by_parity_alone} of ${d.control_two_bit_flips_in_core} two-bit flips`, 'PROVEN'],
+        ['RC15', 'Verses on the S.P.I.R.E. pump clock: sector boundary iff v ≡ 0 (mod 3), window iff m ≡ 0 (mod 9)', 'Identity', d => `holds on ${d.sector_rule} of ${d.of}: ${d.on_a_sector_boundary} on a boundary, ${d.in_a_crystallization_window} in a window; with 199 slots ${d.control_199_slots_sector_rule} fit`, 'PROVEN'],
+        ['RC16', 'Every γ is an exact chain weave; the mirror chain is conj(γ); the reversed chain differs', 'Identity', d => `holds: ${d.peeled_back_exactly}, ${d.mirror_is_conjugate} and ${d.reversed_differs} of ${d.of}; one repeated letter: reversed ${d.control_repeated_letter_reversed_differs ? 'differs' : 'is the same'}`, 'PROVEN']
     ];
     const cells = {};
     REG.forEach(([id, claim, kind, res, tag]) => {
@@ -513,6 +603,8 @@
         const inSet = (q, S) => S.some(s => s.every((c, i) => c === q[i]));
         got.RC12 = R.S5.every(q => inSet(R.clockTurn(q), R.S5)) && R.S7.every(q => inSet(R.clockTurn(q), R.S7))
             && R.S7.every(q => (q[1] * q[2] * q[3]) === -(R.clockTurn(q).slice(1).reduce((a, b) => a * b, 1)));
+        const S = R.spireClaims(VR, refs, tiles, books);
+        for (const id of ['RC13', 'RC14', 'RC15', 'RC16']) got[id] = Object.entries(S[id]).every(([k, v]) => DATA[id][k] === v);
         return got;
     }
     $('#recompute').addEventListener('click', () => {
@@ -525,12 +617,12 @@
     });
 
     // ---------------------------------------------------------------- start
-    drawGears(); drawSpin(); drawCube(); clockText(); chSel.value = 'Gen.1'; drawVerse(); drawPsalm(); drawGap();
+    drawGears(); drawSpin(); drawCube(); clockText(); chSel.value = 'Gen.1'; drawVerse(); drawPsalm(); drawGap(); drawWeave();
     window.ROTATIONS_PAGE = { recompute };
 })();
 </script>
 <!-- page-chrome:start -->
-<script type="module" src="../../../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube hub&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The section, the finding, the claims ledger and the roadmap&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../index.html&quot;,&quot;label&quot;:&quot;The Canon Hub&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 85 books of four canons on the cube's two trees&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../septuagint/index.html&quot;,&quot;label&quot;:&quot;Two Septuagints&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;623,693 words and the 420,000 budget, switch by switch&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../geometry/index.html&quot;,&quot;label&quot;:&quot;Scripture geometry&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 3D explorer, the Canon Atlas and the rotations explainer&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Rotations and circles&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Where the cube's turns meet the engine's clocks: RC1-RC12&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../engine.html&quot;,&quot;label&quot;:&quot;The engine: 2D, 3D, 4D&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Square, cube and tesseract, the chiral inversion and the ledger&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../mathematics.html&quot;,&quot;label&quot;:&quot;The mathematics&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The architecture document with each claim checked&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../analysis.html&quot;,&quot;label&quot;:&quot;The analysis&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The cube as the centroid engine: two trees, a contained system, lexicons&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../explainers/ac7-ac8.html&quot;,&quot;label&quot;:&quot;AC7 and AC8 explained&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Why part-whole and topic domain came out inconclusive&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../explainers/relation-trees.html&quot;,&quot;label&quot;:&quot;The four trees, word by word&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Any two nouns: distances, chains and renumbering&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;}]},{&quot;label&quot;:&quot;Elsewhere&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../../../Fractal%20Processing/Geometric%20Engine%20of%20Time/Geometric%20Engine%20of%20Time%20Interactive%20Explainer.html&quot;,&quot;label&quot;:&quot;Geometric Engine of Time&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The five tiers and six channels&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Geometric%20Calculator/Zero%20Point%20Calculations/zero_point_tri_engine.html&quot;,&quot;label&quot;:&quot;Zero-Point Tri-Engine&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;note&quot;:&quot;The same eight-step clock 1 + i&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The orbital core's home&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree the cube's six channels generate&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Onloads at k = 2, offloads at k = 6&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Exact WordNet addresses on the norm-5 tree&quot;,&quot;section&quot;:&quot;Built on&quot;}]}]"></script>
+<script type="module" src="../../../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube hub&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The section, the finding, the claims ledger and the roadmap&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../index.html&quot;,&quot;label&quot;:&quot;The Canon Hub&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 85 books of four canons on the cube's two trees&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../septuagint/index.html&quot;,&quot;label&quot;:&quot;Two Septuagints&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;623,693 words and the 420,000 budget, switch by switch&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../geometry/index.html&quot;,&quot;label&quot;:&quot;Scripture geometry&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The 3D explorer, the Canon Atlas and the rotations explainer&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Rotations and circles&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Where the cube's turns meet the engine's clocks: RC1-RC16&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../engine.html&quot;,&quot;label&quot;:&quot;The engine: 2D, 3D, 4D&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Square, cube and tesseract, the chiral inversion and the ledger&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../mathematics.html&quot;,&quot;label&quot;:&quot;The mathematics&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The architecture document with each claim checked&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../analysis.html&quot;,&quot;label&quot;:&quot;The analysis&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The cube as the centroid engine: two trees, a contained system, lexicons&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../explainers/ac7-ac8.html&quot;,&quot;label&quot;:&quot;AC7 and AC8 explained&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Why part-whole and topic domain came out inconclusive&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;},{&quot;href&quot;:&quot;../../explainers/relation-trees.html&quot;,&quot;label&quot;:&quot;The four trees, word by word&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Any two nouns: distances, chains and renumbering&quot;,&quot;section&quot;:&quot;Abrahamic Cube&quot;}]},{&quot;label&quot;:&quot;Elsewhere&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../../../../Fractal%20Processing/Geometric%20Engine%20of%20Time/Geometric%20Engine%20of%20Time%20Interactive%20Explainer.html&quot;,&quot;label&quot;:&quot;Geometric Engine of Time&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The five tiers and six channels&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Geometric%20Calculator/Zero%20Point%20Calculations/zero_point_tri_engine.html&quot;,&quot;label&quot;:&quot;Zero-Point Tri-Engine&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;note&quot;:&quot;The same eight-step clock 1 + i&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The orbital core's home&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree the cube's six channels generate&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Onloads at k = 2, offloads at k = 6&quot;,&quot;section&quot;:&quot;Built on&quot;},{&quot;href&quot;:&quot;../../../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Exact WordNet addresses on the norm-5 tree&quot;,&quot;section&quot;:&quot;Built on&quot;}]}]"></script>
 <!-- page-chrome:end -->
 </body>
 </html>

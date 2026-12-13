@@ -1,6 +1,6 @@
 // Rotations and circles (scripture/rotations/): the explainer's arithmetic against the Python record.
 //   node "Pages/Abrahamic Cube/tests/rotations.cjs"
-// rotations.py decides the claims RC1-RC12 and writes results.json and rotations-data.js. This recomputes every claim
+// rotations.py decides the claims RC1-RC16 and writes results.json and rotations-data.js. This recomputes every claim
 // with rotations.js, the file the page itself runs, and compares: exact fields exactly, angles to 1e-6 degrees, and
 // RC6's Monte Carlo p bit for bit (the same xoshiro128** generator and seed). It also checks that the data file is
 // results.json, and that every local link on the three scripture-geometry pages resolves to a file.
@@ -11,6 +11,7 @@ const path = require('path');
 const SCR = path.resolve(__dirname, '../scripture');
 const DIR = path.join(SCR, 'rotations');
 const R = require(path.join(DIR, 'rotations.js'));
+const VR = require(path.join(SCR, 'reader', 'verse-reader.js'));
 const REC = JSON.parse(fs.readFileSync(path.join(DIR, 'results.json'), 'utf8'));
 const DATA = require(path.join(DIR, 'rotations-data.js'));
 const PL = JSON.parse(fs.readFileSync(path.join(SCR, 'results/placements.json'), 'utf8')).placements;
@@ -62,6 +63,13 @@ const sameSet = (a, b) => JSON.stringify(a.map(String).sort()) === JSON.stringif
 check(sameSet(R.lpsSet(5), R.S5) && sameSet(R.lpsSet(7), R.S7), 'RC11: S5 and S7 are the LPS sets');
 const inSet = (q, S) => S.some(s => s.every((c, i) => c === q[i]));
 check(R.S5.every(q => inSet(R.clockTurn(q), R.S5)) && R.S7.every(q => inSet(R.clockTurn(q), R.S7)), 'RC12: the clock maps both letter sets to themselves');
+// RC13-RC16: the reader and the S.P.I.R.E. claims, field by field against the record
+const S = R.spireClaims(VR, refs, tiles, books);
+for (const id of ['RC13', 'RC14', 'RC15', 'RC16']) {
+    const diff = Object.entries(S[id]).filter(([k, v]) => REC[id][k] !== v);
+    check(diff.length === 0, `${id}: ${Object.keys(S[id]).length} fields agree${diff.length ? ' (differ: ' + diff.map(([k, v]) => `${k} ${v} vs ${REC[id][k]}`).join(', ') + ')' : ''}`);
+}
+check(VR.read(0x50c0051000c1397an, 'BIBLE_VERSE_ADDRESS').x === 5416400 && VR.validate(0x50c0051000c1397an).length === 0, 'reader: Gen 1:1 reads X = 5,416,400 and validates');
 
 // local links on the three pages
 const PAGES = ['geometry/index.html', 'rotations/index.html', 'atlas/index.html'];
