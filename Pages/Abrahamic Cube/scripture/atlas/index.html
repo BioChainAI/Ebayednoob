@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon atlas prototype</title>
+<meta name="claude:search" content="A zoomable map of the Bible drawn as nested circles: the canon opens into testaments, divisions, books, chapters and verses, and every verse is a seal whose rim carries its 64-bit address tile, which the page reads back from the drawing and checks. A switch re-files the books between the Hebrew named divisions and the Greek codex order. Dark circular diagram you zoom into like a map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#020617;--panel:#0b1222f0;--line:rgba(34,211,238,.18);--line2:rgba(34,211,238,.42);--ink:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--amber:#fbbf24;--fuchsia:#e879f9;--rose:#fb7185;--emerald:#34d399;--mono:'Fira Code',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+button,input{font:inherit;color:inherit}
+button{background:#0f1a30;border:1px solid var(--line2);border-radius:10px;padding:6px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button[aria-pressed=true]{background:#0e3a4a;border-color:var(--cyan);color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input{background:#0a1426;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px;width:100%}
+code,.mono{font-family:var(--mono);font-size:.9em}
+#panel{position:fixed;left:12px;top:12px;width:340px;max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px 16px}
+#panel a{color:var(--cyan)}
+#panel h1{font-size:22px;line-height:1.1;margin:0 0 4px}
+#panel p{margin:6px 0}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#info{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#info h2{font-size:18px;margin:0 0 4px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:6px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.ok{color:var(--emerald)}.bad{color:var(--rose)}
+#hits button{display:block;width:100%;text-align:left;margin:3px 0;min-height:36px}
+#crumbs{position:fixed;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;pointer-events:none}
+#crumbs span{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer}
+#crumbs i{color:var(--muted);font-style:normal}
+#tip{position:fixed;display:none;background:#0b1222;border:1px solid var(--line2);border-radius:8px;padding:4px 8px;font-size:13px;pointer-events:none}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+pre{background:#050b18;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;overflow:auto;max-height:220px}
+#head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#fold{display:none;min-height:36px;padding:4px 10px;font-size:13px}
+@media(max-width:760px){#panel{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:40vh;max-height:none;padding:10px 12px}#panel.folded{height:auto}#panel.folded>:not(#head){display:none}#fold{display:inline-block}#crumbs{top:8px;bottom:auto;flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none}#crumbs span,#crumbs i{flex:none;white-space:nowrap}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Zoomable map of the canon. The panel describes the circle you are in."></canvas>
+<aside id="panel">
+ <div id="head"><h1>Canon atlas</h1><button id="fold" aria-expanded="true" aria-controls="panel">Hide panel</button></div>
+ <p class="small"><a href="../geometry/index.html">Scripture geometry hub</a> · <a href="../rotations/index.html">Rotations and circles</a></p>
+ <p class="small">Prototype 0.1.1. Scroll or pinch to zoom, drag to move, click a circle to fly into it. Every medallion is a lens: zoom in and the circle it names opens inside it.</p>
+ <div class="row" role="group" aria-label="Which order files the books">
+  <button id="tf" aria-pressed="true">Named divisions</button><button id="tl" aria-pressed="false">Codex order</button>
+ </div>
+ <div class="row" id="desc"></div>
+ <input id="q" placeholder="Find a book or a verse, e.g. Gen 1:3" autocomplete="off" aria-label="Find a book or verse">
+ <div id="hits"></div>
+ <div id="info" aria-live="polite"></div>
+ <details><summary>About this prototype</summary><p class="small">An adaptation of the lens-stack zoom in <a href="https://github.com/mkualquiera/lean-sigil">lean-sigil</a> (Apache-2.0), reimplemented for scripture. Book placements: Abrahamic Cube S1 (placements.json, sha256 e1518da0…). Verse tiles: Form 0x5 at bits 60–63 (D1), BIBLE-VERSE-1 fields. Chapters and verses open only for the D3 pilot passages: Gen 1–11, Ps 119, Jer 10, Lam 1 and John 1 (KJV verse counts; MT and NA agree for these chapters).</p></details>
+</aside>
+<div id="crumbs" aria-label="Where you are"></div>
+<div id="tip"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PL=[["Bible","The Bible (root)","","0","0","1",[4,3,-3,-1],"",""],["OT","Old Testament","","00","00","1-1",[31,-8,-14,2],"Bible","Bible"],["NT","New Testament","","02","01","1-2",[26,2,-23,4],"Bible","Bible"],["Gen","Genesis","PCOE","0000","0000","1-1-1-1",[925,-400,554,-422],"Torah","OT"],["Exod","Exodus","PCOE","0002","0001","1-1-1-2",[1172,-196,121,272],"Torah","OT"],["Lev","Leviticus","PCOE","0003","0002","1-1-1-3",[860,395,682,374],"Torah","OT"],["Num","Numbers","PCOE","0004","0003","1-1-1-4",[876,432,377,-636],"Torah","OT"],["Deut","Deuteronomy","PCOE","0005","0004","1-1-1-5",[1025,-200,-244,592],"Torah","OT"],["Josh","Joshua","PCOE","00200","0006","1-1-1-7",[2460,120,-598,1039],"Neviim","OT"],["Judg","Judges","PCOE","00202","0007","1-1-1-8",[1728,-1254,1640,505],"Neviim","OT"],["Ruth","Ruth","PCOE","00305","0010","1-1-2-1",[2188,666,-1176,943],"Ketuvim","OT"],["Esth","Esther","PCOE","00314","0015","1-1-2-6",[2305,-840,1028,-654],"Ketuvim","OT"],["Tob","Tobit","COE","00405","0016","1-1-2-7",[2154,-1472,760,345],"Outside","OT"],["Jdt","Judith","COE","00411","0017","1-1-2-8",[2047,804,-770,-1440],"Outside","OT"],["1Esd","1 Esdras","OE","00403","0020","1-1-3-1",[2145,-1660,-112,366],"Outside","OT"],["EzraNeh","Ezra-Nehemiah / 2 Esdras","","00330","0021","1-1-3-2",[2110,670,-387,1566],"Ketuvim","OT"],["Job","Job","PCOE","00303","0025","1-1-3-6",[2067,-1106,1154,-822],"Ketuvim","OT"],["Prov","Proverbs","PCOE","00304","0026","1-1-3-7",[1854,1753,-676,-732],"Ketuvim","OT"],["Eccl","Ecclesiastes","PCOE","00312","0027","1-1-3-8",[1805,-1290,1134,1138],"Ketuvim","OT"],["Song","Song of Songs","PCOE","00311","0030","1-1-4-1",[2638,416,276,-543],"Ketuvim","OT"],["Wis","Wisdom of Solomon","COE","00415","0031","1-1-4-2",[2396,-153,1086,-748],"Outside","OT"],["Sir","Sirach","COE","00420","0033","1-1-4-4",[1617,1544,-1210,-1020],"Outside","OT"],["Matt","Matthew","PCOE","0200","0100","1-2-1-1",[1042,184,-286,-547],"Gospels","NT"],["Mark","Mark","PCOE","0202","0101","1-2-1-2",[856,617,-440,-440],"Gospels","NT"],["Luke","Luke","PCOE","0203","0102","1-2-1-3",[879,-172,-780,300],"Gospels","NT"],["John","John","PCOE","0204","0103","1-2-1-4",[918,-784,-186,93],"Gospels","NT"],["Rom","Romans","PCOE","02400","0104","1-2-1-5",[1886,1347,-1238,774],"Paul","NT"],["1Cor","1 Corinthians","PCOE","02402","0106","1-2-1-7",[2448,191,-1052,606],"Paul","NT"],["2Cor","2 Corinthians","PCOE","02403","0107","1-2-1-8",[2102,-1596,-561,-472],"Paul","NT"],["Gal","Galatians","PCOE","02404","0110","1-2-2-1",[1920,-705,-802,1636],"Paul","NT"],["Eph","Ephesians","PCOE","02405","0111","1-2-2-2",[1888,-1254,783,-1324],"Paul","NT"],["Phil","Philippians","PCOE","02411","0112","1-2-2-3",[2004,-87,1316,1322],"Paul","NT"],["Col","Colossians","PCOE","02412","0113","1-2-2-4",[2330,1425,124,168],"Paul","NT"],["1Thess","1 Thessalonians","PCOE","02413","0115","1-2-2-6",[1878,-1124,-1647,16],"Paul","NT"],["2Thess","2 Thessalonians","PCOE","02414","0116","1-2-2-7",[1568,-1404,1567,-786],"Paul","NT"],["Heb","Hebrews","PCOE","02415","0117","1-2-2-8",[2232,-1136,-1106,-87],"Paul","NT"],["1Tim","1 Timothy","PCOE","02420","0120","1-2-3-1",[2392,24,-602,1191],"Paul","NT"],["2Tim","2 Timothy","PCOE","02421","0121","1-2-3-2",[1714,-912,924,-1697],"Paul","NT"],["Titus","Titus","PCOE","02422","0122","1-2-3-3",[1782,1619,-978,-866],"Paul","NT"],["Phlm","Philemon","PCOE","02424","0124","1-2-3-5",[2463,-64,-1188,-146],"Paul","NT"],["Acts","Acts","PCOE","021","0125","1-2-3-6",[373,156,52,-366],"NT","NT"],["Jas","James","PCOE","02200","0126","1-2-3-7",[2175,1460,366,712],"Catholic","NT"],["1Pet","1 Peter","PCOE","02202","0127","1-2-3-8",[2390,525,-698,1014],"Catholic","NT"],["2Pet","2 Peter","PCOE","02203","0130","1-2-4-1",[1913,-624,-1704,742],"Catholic","NT"],["1John","1 John","PCOE","02204","0131","1-2-4-2",[2058,426,1517,-886],"Catholic","NT"],["2John","2 John","PCOE","02205","0133","1-2-4-4",[2217,904,1326,112],"Catholic","NT"],["3John","3 John","PCOE","02211","0134","1-2-4-5",[2671,-188,504,-282],"Catholic","NT"],["Jude","Jude","PCOE","02212","0135","1-2-4-6",[2550,-830,467,-306],"Catholic","NT"],["Rev","Revelation","PCOE","025","0136","1-2-4-7",[364,-312,-106,243],"NT","NT"],["1Sam","1 Samuel / 1 Kingdoms","PCOE","002030","00110","1-1-2-2-1",[15779,-3222,-1275,1275],"Sam","Kgdms"],["2Sam","2 Samuel / 2 Kingdoms","PCOE","002031","00111","1-1-2-2-2",[10825,-4375,9403,-6154],"Sam","Kgdms"],["1Kgs","1 Kings / 3 Kingdoms","PCOE","002040","00112","1-1-2-2-3",[9713,-3809,-9706,-7717],"Kgs","Kgdms"],["2Kgs","2 Kings / 4 Kingdoms","PCOE","002041","00113","1-1-2-2-4",[12206,-5333,5099,7693],"Kgs","Kgdms"],["1Chr","1 Chronicles / 1 Paralipomena","PCOE","003000","00120","1-1-2-3-1",[11985,3795,9938,-2409],"Chr","Par"],["2Chr","2 Chronicles / 2 Paralipomena","PCOE","003002","00121","1-1-2-3-2",[11542,-5981,-6995,6685],"Chr","Par"],["Ezra","Ezra","PCOE","003300","00210","1-1-3-2-1",[10150,7325,-9157,-4699],"EzraNeh","EzraNeh"],["Neh","Nehemiah","PCOE","003302","00211","1-1-3-2-2",[11246,-8153,-8321,653],"EzraNeh","EzraNeh"],["1Macc","1 Maccabees","CO","00425","00220","1-1-3-3-1",[4977,3039,359,4288],"Outside","Maccs"],["2Macc","2 Maccabees","CO","00430","00221","1-1-3-3-2",[5569,108,-2873,3639],"Outside","Maccs"],["3Macc","3 Maccabees","O","00431","00222","1-1-3-3-3",[6577,-236,-3015,345],"Outside","Maccs"],["4Macc","4 Maccabees","o","00433","00224","1-1-3-3-5",[5736,1777,973,-3939],"Outside","Maccs"],["Ps","Psalms","PCOE","00302","00240","1-1-3-5-1",[6504,-697,-2301,-2107],"Ketuvim","Psalter"],["PrMan","Prayer of Manasseh","Oe","00434","00242","1-1-3-5-3",[6081,592,-3841,663],"Outside","Psalter"],["Jub","Jubilees","E","00400","00340","1-1-4-5-1",[4936,-4373,-2919,717],"Outside","OutsideG"],["En","1 Enoch","E","00402","00342","1-1-4-5-3",[6124,-2607,-1017,2681],"Outside","OutsideG"],["4Ezra","4 Ezra (2 Esdras; Izra Sutuel)","oE","00404","00343","1-1-4-5-4",[5439,-2727,3695,-1360],"Outside","OutsideG"],["1Meq","1 Meqabyan","E","00412","00344","1-1-4-5-5",[6912,-1191,-1337,1241],"Outside","OutsideG"],["2Meq","2 Meqabyan","E","00413","00345","1-1-4-5-6",[5577,1789,-1244,-4083],"Outside","OutsideG"],["3Meq","3 Meqabyan","E","00414","00346","1-1-4-5-7",[5007,-3951,-3199,-1268],"Outside","OutsideG"],["4Bar","4 Baruch (Paralipomena of Jeremiah)","E","00424","00347","1-1-4-5-8",[5371,547,4551,1632],"Outside","OutsideG"],["Hos","Hosea","PCOE","0021300","001300","1-1-2-4-1-1",[86862,-10566,6494,38633],"Twelve","Proph"],["Amos","Amos","PCOE","0021303","001301","1-1-2-4-1-2",[59526,53757,-22748,-47336],"Twelve","Proph"],["Mic","Micah","PCOE","0021311","001302","1-1-2-4-1-3",[93322,1379,-7608,-20556],"Twelve","Proph"],["Joel","Joel","PCOE","0021302","001303","1-1-2-4-1-4",[92310,20570,5737,14634],"Twelve","Proph"],["Obad","Obadiah","PCOE","0021304","001304","1-1-2-4-1-5",[75612,-30866,36045,-34960],"Twelve","Proph"],["Jonah","Jonah","PCOE","0021305","001306","1-1-2-4-1-7",[68941,-56088,6132,-35426],"Twelve","Proph"],["Nah","Nahum","PCOE","0021312","001307","1-1-2-4-1-8",[87472,-39021,-4164,2],"Twelve","Proph"],["Hab","Habakkuk","PCOE","0021313","001310","1-1-2-4-2-1",[91466,-20313,12530,-15990],"Twelve","Proph"],["Zeph","Zephaniah","PCOE","0021314","001311","1-1-2-4-2-2",[81771,24422,-42732,9076],"Twelve","Proph"],["Hag","Haggai","PCOE","0021315","001312","1-1-2-4-2-3",[89754,-4197,-30304,-14128],"Twelve","Proph"],["Zech","Zechariah","PCOE","0021330","001313","1-1-2-4-2-4",[85430,41610,-4407,11926],"Twelve","Proph"],["Mal","Malachi","PCOE","0021331","001315","1-1-2-4-2-6",[73368,-37474,-35661,-33652],"Twelve","Proph"],["Isa","Isaiah","PCOE","00205","001316","1-1-2-4-2-7",[17922,-4196,-2380,4815],"Neviim","Proph"],["Jer","Jeremiah","PCOE","00211","001317","1-1-2-4-2-8",[13723,7086,-2290,-11130],"Neviim","Proph"],["Bar","Baruch","COE","00421","001330","1-1-2-4-4-1",[12996,5022,-8935,9680],"Outside","Proph"],["Lam","Lamentations","PCOE","00313","001331","1-1-2-4-4-2",[17816,-2538,-1496,-6447],"Ketuvim","Proph"],["EpJer","Letter of Jeremiah","cOE","00422","001333","1-1-2-4-4-4",[18964,-2127,-1108,-1506],"Outside","Proph"],["Ezek","Ezekiel","PCOE","00212","001334","1-1-2-4-4-5",[17412,-7666,2268,751],"Neviim","Proph"],["Dan","Daniel","PCOE","00315","001335","1-1-2-4-4-6",[15547,6154,-9378,354],"Ketuvim","Proph"]], TR={"first":{"Bible":["OT","NT"],"OT":["Torah","Neviim","Ketuvim","Outside"],"Torah":["Gen","Exod","Lev","Num","Deut"],"Neviim":["Josh","Judg","Sam","Kgs","Isa","Jer","Ezek","Twelve"],"Sam":["1Sam","2Sam"],"Kgs":["1Kgs","2Kgs"],"Twelve":["Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab","Zeph","Hag","Zech","Mal"],"Ketuvim":["Chr","Ps","Job","Prov","Ruth","Song","Eccl","Lam","Esth","Dan","EzraNeh"],"Chr":["1Chr","2Chr"],"EzraNeh":["Ezra","Neh"],"Outside":["Jub","En","1Esd","4Ezra","Tob","Jdt","1Meq","2Meq","3Meq","Wis","Sir","Bar","EpJer","4Bar","1Macc","2Macc","3Macc","4Macc","PrMan"],"NT":["Gospels","Acts","Catholic","Paul","Rev"],"Gospels":["Matt","Mark","Luke","John"],"Catholic":["Jas","1Pet","2Pet","1John","2John","3John","Jude"],"Paul":["Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess","2Thess","Heb","1Tim","2Tim","Titus","Phlm"]},"last":{"Bible":["OT","NT"],"OT":["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","Kgdms","Par","Proph","Esth","Tob","Jdt","1Esd","EzraNeh","Maccs","Psalter","Job","Prov","Eccl","Song","Wis","Sir","OutsideG"],"Kgdms":["1Sam","2Sam","1Kgs","2Kgs"],"Par":["1Chr","2Chr"],"Proph":["Hos","Amos","Mic","Joel","Obad","Jonah","Nah","Hab","Zeph","Hag","Zech","Mal","Isa","Jer","Bar","Lam","EpJer","Ezek","Dan"],"EzraNeh":["Ezra","Neh"],"Maccs":["1Macc","2Macc","3Macc","4Macc"],"Psalter":["Ps","PrMan"],"OutsideG":["Jub","En","4Ezra","1Meq","2Meq","3Meq","4Bar"],"NT":["Matt","Mark","Luke","John","Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess","2Thess","Heb","1Tim","2Tim","Titus","Phlm","Acts","Jas","1Pet","2Pet","1John","2John","3John","Jude","Rev"]},"nodes":{"Bible":"The Bible (root)","OT":"Old Testament","NT":"New Testament","Torah":"Torah","Neviim":"Nevi'im","Ketuvim":"Ketuvim","Outside":"Outside the 24","Sam":"Samuel","Kgs":"Kings","Chr":"Chronicles","Kgdms":"Kingdoms 1-4","Par":"Paralipomena 1-2","Proph":"The sixteen Prophets","Maccs":"Maccabees 1-4","Psalter":"Psalter (with the Odes)","OutsideG":"Outside the Greek codex","Gospels":"Gospels","Catholic":"Catholic Epistles","Paul":"Epistles of Paul"},"books":{"Gen":"Genesis","Exod":"Exodus","Lev":"Leviticus","Num":"Numbers","Deut":"Deuteronomy","Josh":"Joshua","Judg":"Judges","Ruth":"Ruth","1Sam":"1 Samuel / 1 Kingdoms","2Sam":"2 Samuel / 2 Kingdoms","1Kgs":"1 Kings / 3 Kingdoms","2Kgs":"2 Kings / 4 Kingdoms","1Chr":"1 Chronicles / 1 Paralipomena","2Chr":"2 Chronicles / 2 Paralipomena","EzraNeh":"Ezra-Nehemiah / 2 Esdras","Ezra":"Ezra","Neh":"Nehemiah","Esth":"Esther","Job":"Job","Ps":"Psalms","Prov":"Proverbs","Eccl":"Ecclesiastes","Song":"Song of Songs","Isa":"Isaiah","Jer":"Jeremiah","Lam":"Lamentations","Ezek":"Ezekiel","Dan":"Daniel","Twelve":"The Twelve","Hos":"Hosea","Joel":"Joel","Amos":"Amos","Obad":"Obadiah","Jonah":"Jonah","Mic":"Micah","Nah":"Nahum","Hab":"Habakkuk","Zeph":"Zephaniah","Hag":"Haggai","Zech":"Zechariah","Mal":"Malachi","1Esd":"1 Esdras","Wis":"Wisdom of Solomon","Sir":"Sirach","Jdt":"Judith","Tob":"Tobit","Bar":"Baruch","EpJer":"Letter of Jeremiah","1Macc":"1 Maccabees","2Macc":"2 Maccabees","3Macc":"3 Maccabees","4Macc":"4 Maccabees","PrMan":"Prayer of Manasseh","4Ezra":"4 Ezra (2 Esdras; Izra Sutuel)","Jub":"Jubilees","En":"1 Enoch","1Meq":"1 Meqabyan","2Meq":"2 Meqabyan","3Meq":"3 Meqabyan","4Bar":"4 Baruch (Paralipomena of Jeremiah)","Matt":"Matthew","Mark":"Mark","Luke":"Luke","John":"John","Acts":"Acts","Rom":"Romans","1Cor":"1 Corinthians","2Cor":"2 Corinthians","Gal":"Galatians","Eph":"Ephesians","Phil":"Philippians","Col":"Colossians","1Thess":"1 Thessalonians","2Thess":"2 Thessalonians","Heb":"Hebrews","1Tim":"1 Timothy","2Tim":"2 Timothy","Titus":"Titus","Phlm":"Philemon","Jas":"James","1Pet":"1 Peter","2Pet":"2 Peter","1John":"1 John","2John":"2 John","3John":"3 John","Jude":"Jude","Rev":"Revelation"}};
+const BYID=Object.fromEntries(PL.map(r=>[r[0],{id:r[0],name:r[1],canons:r[2],w5:r[3],w7:r[4],sec:r[5],g:r[6]}]));
+const NAME=id=>(BYID[id]&&BYID[id].name.replace(' (root)',''))||TR.nodes[id]||(TR.books&&TR.books[id])||id;
+const BOOKNO={Gen:1,Ps:19,Jer:24,Lam:25,John:43};
+const CH={Gen:50,Ps:150,Jer:52,Lam:5,John:21};
+const VC={'Gen.1':31,'Gen.2':25,'Gen.3':24,'Gen.4':26,'Gen.5':32,'Gen.6':22,'Gen.7':24,'Gen.8':22,'Gen.9':29,'Gen.10':32,'Gen.11':32,'Ps.119':176,'Jer.10':25,'Lam.1':22,'John.1':51};
+const PRESETS=[['Gen.1.1','Gen 1:1'],['John.1.1','John 1:1'],['Ps.119.176','Ps 119:176'],['Lam.1.1','Lam 1:1'],['Jer.10.11','Jer 10:11']];
+const ABBR={Gen:'Gen',Ps:'Ps',Jer:'Jer',Lam:'Lam',John:'John'};
+let tree='first';
+
+/* ---------- the canon as nodes ---------- */
+const kids=id=>{
+ const t=TR[tree][id];if(t)return t;
+ const p=id.split('.');
+ if(p.length===1&&CH[id])return Array.from({length:CH[id]},(_,i)=>id+'.'+(i+1));
+ if(p.length===2&&VC[id])return Array.from({length:VC[id]},(_,i)=>id+'.'+(i+1));
+ return[]};
+function parentOf(id){const p=id.split('.');if(p.length>1)return p.slice(0,-1).join('.');for(const k in TR[tree])if(TR[tree][k].includes(id))return k;return null}
+const kind=id=>{const p=id.split('.');return p.length===3?'verse':p.length===2?'chapter':BYID[id]&&!['Bible','OT','NT','EzraNeh','Twelve'].includes(id)?'book':'group'};
+function title(id){const p=id.split('.');if(p.length===3)return`${NAME(p[0])} ${p[1]}:${p[2]}`;if(p.length===2)return`${NAME(p[0])} ${p[1]}`;return NAME(id)}
+function shortLabel(id){const p=id.split('.');if(p.length>1)return p.at(-1);return id==='Bible'?'Bible':id}
+
+/* ---------- verse tiles (Form 0x5 at 60-63, D1) ---------- */
+function tileOf(id){const[b,c,v]=id.split('.'),book=BOOKNO[b],ch=+c,vs=+v,X=((book*152+ch)*177+vs)*200;
+ const nt=book>=40,aram=id==='Jer.10.11',wit=nt?5:1,scheme=nt?0:5,lang=nt?2:aram?1:0,gate=(6<<5)|(lang<<2);
+ const core=(X%881)*1048576+(X%883)*1024+(X%887);
+ const w=BigInt(core)|(BigInt(wit)<<36n)|(BigInt(scheme)<<40n)|(BigInt(gate)<<48n)|(5n<<60n);
+ return{w,X,res:[X%881,X%883,X%887],hex:'0x'+w.toString(16).padStart(16,'0'),key:'0x'+(w&0xFFFFFFFFFFFFn).toString(16).padStart(12,'0')}}
+function decode(w){const g=(n,l)=>Number((w>>BigInt(l))&((1n<<BigInt(n))-1n)),core=g(32,0),x=(core>>>20)&1023,y=(core>>>10)&1023,z=core&1023;
+ if(g(4,60)!==5)return null;const u2=(((y-x)*441)%883+883)%883,u3=((((((z-x)*739)%887+887)%887-u2)*665)%887+887)%887;let X=x+881*u2+881*883*u3;
+ const t=X%200;X=Math.floor(X/200);const v=X%177;X=Math.floor(X/177);return{book:Math.floor(X/152),chapter:X%152,verse:v,token:t}}
+const FIELDS=[[0,30,'core'],[30,2,'zero'],[32,4,'scale'],[36,4,'witness'],[40,4,'scheme'],[44,4,'reserved'],[48,8,'gate'],[56,4,'reserved'],[60,4,'form']];
+const FCOL={core:'#22d3ee',witness:'#e879f9',scheme:'#38bdf8',gate:'#34d399',form:'#fbbf24',zero:'#334155',scale:'#334155',reserved:'#334155'};
+const tickAng=b=>-Math.PI/2+(63-b)*2*Math.PI/64; // bit 63 at the crown, clockwise
+
+/* ---------- plates: one circle, laid out once ---------- */
+const R=100,cache=new Map();
+function plate(id){let p=cache.get(id);if(p)return p;const ks=kids(id),n=ks.length;const lenses=[];
+ if(n===1)lenses.push({x:0,y:0,r:.5*R,id:ks[0]});
+ else if(n&&n<=12){const a=.56*R,r=Math.min(.3*R,a*Math.sin(Math.PI/n)*.9);ks.forEach((k,i)=>{const t=-Math.PI/2+2*Math.PI*i/n;lenses.push({x:a*Math.cos(t),y:a*Math.sin(t),r,id:k})})}
+ else if(n){const A=.74*R,r=A*Math.sqrt(1/n)*.86;ks.forEach((k,i)=>{const rad=A*Math.sqrt((i+.5)/n),t=-Math.PI/2+i*2.399963;lenses.push({x:rad*Math.cos(t),y:rad*Math.sin(t),r,id:k})})}
+ p={id,R,lenses,kind:kind(id)};cache.set(id,p);return p}
+
+/* ---------- drawing ---------- */
+const cv=$('#cv'),g=cv.getContext('2d');let W,H,D,M,CX,CY;
+const INK='#e2e8f0',SOFT='rgba(148,163,184,.55)',BAND='rgba(34,211,238,.10)';
+function arcText(text,cx,cy,r,size,col,start=-Math.PI/2){g.save();g.font=`600 ${size}px Inter,sans-serif`;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+ const total=[...text].reduce((s,c)=>s+g.measureText(c).width,0),span=total/r;let a=start-span/2;
+ for(const c of text){const w=g.measureText(c).width/r;a+=w/2;g.save();g.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));g.rotate(a+Math.PI/2);g.fillText(c,0,0);g.restore();a+=w/2}g.restore()}
+function drawPlate(p,s,x,y,alpha,depth){
+ const r=p.R*s;if(r<1)return;g.globalAlpha=alpha;
+ // body
+ g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=p.kind==='verse'?'#071022':'#06101f';g.fill();
+ g.lineWidth=Math.max(1,r*.012);g.strokeStyle=INK;g.stroke();
+ if(p.kind!=='verse'){g.beginPath();g.arc(x,y,r*.88,0,7);g.lineWidth=Math.max(.6,r*.006);g.strokeStyle=SOFT;g.stroke();
+  g.beginPath();g.arc(x,y,r*.94,0,7);g.lineWidth=r*.11;g.strokeStyle=BAND;g.stroke();
+  if(p.kind==='book'){g.beginPath();g.arc(x,y,r*.97,0,7);g.lineWidth=Math.max(.6,r*.006);g.strokeStyle=INK;g.stroke()}
+  // crown
+  g.beginPath();g.moveTo(x,y-r*1.0);g.lineTo(x+r*.03,y-r*.94);g.lineTo(x,y-r*.88);g.lineTo(x-r*.03,y-r*.94);g.closePath();g.fillStyle=INK;g.fill();
+  if(r>90){const b=BYID[p.id];let band=title(p.id).toUpperCase();if(b&&p.kind==='book')band+=`  ·  w5 ${b.w5}  ·  w7 ${b.w7}`;
+   arcText(band,x,y,r*.94,Math.min(26,r*.05),INK,-Math.PI/2+Math.min(1.2,band.length*.012)+.12)}
+  if(p.kind==='book'&&r>140)canonMarks(p.id,x,y,r);
+  if(!p.lenses.length&&r>30){g.font=`500 ${Math.min(18,r*.08)}px Inter,sans-serif`;g.fillStyle=SOFT;g.textAlign='center';g.fillText(p.kind==='book'?'not opened in the pilot':'no chapters loaded',x,y+r*.12)}
+  if(!p.lenses.length&&r>30){g.font=`700 ${Math.min(42,r*.16)}px Inter,sans-serif`;g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.fillText(title(p.id),x,y-r*.05)}
+ }else seal(p.id,x,y,r);
+ // lenses
+ for(const l of p.lenses){const lr=l.r*s,X=x+l.x*s,Y=y+l.y*s;if(X+lr<0||Y+lr<0||X-lr>W||Y-lr>H)continue;
+  if(lr>4)seen.push([X,Y,lr,l.id]);
+  const t=Math.min(1,Math.max(0,(lr-46)/(130-46)));
+  if(t<1&&lr>2){g.globalAlpha=alpha;g.beginPath();g.arc(X,Y,lr,0,7);g.fillStyle='#0b1730';g.fill();g.lineWidth=Math.max(.6,lr*.04);
+   const k=kind(l.id),demon=k==='verse'&&l.id==='Jer.10.11';
+   g.strokeStyle=k==='book'&&!kids(l.id).length?SOFT:INK;g.stroke();
+   if(lr>9){g.globalAlpha=alpha*(1-t);g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`600 ${Math.min(lr*.55,lr*1.6/Math.max(2,shortLabel(l.id).length))}px Inter,sans-serif`;g.fillText(shortLabel(l.id),X,Y)}}
+  if(t>0&&depth<7)drawPlate(plate(l.id),lr/R,X,Y,alpha*t,depth+1)}
+ g.globalAlpha=1}
+function canonMarks(id,x,y,r){const c=(BYID[id].canons||'');['P','C','O','E'].forEach((k,i)=>{const a=Math.PI/2+(i-1.5)*.09,px=x+r*.8*Math.cos(a),py=y+r*.8*Math.sin(a),on=c.toUpperCase().includes(k),low=c.includes(k.toLowerCase());
+ g.beginPath();g.arc(px,py,r*.022,0,7);g.lineWidth=Math.max(1,r*.006);g.strokeStyle=INK;g.stroke();if(on){g.fillStyle=low?SOFT:INK;g.fill()}
+ g.font=`600 ${r*.025}px Inter`;g.fillStyle=SOFT;g.textAlign='center';g.fillText(k,px,py+r*.05)})}
+function seal(id,x,y,r){const T=tileOf(id);
+ // decoration: field arcs (pale)
+ for(const[lsb,n,f]of FIELDS){g.beginPath();g.arc(x,y,r*.985,tickAng(lsb+n-1)-Math.PI/64,tickAng(lsb)+Math.PI/64);g.lineWidth=r*.02;g.strokeStyle=FCOL[f];g.globalAlpha*=.55;g.stroke();g.globalAlpha/=.55}
+ // meaning: the 64 bits, long tick = 1, dot = 0
+ for(let b=0;b<64;b++){const a=tickAng(b),on=(T.w>>BigInt(b))&1n,c=Math.cos(a),s=Math.sin(a);
+  if(on){g.beginPath();g.moveTo(x+r*.8*c,y+r*.8*s);g.lineTo(x+r*.95*c,y+r*.95*s);g.lineWidth=Math.max(1,r*.018);g.strokeStyle=INK;g.stroke()}
+  else{g.beginPath();g.arc(x+r*.92*c,y+r*.92*s,Math.max(.8,r*.009),0,7);g.fillStyle=INK;g.fill()}}
+ // the CRT clock: three hands, x mod 881, 883, 887
+ const hands=[[T.res[0]/881,.62,'#22d3ee'],[T.res[1]/883,.5,'#e879f9'],[T.res[2]/887,.38,'#fbbf24']];
+ g.beginPath();g.arc(x,y,r*.7,0,7);g.lineWidth=Math.max(.6,r*.005);g.strokeStyle=SOFT;g.stroke();
+ hands.forEach(([f,L,c],i)=>{const a=-Math.PI/2+f*2*Math.PI;g.beginPath();g.moveTo(x,y);g.lineTo(x+r*L*Math.cos(a),y+r*L*Math.sin(a));g.lineWidth=Math.max(1,r*(.016-.003*i));g.strokeStyle=c;g.stroke()});
+ g.beginPath();g.arc(x,y,r*.03,0,7);g.fillStyle=INK;g.fill();
+ if(r>60){g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.font=`700 ${r*.075}px Inter,sans-serif`;g.fillText(title(id),x,y+r*.22);
+  g.font=`500 ${r*.042}px "Fira Code",monospace`;g.fillStyle=SOFT;g.fillText(T.hex,x,y+r*.33);g.fillText(`x₁ ${T.res[0]} · x₂ ${T.res[1]} · x₃ ${T.res[2]}`,x,y+r*.41)}}
+
+/* ---------- the camera: a stack of lenses ---------- */
+let stack=[{id:'Bible'}],v={s:1,x:0,y:0},dirty=true,seen=[],fly=0;
+const topOf=()=>stack[stack.length-1];
+const fit=()=>({s:M/2/(R*1.15),x:CX,y:CY});
+const mid=(x,y)=>Math.hypot(x-CX,y-CY);
+const covers=(x,y,r)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))<r;
+function out(view,l){const s=view.s*R/l.r;return{s,x:view.x-l.x*s,y:view.y-l.y*s}}
+function inn(view,l){return{s:view.s*l.r/R,x:view.x+l.x*view.s,y:view.y+l.y*view.s}}
+function rebase(){
+ while(stack.length>1){if(R*v.s>.36*M&&mid(v.x,v.y)<R*v.s)break;const t=stack.pop(),q=plate(topOf().id);v=out(v,q.lenses[t.i])}
+ for(;;){const p=plate(topOf().id),i=p.lenses.findIndex(l=>l.r*v.s>.42*M&&mid(v.x+l.x*v.s,v.y+l.y*v.s)<l.r*v.s);if(i<0)break;v=inn(v,p.lenses[i]);stack.push({id:p.lenses[i].id,i})}}
+function frame(){requestAnimationFrame(frame);if(!dirty)return;dirty=false;seen=[];rebase();
+ g.setTransform(D,0,0,D,0,0);g.fillStyle='#020617';g.fillRect(0,0,W,H);
+ let w=v,i=stack.length-1;while(i>0&&!covers(w.x,w.y,R*w.s)){w=out(w,plate(stack[i-1].id).lenses[stack[i].i]);i--}
+ drawPlate(plate(stack[i].id),w.s,w.x,w.y,1,0);crumbs();info()}
+function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;if(W>760){CX=(W+364)/2;CY=H/2;M=Math.min(W-364,H)}else{const y0=48,y1=$('#panel').getBoundingClientRect().top-8;CX=W/2;CY=(y0+y1)/2;M=Math.min(W,y1-y0)}cv.width=W*D;cv.height=H*D;dirty=true}
+addEventListener('resize',size);size();v=fit();
+$('#fold').onclick=()=>{const f=$('#panel').classList.toggle('folded');$('#fold').textContent=f?'Show panel':'Hide panel';$('#fold').setAttribute('aria-expanded',String(!f));size();v=fit()};
+
+/* ---------- moving ---------- */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function zoom(x,y,k){if(stack.length===1&&v.s*k<fit().s*.5)return;v={s:v.s*k,x:x+(v.x-x)*k,y:y+(v.y-y)*k};dirty=true}
+cv.addEventListener('wheel',e=>{e.preventDefault();fly++;zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0018)))},{passive:false});
+const ptr=new Map();let moved=0;
+cv.addEventListener('pointerdown',e=>{fly++;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{const a=ptr.get(e.pointerId);if(!a){hover(e.clientX,e.clientY);return}const b=[e.clientX,e.clientY],o=[...ptr.entries()].find(([i])=>i!==e.pointerId);moved+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ if(o)zoom(o[1][0],o[1][1],Math.hypot(b[0]-o[1][0],b[1]-o[1][1])/Math.max(1,Math.hypot(a[0]-o[1][0],a[1]-o[1][1])));else{v.x+=b[0]-a[0];v.y+=b[1]-a[1];dirty=true}ptr.set(e.pointerId,b)});
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)cv.classList.remove('drag')};
+cv.addEventListener('pointerup',e=>{up(e);if(moved<5){const h=hover(e.clientX,e.clientY);if(h)glide(h[0],h[1],h[2],++fly,650)}});
+cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k={'+':1.3,'=':1.3,'-':1/1.3}[e.key];if(k){fly++;zoom(CX,CY,k)}if(e.key==='Escape'&&stack.length>1){fly++;stack.pop();v=fit();dirty=true}});
+function hover(x,y){let best=null;for(const s of seen)if(Math.hypot(x-s[0],y-s[1])<s[2]&&(!best||s[2]<best[2]))best=s;const tip=$('#tip');
+ if(!best||best[2]>M*.45){tip.style.display='none';return null}tip.textContent=title(best[3]);tip.style.display='block';tip.style.left=Math.min(x+14,W-tip.offsetWidth-8)+'px';tip.style.top=Math.min(y+14,H-40)+'px';return best}
+function glide(x,y,r,id,ms){const K=M/2/1.12/r;if(calm)ms=1;return new Promise(done=>{const t0=performance.now();let last=0,cx=x,cy=y;
+ const step=now=>{if(id!==fly)return done(false);const t=Math.min(1,(now-t0)/ms),e=t*t*(3-2*t),k=Math.exp(Math.log(K)*(e-last)),nx=x+(CX-x)*e,ny=y+(CY-y)*e;
+  v={s:v.s*k,x:nx+(v.x-cx)*k,y:ny+(v.y-cy)*k};cx=nx;cy=ny;last=e;rebase();dirty=true;t<1?requestAnimationFrame(step):done(true)};requestAnimationFrame(step)})}
+function chainTo(id){const c=[id];while(c[0]!=='Bible'){const p=parentOf(c[0]);if(!p)return null;c.unshift(p)}return c}
+async function visit(id,animate=true){const c=chainTo(id);if(!c)return;fly++;const my=fly;
+ if(!animate||calm){stack=c.map((n,j)=>({id:n,i:j?plate(c[j-1]).lenses.findIndex(l=>l.id===n):undefined}));v=fit();dirty=true;return}
+ stack=[{id:'Bible'}];v=fit();dirty=true;
+ for(let j=1;j<c.length;j++){const p=plate(topOf().id),l=p.lenses.find(l=>l.id===c[j]);if(!l||my!==fly)return;if(!await glide(v.x+l.x*v.s,v.y+l.y*v.s,l.r*v.s,my,520))return;
+  if(topOf().id!==c[j]){stack.push({id:c[j],i:p.lenses.indexOf(l)});v=fit();}}}
+function setTree(t){if(t===tree)return;const here=[...stack].reverse().map(s=>s.id).find(id=>t==='first'?(id in TR.first||parentIn('first',id)):(id in TR.last||parentIn('last',id)))||'Bible';
+ tree=t;cache.clear();$('#tf').setAttribute('aria-pressed',t==='first');$('#tl').setAttribute('aria-pressed',t==='last');visit(here,false)}
+function parentIn(t,id){if(id.includes('.'))return true;for(const k in TR[t])if(TR[t][k].includes(id))return true;return false}
+$('#tf').onclick=()=>setTree('first');$('#tl').onclick=()=>setTree('last');
+$('#desc').innerHTML=PRESETS.map(([id,t])=>`<button data-go="${id}">${t}</button>`).join('');
+$('#desc').onclick=e=>{const b=e.target.closest('[data-go]');if(b)visit(b.dataset.go)};
+
+/* ---------- words ---------- */
+let lastCrumb='';
+function crumbs(){const k=stack.map(s=>s.id).join();if(k===lastCrumb)return;lastCrumb=k;const el=$('#crumbs');el.replaceChildren();
+ stack.forEach((s,j)=>{if(j){const i=document.createElement('i');i.textContent='›';el.append(i)}const sp=document.createElement('span');sp.textContent=title(s.id);sp.onclick=()=>{fly++;stack.length=j+1;v=fit();dirty=true};el.append(sp)});el.scrollLeft=el.scrollWidth;
+ history.replaceState(null,'','#'+topOf().id.replace(/\./g,'-'))}
+let lastInfo='';
+function info(){const id=topOf().id;if(id+tree===lastInfo)return;lastInfo=id+tree;const k=kind(id),b=BYID[id],el=$('#info');let h=`<h2>${title(id)}</h2>`;
+ if(k==='verse'){const T=tileOf(id);h+=`<p class="small">The seal is this verse's 64-bit tile. Long ticks are 1s, dots are 0s, read clockwise from the crown (bit 63). The three hands are the remainders of its address X.</p><dl class="kv"><dt>tile</dt><dd>${T.hex}</dd><dt>key48</dt><dd>${T.key}</dd><dt>X</dt><dd>${T.X}</dd><dt>residues</dt><dd>${T.res.join(', ')}</dd></dl><button id="rb">Read the seal back</button><div id="rbo"></div>`}
+ else if(b){h+=`<dl class="kv"><dt>w5</dt><dd>${b.w5}</dd><dt>w7</dt><dd>${b.w7}</dd><dt>γ</dt><dd>(${b.g.join(', ')})</dd><dt>canons</dt><dd>${b.canons||'—'}</dd></dl><p class="small">${kids(id).length?kids(id).length+' circles inside.':'Not opened in the pilot.'} Switch the order above: the same book is filed elsewhere, under the same certificate γ.</p>`}
+ else h+=`<p class="small">${kids(id).length} circles inside${k==='chapter'?' (verses)':''}.</p>`;
+ el.innerHTML=h;const rb=$('#rb');if(rb)rb.onclick=()=>{const r=readBack(id);$('#rbo').innerHTML=`<p class="${r.same?'ok':'bad'}">${r.same?'Same tile':'Mismatch'}: read ${r.read} from ${r.marks} marks of the drawing, decodes to ${r.decoded}.</p>`}}
+
+/* ---------- read-back: draw the seal as SVG, read it back from its marks alone ---------- */
+function sealSVG(id){const T=tileOf(id),r=100,parts=[];for(let b=0;b<64;b++){const a=tickAng(b),c=Math.cos(a),s=Math.sin(a);
+ if((T.w>>BigInt(b))&1n)parts.push(`<line x1="${(r*.8*c).toFixed(3)}" y1="${(r*.8*s).toFixed(3)}" x2="${(r*.95*c).toFixed(3)}" y2="${(r*.95*s).toFixed(3)}"/>`);
+ else parts.push(`<circle cx="${(r*.92*c).toFixed(3)}" cy="${(r*.92*s).toFixed(3)}" r="1"/>`)}
+ for(let i=parts.length-1;i>0;i--){const j=(i*7919+13)%(i+1);[parts[i],parts[j]]=[parts[j],parts[i]]} // order carries nothing
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${parts.join('')}</svg>`}
+function readBack(id){const svg=new DOMParser().parseFromString(sealSVG(id),'image/svg+xml');let w=0n,marks=0;
+ for(const l of svg.querySelectorAll('line')){const x=+l.getAttribute('x2'),y=+l.getAttribute('y2');const b=63-Math.round(((Math.atan2(y,x)+Math.PI/2)/(2*Math.PI)*64+64))%64;w|=1n<<BigInt(b);marks++}
+ marks+=svg.querySelectorAll('circle').length;const T=tileOf(id),d=decode(w),ref=d?`book ${d.book}, ${d.chapter}:${d.verse}`:'nothing (not Form 0x5)';
+ return{same:w===T.w,read:'0x'+w.toString(16).padStart(16,'0'),marks,decoded:ref}}
+
+/* ---------- search ---------- */
+$('#q').oninput=()=>{const q=$('#q').value.trim(),out=$('#hits');out.replaceChildren();if(q.length<2)return;
+ const m=q.match(/^(\w+)\s+(\d+)(?::(\d+))?$/i);const res=[];
+ if(m){const bk=Object.keys(CH).find(b=>NAME(b).toLowerCase().startsWith(m[1].toLowerCase())||b.toLowerCase()===m[1].toLowerCase());
+  if(bk){const id=bk+'.'+m[2]+(m[3]?'.'+m[3]:'');const ok=m[3]?(VC[bk+'.'+m[2]]>=+m[3]):(+m[2]<=CH[bk]);if(ok)res.push([id,title(id)])}}
+ for(const id of new Set([...Object.keys(BYID),...Object.keys(TR.nodes)]))if(res.length<12&&title(id).toLowerCase().includes(q.toLowerCase())&&chainTo(id))res.push([id,title(id)]);
+ res.slice(0,12).forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>visit(id);out.append(b)})};
+
+/* ---------- agents ---------- */
+window.ATLAS={get path(){return stack.map(s=>title(s.id))},get tree(){return tree},visit:id=>visit(id,false),setTree,tile:id=>{const T=tileOf(id);return{tile:T.hex,key48:T.key,X:T.X,residues:T.res}},readBack,sealSVG};
+
+const h0=location.hash.slice(1).replace(/-/g,'.');if(h0&&chainTo(h0))visit(h0,false);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
