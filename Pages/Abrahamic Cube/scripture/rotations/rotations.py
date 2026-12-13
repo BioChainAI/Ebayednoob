@@ -1,4 +1,4 @@
-"""Rotations and circles: the claims register RC1-RC12 of PLAN.md in this folder.
+"""Rotations and circles: the claims register RC1-RC16 of PLAN.md in this folder.
 
     python3 -B -I "Pages/Abrahamic Cube/scripture/rotations/rotations.py"           print the results
     python3 -B -I "Pages/Abrahamic Cube/scripture/rotations/rotations.py" --write   rewrite results.json, rotations-data.js
@@ -10,6 +10,8 @@ the certificate gamma of every book) and the Canon Atlas (lenses, a 64-tick rim,
 This script decides the exact claims (all or nothing, each with a control that must fail) and runs the one
 statistical claim registered so far (RC6, Kolmogorov-Smirnov against uniform, Monte Carlo with the shared Rng).
 RC10 waits for full verse counts; RC11's Ramanujan property is the cube's AC5, so only its generator sets are checked.
+RC13-RC16 (registered by amendment) add the Kind-aware verse reader of ../reader/ and a fourth rotary system, the
+S.P.I.R.E. pump clock and kernel ABI of BioChain-AI protocol/ (720 frames in 12 sectors, even parity at bit 59).
 
 Inputs are read, never written: ../results/placements.json (the 89 certificates), the engine's index.html (only to
 confirm its Form 2 moduli and its CRT readout) and the Canon Atlas page (only to confirm its pilot table and hands).
@@ -28,9 +30,11 @@ SECTION = os.path.dirname(SCRIPTURE)
 PAGES = os.path.dirname(SECTION)
 sys.path.insert(0, os.path.join(SECTION, 'reference'))
 sys.path.insert(0, os.path.join(PAGES, 'Hyperbolic Oracles', 'reference'))
+sys.path.insert(0, os.path.join(SCRIPTURE, 'reader'))
 
 from acref import quat as Q  # noqa: E402
 from hpstep.prng import Rng  # noqa: E402
+import verse_reader as VR  # noqa: E402
 
 PLACEMENTS = os.path.join(SCRIPTURE, 'results', 'placements.json')
 ENGINE = os.path.join(PAGES, 'Geometric Calculator', 'index.html')
@@ -47,6 +51,8 @@ BOOKNO = {'Gen': 1, 'Ps': 19, 'Jer': 24, 'Lam': 25, 'John': 43}
 PILOT = {'Gen.1': 31, 'Gen.2': 25, 'Gen.3': 24, 'Gen.4': 26, 'Gen.5': 32, 'Gen.6': 22, 'Gen.7': 24, 'Gen.8': 22,
          'Gen.9': 29, 'Gen.10': 32, 'Gen.11': 32, 'Ps.119': 176, 'Jer.10': 25, 'Lam.1': 22, 'John.1': 51}
 ENGINE_WHEEL = (1, 7, 11, 13, 17, 19, 23, 29)
+# S.P.I.R.E. pump clock (BioChain-AI protocol/pump_clock.py): 720 frames, 12 sectors of pi/6, windows at ticks 6, 12.
+PUMP_FRAMES, PUMP_SECTORS = 720, 12
 MC_DRAWS = 10000
 SEED_RC6 = 7000000
 SEED_RC6_CONTROL = 7000001
@@ -358,6 +364,123 @@ def run():
                    'identity_after_4': back, 'control_1_plus_2i_keeps_S5': len(ctrl)}
     res['RC12']['holds'] = res['RC12']['S5_closed'] and res['RC12']['S7_closed'] and swaps and back
     res['RC12']['valid'] = len(ctrl) < len(Q.S5)
+
+    # RC13 - the Kind-aware reader: read under BIBLE_VERSE_ADDRESS, every pilot tile gives back its own address.
+    back = 0
+    for r in refs:
+        b, c, v = r.split('.')
+        t = VR.read(tiles[r][1], 'BIBLE_VERSE_ADDRESS')
+        back += (t['form'], t['book'], t['chapter'], t['verse'], t['token'], t['x']) == (
+            5, BOOKNO[b], int(c), int(v), 0, tiles[r][0])
+    try:
+        VR.read(tiles['Gen.1.1'][1])
+        refuses = False
+    except ValueError:
+        refuses = True
+    ctrl = sum(1 for r in refs if VR.read(tiles[r][1], 'EINSTEIN1_TILES')['crt'] == tiles[r][0])
+    enc = sum(1 for r in refs if VR.encode(BOOKNO[r.split('.')[0]], int(r.split('.')[1]), int(r.split('.')[2]),
+                                           **({'witness': 5, 'scheme': 0, 'lang': 2} if BOOKNO[r.split('.')[0]] >= 40
+                                              else {'lang': 1 if r == 'Jer.10.11' else 0})) == tiles[r][1])
+    g = VR.read(tiles['Gen.1.1'][1], 'BIBLE_VERSE_ADDRESS')
+    res['RC13'] = {'gives_back_address': back, 'of': len(refs), 'refuses_undeclared_kind': refuses,
+                   'reader_encode_matches_atlas_tile': enc,
+                   'control_einstein1_gives_back_X': ctrl,
+                   'example': {'ref': 'Gen 1:1', 'tile': f'0x{tiles["Gen.1.1"][1]:016x}',
+                               'reads': {k: g[k] for k in ('form', 'locus', 'lang', 'witness', 'scheme', 'residues',
+                                                           'x', 'book', 'chapter', 'verse', 'token')}}}
+    res['RC13']['holds'] = back == len(refs) and refuses and enc == len(refs)
+    res['RC13']['valid'] = ctrl < len(refs)
+
+    # RC14 - the validator, and what S.P.I.R.E.'s parity bit adds against single-bit flips.
+    honest = sum(1 for r in refs if not VR.validate(tiles[r][1]))
+    flips = caught = caught_p = 0
+    missed_by_field = {}
+    fields = ((63, 60, 'form'), (59, 56, 'reserved 56-59'), (55, 53, 'locus'), (52, 52, 'sigma'),
+              (51, 50, 'language'), (49, 48, 'flags'), (47, 44, 'reserved 44-47'), (43, 40, 'scheme'),
+              (39, 36, 'witness'), (35, 32, 'scale'), (31, 30, 'core 30-31'), (29, 0, 'residues'))
+    for r in refs:
+        w, wp = tiles[r][1], VR.with_parity(tiles[r][1])
+        for k in range(64):
+            flips += 1
+            if VR.validate(w ^ (1 << k)):
+                caught += 1
+            else:
+                name = next(n for hi, lo, n in fields if lo <= k <= hi)
+                missed_by_field[name] = missed_by_field.get(name, 0) + 1
+            caught_p += bool(VR.validate(wp ^ (1 << k), parity_bit=True))
+    honest_p = sum(1 for r in refs if not VR.validate(VR.with_parity(tiles[r][1]), parity_bit=True))
+    # The control as registered: parity alone must miss some two-bit flips inside the core. (The first run checked them
+    # with the whole validator instead, which caught all of them; both counts are kept, see PLAN.md, amendments.)
+    two = missed2 = missed2_full = 0
+    for r in refs:
+        wp = VR.with_parity(tiles[r][1])
+        for k in range(0, 30, 3):
+            two += 1
+            bad = wp ^ (1 << k) ^ (1 << (k + 1))
+            missed2 += VR.parity(bad) == VR.bits(bad, 59, 59)
+            missed2_full += not VR.validate(bad, parity_bit=True)
+    spire_rejects = sum(1 for r in refs if VR.parity(tiles[r][1]) != VR.bits(tiles[r][1], 59, 59))
+    res['RC14'] = {'honest_accepted': honest, 'of': len(refs), 'single_flips': flips,
+                   'caught_without_parity': caught, 'missed_without_parity_by_field': missed_by_field,
+                   'honest_accepted_with_parity': honest_p, 'caught_with_parity': caught_p,
+                   'control_two_bit_flips_in_core': two, 'control_two_bit_flips_missed_by_parity_alone': missed2,
+                   'two_bit_flips_missed_by_the_whole_validator': missed2_full,
+                   'todays_tiles_a_spire_node_rejects_on_parity': spire_rejects}
+    res['RC14']['holds'] = honest == honest_p == len(refs) and caught_p == flips
+    res['RC14']['valid'] = missed2 > 0
+
+    # RC15 - a verse on the S.P.I.R.E. pump clock: sector boundaries and crystallization windows.
+    w = PUMP_FRAMES // PUMP_SECTORS
+    sect = node0 = cryst = 0
+    cryst_refs = []
+    for r in refs:
+        b, c, v = r.split('.')
+        x, v = tiles[r][0], int(v)
+        m = (BOOKNO[b] * 152 + int(c)) * 177 + v
+        on_sector = x % PUMP_FRAMES % w == 0
+        sect += on_sector == (v % 3 == 0)
+        node0 += on_sector == (x % 30 == 0)
+        in_window = x % PUMP_FRAMES in (0, PUMP_FRAMES // 2)
+        cryst += in_window == (m % 9 == 0)
+        if in_window:
+            cryst_refs.append(r)
+    on = sum(1 for r in refs if tiles[r][0] % PUMP_FRAMES % w == 0)
+    ctrl = sum(1 for r in refs if (address(BOOKNO[r.split('.')[0]], int(r.split('.')[1]), int(r.split('.')[2]),
+                                           slots=199) % PUMP_FRAMES % w == 0) == (int(r.split('.')[2]) % 3 == 0))
+    res['RC15'] = {'sector_rule': sect, 'same_verses_as_node_0': node0, 'window_rule': cryst, 'of': len(refs),
+                   'on_a_sector_boundary': on, 'in_a_crystallization_window': len(cryst_refs),
+                   'first_in_window': cryst_refs[:6], 'control_199_slots_sector_rule': ctrl}
+    res['RC15']['holds'] = sect == node0 == cryst == len(refs)
+    res['RC15']['valid'] = ctrl < len(refs)
+
+    # RC16 - every certificate is an exact chain weave; the mirror chain is conj(gamma); order matters.
+    peeled = mirror = differs = 0
+    lengths = []
+    for _, gm in books:
+        l5, rem = Q.peel(gm, Q.S5, 5)
+        l7, unit = Q.peel(rem, Q.S7, 7)
+        word = [Q.S5[s] for s in l5] + [Q.S7[s] for s in l7]
+        fwd = mir = rev = Q.ONE
+        for q in word:
+            fwd = Q.mul(fwd, q)
+        for q in reversed(word):
+            mir = Q.mul(mir, Q.conj(q))
+            rev = Q.mul(rev, q)
+        peeled += Q.mul(fwd, unit) == gm and Q.norm(unit) == 1
+        mirror += mir == Q.conj(fwd)
+        differs += rev != fwd
+        lengths.append(len(word))
+    rep = [Q.S7[0]] * 5
+    f = r_ = Q.ONE
+    for q in rep:
+        f = Q.mul(f, q)
+    for q in reversed(rep):
+        r_ = Q.mul(r_, q)
+    res['RC16'] = {'peeled_back_exactly': peeled, 'mirror_is_conjugate': mirror, 'reversed_differs': differs,
+                   'of': len(books), 'word_lengths': {'min': min(lengths), 'max': max(lengths)},
+                   'control_repeated_letter_reversed_differs': r_ != f}
+    res['RC16']['holds'] = peeled == mirror == differs == len(books)
+    res['RC16']['valid'] = r_ == f
 
     # The atlas page must carry the same pilot table as this script.
     m = re.search(r'const VC=(\{[^}]*\});', atlas)

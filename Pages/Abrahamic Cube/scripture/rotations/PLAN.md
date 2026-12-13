@@ -73,3 +73,23 @@ distribution with a ±3 window; one-sided, Holm-corrected; the known acrostic ch
 - 2026-12-13: RC12 added during the first run of RC1-RC11, as an exact claim (all or nothing). It reuses
   `abrahamic_core.js`'s `clockNormalises` fact (conjugation by 1+i is the 90° turn about i) and adds the action on the
   two letter sets. No statistical claim was added or changed after a run.
+- 2026-12-13, before any of them was run: RC13-RC16 registered. Two inputs are new. (1) The decision on RC2 and RC3:
+  the engine side gets a Kind-aware reader (`../reader/`), and D1 stays as it is. This follows D1's own migration plan
+  in BioChainAI/SHD-CCP (`decisions/D1-form-id-position`): streams declare their Kind, and the engine's engram layout
+  (Form at 40-43) is the named profile `EINSTEIN1_TILES`. The calculator's `index.html` is not edited. (2) A fourth
+  rotary system, S.P.I.R.E.: the pump clock and the 64-bit kernel ABI of BioChain-AI `protocol/` (commit 1438a65),
+  copied in Owl Academy `BioChain-AI/BioChain_Enterprise/` (commit 9e0c127). Its pump clock has 720 frames in 12
+  sectors of π/6 (60 frames each), with crystallization windows at ticks 6 and 12 (frames 360 and 0). Its kernel puts
+  the Form at 60-63, as D1 does, and an even-parity bit at 59 over the other 63 bits. Its chain weave multiplies unit
+  quaternions in order and checks a mirror chain (the conjugates in reverse order).
+
+| # | Claim | Kind | Prediction | Control that must fail |
+| --- | --- | --- | --- | --- |
+| RC13 | Read with the reader under the declared Kind `BIBLE_VERSE_ADDRESS`, every pilot tile gives back its own book, chapter, verse, token 0 and X; the reader refuses a word with no declared Kind | Shared spec | Holds (573 of 573) | The same tiles read under `EINSTEIN1_TILES` must not give back X (expected 0 of 573) |
+| RC14 | The reader's validator (the decoding rules of BIBLE-VERSE-1 section 7, ported to the D1 layout) accepts every honest pilot tile, and with S.P.I.R.E.'s even parity written into the reserved bit 59 it rejects every single-bit flip of every tile (573 × 64) | Shared spec and identity | Holds. Reported without a prediction: the share of single-bit flips the validator catches without parity, and how many of today's tiles a S.P.I.R.E. node's `unpack` would reject on parity | Two-bit flips inside the core: parity must miss some |
+| RC15 | On the S.P.I.R.E. pump clock (frame = X mod 720), a verse (token 0) sits on a π/6 sector boundary exactly when v ≡ 0 (mod 3), the same verses that sit on node 0 of the engine's 30-node clock, and in a crystallization window (frame 0 or 360) exactly when m = (book · 152 + chapter) · 177 + v ≡ 0 (mod 9) | Identity (from the formula for X) | Holds | With 199 slots, the sector rule must fail |
+| RC16 | Every certificate γ is an exact chain weave: peeling γ (E5) gives a letter word whose ordered product is γ up to a unit; the mirror chain (conjugates in reverse order) equals conj(γ) exactly, so a mirror check adds nothing to the forward check; the reversed chain without conjugates differs from γ | Identity | Holds for all 89 | A word of one repeated letter: the reversed chain must equal the forward chain |
+- 2026-12-13, after the first run of RC13-RC16: the first implementation of RC14's control checked the two-bit flips
+  with the whole validator (parity and the section 7 rules) instead of parity alone, as registered above. The whole
+  validator caught all 5,730, so that run marked the control void. The script now checks parity alone, as registered,
+  and keeps both counts in `results.json`. No prediction or threshold was changed.

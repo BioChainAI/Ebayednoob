@@ -23,8 +23,8 @@ const RUNS = [
     ['abrahamic-cube', 'Scripture geometry explorer: copy matches its pin, placements match S1', ['node', AC + 'tests/scripture_explorer.cjs']],
     // the Canon Atlas and the rotations explainer (scripture/atlas/, scripture/rotations/, hub at scripture/geometry/)
     ['abrahamic-cube', 'Canon Atlas: embedded placements and both trees match S1', ['node', AC + 'tests/scripture_atlas.cjs']],
-    ['abrahamic-cube', 'Rotations and circles: RC1-RC12 decided, results.json and rotations-data.js current', ['python3', '-B', '-I', AC + 'scripture/rotations/rotations.py', '--check']],
-    ['abrahamic-cube', 'Rotations and circles: the page arithmetic reproduces results.json; hub links resolve', ['node', AC + 'tests/rotations.cjs']],
+    ['abrahamic-cube', 'Rotations and circles: RC1-RC16 decided, results.json and rotations-data.js current', ['python3', '-B', '-I', AC + 'scripture/rotations/rotations.py', '--check']],
+    ['abrahamic-cube', 'Rotations and circles: the page arithmetic and the verse reader reproduce results.json; hub links resolve', ['node', AC + 'tests/rotations.cjs']],
     // Two Septuagints: counts, profiles and the page's change log
     ['abrahamic-cube', 'Two Septuagints: the page counts every profile as lxx_profiles.py does', ['node', AC + 'tests/septuagint.cjs']],
     ['abrahamic-cube', 'Two Septuagints: counts add up and assets/lxx-data.js is current', ['python3', '-B', '-I', AC + 'scripture/septuagint/lxx_profiles.py', '--check']],

@@ -1,4 +1,4 @@
-// Rotations and circles: the arithmetic of the explainer, the same as rotations.py line for line.
+// Rotations and circles: the arithmetic of the explainer, the same as rotations.py line for line (RC1-RC16).
 // Browser: window.RotMath. Node: require('./rotations.js'). tests/rotations.cjs recomputes every exact claim with it
 // and compares the result with results.json, so the page and the Python reference cannot drift apart.
 (function (root, factory) {
@@ -146,7 +146,95 @@
         return best;
     }
 
+    // ---- E5 peeling: while p | N(x), the unique g with conj(g) x = 0 (mod p) is the next letter (acref.quat.peel) ----
+    function peel(x, gens, p) {
+        const letters = [], gm = gens.map(g => conj(g).map(v => ((v % p) + p) % p));
+        while (norm(x) % p === 0) {
+            const xm = x.map(v => ((v % p) + p) % p);
+            const hits = gm.map((g, s) => mul(g, xm).every(v => v % p === 0) ? s : -1).filter(s => s >= 0);
+            if (hits.length !== 1) throw new Error(`peel: ${hits.length} candidates`);
+            x = mul(conj(gens[hits[0]]), x).map(v => v / p);
+            letters.push(hits[0]);
+        }
+        return [letters, x];
+    }
+
+    // ---- RC13-RC16: the Kind-aware reader (VR = verse-reader.js) and the S.P.I.R.E. pump clock and chain weave ----
+    const PUMP_FRAMES = 720, PUMP_SECTORS = 12;
+    function spireClaims(VR, refs, tiles, books) {
+        const out = {};
+        const parts = r => { const [b, c, v] = r.split('.'); return [BOOKNO[b], +c, +v]; };
+        // RC13
+        let back = 0, enc = 0;
+        for (const r of refs) {
+            const [b, c, v] = parts(r), t = VR.read(tiles[r].w, 'BIBLE_VERSE_ADDRESS');
+            if (t.form === 5 && t.book === b && t.chapter === c && t.verse === v && t.token === 0 && t.x === tiles[r].x) back++;
+            const o = b >= 40 ? { witness: 5, scheme: 0, lang: 2 } : { lang: r === 'Jer.10.11' ? 1 : 0 };
+            if (VR.encode(b, c, v, o) === tiles[r].w) enc++;
+        }
+        let refuses = false; try { VR.read(tiles['Gen.1.1'].w); } catch (e) { refuses = true; }
+        out.RC13 = { gives_back_address: back, refuses_undeclared_kind: refuses, reader_encode_matches_atlas_tile: enc,
+            control_einstein1_gives_back_X: refs.filter(r => VR.read(tiles[r].w, 'EINSTEIN1_TILES').crt === tiles[r].x).length };
+        // RC14
+        let flips = 0, caught = 0, caughtP = 0, two = 0, missed2 = 0, missed2Full = 0, honest = 0, honestP = 0, rejects = 0;
+        for (const r of refs) {
+            const w = tiles[r].w, wp = VR.withParity(w);
+            if (!VR.validate(w).length) honest++;
+            if (!VR.validate(wp, true).length) honestP++;
+            if (VR.parity(w) !== VR.bits(w, 59, 59)) rejects++;
+            for (let k = 0n; k < 64n; k++) {
+                flips++;
+                if (VR.validate(w ^ (1n << k)).length) caught++;
+                if (VR.validate(wp ^ (1n << k), true).length) caughtP++;
+            }
+            for (let k = 0n; k < 30n; k += 3n) {
+                two++;
+                const bad = wp ^ (1n << k) ^ (1n << (k + 1n));
+                if (VR.parity(bad) === VR.bits(bad, 59, 59)) missed2++;
+                if (!VR.validate(bad, true).length) missed2Full++;
+            }
+        }
+        out.RC14 = { honest_accepted: honest, single_flips: flips, caught_without_parity: caught, honest_accepted_with_parity: honestP,
+            caught_with_parity: caughtP, control_two_bit_flips_in_core: two, control_two_bit_flips_missed_by_parity_alone: missed2,
+            two_bit_flips_missed_by_the_whole_validator: missed2Full, todays_tiles_a_spire_node_rejects_on_parity: rejects };
+        // RC15
+        const W = PUMP_FRAMES / PUMP_SECTORS;
+        let sect = 0, node0 = 0, cryst = 0, on = 0, inWin = 0, ctrl = 0;
+        for (const r of refs) {
+            const [b, c, v] = parts(r), x = tiles[r].x, m = (b * 152 + c) * 177 + v;
+            const onSector = x % PUMP_FRAMES % W === 0, inWindow = x % PUMP_FRAMES === 0 || x % PUMP_FRAMES === PUMP_FRAMES / 2;
+            if (onSector === (v % 3 === 0)) sect++;
+            if (onSector === (x % 30 === 0)) node0++;
+            if (inWindow === (m % 9 === 0)) cryst++;
+            if (onSector) on++;
+            if (inWindow) inWin++;
+            if ((address(b, c, v, 0, 199) % PUMP_FRAMES % W === 0) === (v % 3 === 0)) ctrl++;
+        }
+        out.RC15 = { sector_rule: sect, same_verses_as_node_0: node0, window_rule: cryst, on_a_sector_boundary: on,
+            in_a_crystallization_window: inWin, control_199_slots_sector_rule: ctrl };
+        // RC16
+        let peeled = 0, mirror = 0, differs = 0;
+        const same = (a, b) => a.every((v, i) => v === b[i]);
+        for (const [, g] of books) {
+            const [l5, rem] = peel(g, S5, 5), [l7, unit] = peel(rem, S7, 7);
+            const word = l5.map(s => S5[s]).concat(l7.map(s => S7[s]));
+            let fwd = [1, 0, 0, 0], mir = [1, 0, 0, 0], rev = [1, 0, 0, 0];
+            for (const q of word) fwd = mul(fwd, q);
+            for (const q of word.slice().reverse()) { mir = mul(mir, conj(q)); rev = mul(rev, q); }
+            if (same(mul(fwd, unit), g) && norm(unit) === 1) peeled++;
+            if (same(mir, conj(fwd))) mirror++;
+            if (!same(rev, fwd)) differs++;
+        }
+        const rep = [S7[0], S7[0], S7[0], S7[0], S7[0]];
+        let f = [1, 0, 0, 0], r_ = [1, 0, 0, 0];
+        for (const q of rep) f = mul(f, q);
+        for (const q of rep.slice().reverse()) r_ = mul(r_, q);
+        out.RC16 = { peeled_back_exactly: peeled, mirror_is_conjugate: mirror, reversed_differs: differs,
+            control_repeated_letter_reversed_differs: !same(r_, f) };
+        return out;
+    }
+
     return { MODULI, SLOTS, PRODUCT, BOOKNO, PILOT, ENGINE_WHEEL, S5, S7, mul, conj, norm, rotationCos, cosText, rotationDeg, locks,
         order, firstReturn, power, clockTurn, address, pilotRefs, verseTile, bits, garner, d1Reading, engineReading, Rng, ksUniform,
-        ksMonteCarlo, circGap, lpsSet, TARGETS, closestMatch };
+        ksMonteCarlo, circGap, lpsSet, TARGETS, closestMatch, peel, PUMP_FRAMES, PUMP_SECTORS, spireClaims };
 });

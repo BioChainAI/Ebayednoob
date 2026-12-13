@@ -28,7 +28,8 @@ Geometric Engine of Time: its six channels, five tiers and torsional one-way Mar
 | `scripture/geometry/` | The Scripture geometry hub: the 3D explorer, the Canon Atlas and the rotations explainer, how they fit, versions and limits |
 | `scripture/atlas/` | The Canon Atlas: zoom from the whole Bible to a verse seal (its 64-bit tile) that the page reads back; the named-divisions and codex-order trees; D3 pilot chapters |
 | `tests/scripture_atlas.cjs` | The atlas's embedded placements and both trees against `scripture/results/placements.json` |
-| `scripture/rotations/` | Rotations and circles: `PLAN.md` registers RC1-RC12 (where the cube's turns, the Geometric Harmonics Calculator's clocks and the atlas's hands meet); `rotations.py` decides them into `results.json` and `rotations-data.js`; `index.html` is the interactive explainer |
+| `scripture/rotations/` | Rotations and circles: `PLAN.md` registers RC1-RC16 (where the cube's turns, the Geometric Harmonics Calculator's clocks, the atlas's hands and the S.P.I.R.E. pump clock meet); `rotations.py` decides them into `results.json` and `rotations-data.js`; `index.html` is the interactive explainer |
+| `scripture/reader/` | The Kind-aware verse-tile reader (`verse_reader.py`, mirrored by `verse-reader.js`): reads a 64-bit word only under a declared Kind (`BIBLE_VERSE_ADDRESS` for D1 tiles, `EINSTEIN1_TILES` for the engine's engram), validates BIBLE-VERSE-1 section 7 on the D1 layout, and can write S.P.I.R.E.'s parity into bit 59 |
 | `tests/rotations.cjs` | The explainer's arithmetic (`rotations.js`) reproduces `results.json`, including RC6's Monte Carlo p; the three pages' local links resolve |
 | `reference/build_mathematics.py` | Rebuilds `mathematics.html` from the document and its check callouts (then run `node scripts/install-page-chrome.mjs`) |
 
