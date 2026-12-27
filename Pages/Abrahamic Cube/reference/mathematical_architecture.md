@@ -255,12 +255,13 @@ $$A_R = (Q_1 + Q_2 + Q_3)^2 - 2(Q_1^2 + Q_2^2 + Q_3^2) = 4\left(Q_2 Q_3 - \langl
 
 Floating-point double precision can falsely return $A_R = 0$ (collinear) for thin lattice triangles near $Q \approx 10^{12}$, whereas exact integer evaluation of the Gram form stays exact in 64-bit integers up to both the Form 1 packet limit ($36$ bits) and the physical cubit realization horizon $Q \approx 2.29 \times 10^7$ ($53$ bits) (Fokker-Planck Paper, Section 8.2).
 
-All telemetry packs into the **64-bit Einstein Tile** (Fifteen Lemmas, Section 6.1):
-- **Bits 61–63**: 3-bit cycle step $k \in \{0, \dots, 7\}$ carrying the spinor sign $(1+i)^{k+1}$.
-- **Bits 58–60**: 3-bit $\mathbb{Z}/30$ prime-wheel class $\{1, 7, 11, 13, 17, 19, 23, 29\}$, achieving a proven prime-proposer bias of $30/8 = 3.75$—the largest of any primorial wheel fitting 3 bits (Proposition 3.3).
-- **Bits 56–57**: Structure selector ($I, A, \bar{A}, E$ or $H_4$). Together, bits 56–63 form the **8-bit South Halo** (an $O(1)$ cache pre-filter, while true integrity requires a 256-bit recursive Merkle root per Lemma 15).
-- **Bits 48–55**: Gate byte (locus $T_0..T_4 / K / V$, sense flag $\sigma_r = \pm 1$, harmonic flag).
-- **Bits 32–47**: Step-multiplexed index, 4-bit Form ID, stream slot, and dyadic scale register $2^k C_0$.
+All telemetry packs into the **64-bit Einstein Tile**. The fields are those of Fifteen Lemmas, Section 6.1. The paper keeps the Form ID at bits 40–43; since SHD-CCP decision D1 it leads the word, and the fields the paper puts above it sit four bits lower. The [Kernel Layout page](../Kernel%20Layout/index.html) shows both.
+- **Bits 60–63**: 4-bit Form ID.
+- **Bits 57–59**: 3-bit cycle step $k \in \{0, \dots, 7\}$ carrying the spinor sign $(1+i)^{k+1}$.
+- **Bits 54–56**: 3-bit $\mathbb{Z}/30$ prime-wheel class $\{1, 7, 11, 13, 17, 19, 23, 29\}$, achieving a proven prime-proposer bias of $30/8 = 3.75$—the largest of any primorial wheel fitting 3 bits (Proposition 3.3).
+- **Bits 52–53**: Structure selector ($I, A, \bar{A}, E$ or $H_4$). Together, bits 52–59 form the **8-bit South Halo** (an $O(1)$ cache pre-filter, while true integrity requires a 256-bit recursive Merkle root per Lemma 15).
+- **Bits 44–51**: Gate byte (locus $T_0..T_4 / K / V$, sense flag $\sigma_r = \pm 1$, harmonic flag).
+- **Bits 32–43**: Step-multiplexed index, stream slot, and dyadic scale register $2^k C_0$.
 - **Bits 0–31**: Core word (in Form 1, doubled Hurwitz coordinates $2Q$, gcd-reduced and sign-normalized).
 
 ### 6.3 Epistemic Summary: What Is Proven vs. Interpretive

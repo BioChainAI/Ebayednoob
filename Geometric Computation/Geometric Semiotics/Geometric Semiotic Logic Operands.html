@@ -371,7 +371,10 @@
                 <h3 class="text-2xl text-white mb-6 border-l-4 border-green-500 pl-4 mono">04. SHD-CCP Packet Integration</h3>
                 <div class="border-tech green p-8 rounded-r-lg">
                     <p class="text-gray-300 mb-6">
-                        How are these 24 styles stored in a 64-bit kernel? We utilize the **Einstein Tile** architecture.
+                        How are these 24 styles stored in a 64-bit kernel? The word is drawn below as eight rows of eight bits, bit 63 first, in the layout of the <strong>Blackwell word</strong> (<a href="../../Pages/Kernel%20Layout/index.html" class="text-cyan-400 underline">Kernel Layout page</a>).
+                    </p>
+                    <p class="text-gray-400 text-sm mb-6">
+                        The Form ID is the first four bits of every SHD-CCP word. Four bits name 16 Forms, so they cannot also name 24 styles. The style has its own 5-bit <strong>Style ID</strong> in the 16-bit payload. An earlier version of this page put a 5-bit Form ID in Row 0.
                     </p>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -379,14 +382,20 @@
                             <h4 class="text-green-400 font-bold mono mb-4 text-sm">ENCODING STRATEGY</h4>
                             <ul class="space-y-4 text-xs text-gray-400">
                                 <li class="flex items-start">
-                                    <span class="text-white font-bold mr-2 w-16">NORTH HALO</span>
+                                    <span class="text-white font-bold mr-2 w-16">ROW 0</span>
                                     <span>
-                                        <strong>Row 0 (Bits 0-4):</strong> The 5-bit <strong>Structural Form ID</strong> encodes the 24 Styles ($2^5 = 32$ slots).
+                                        <strong>Bits 63&ndash;60:</strong> the 4-bit <strong>Form ID</strong>. Bit 59 is parity and bits 58&ndash;56 are the spin class.
+                                        </span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-white font-bold mr-2 w-16">STYLE ID</span>
+                                    <span>
+                                        <strong>Bits 23&ndash;19:</strong> 5 bits for the 24 Styles ($2^5 = 32$ slots).
                                         <br><em class="text-gray-600">Example: 00010 = D2 (Causes)</em>
                                     </span>
                                 </li>
                                 <li class="flex items-start">
-                                    <span class="text-white font-bold mr-2 w-16">BIT 6</span>
+                                    <span class="text-white font-bold mr-2 w-16">BIT 18</span>
                                     <span>
                                         <strong>Modifier Flag:</strong> 
                                         <br>0 = Literal Object. 
@@ -394,9 +403,9 @@
                                     </span>
                                 </li>
                                 <li class="flex items-start">
-                                    <span class="text-white font-bold mr-2 w-16">BUFFERS</span>
+                                    <span class="text-white font-bold mr-2 w-16">BUFFER</span>
                                     <span>
-                                        <strong>Rows 1 & 6:</strong> Store the <strong>Magnitude of Influence</strong>.
+                                        <strong>Bits 17&ndash;8:</strong> the <strong>Magnitude of Influence</strong>.
                                         <br>If Modifier = "Amplifies", Buffer = "By 50%".
                                     </span>
                                 </li>
@@ -406,14 +415,13 @@
                         <!-- VISUALIZATION -->
                         <div class="bg-gray-900 border border-gray-700 p-4 rounded flex items-center justify-center">
                             <div class="font-mono text-[10px] text-center">
-                                <div class="bg-cyan-900/30 p-2 mb-1 border border-cyan-500/50">ROW 0: [STRUCT ID (5)] [MOD FLAG (1)]</div>
-                                <div class="bg-purple-900/30 p-2 mb-1 border border-purple-500/50">ROW 1: [MAGNITUDE BUFFER]</div>
+                                <div class="bg-cyan-900/30 p-2 mb-1 border border-cyan-500/50">ROW 0: [FORM ID (4)] [PARITY (1)] [SPIN (3)]</div>
                                 <div class="bg-green-900/30 p-8 mb-1 border border-green-500/50">
-                                    QUATERNION CORE
+                                    ROWS 1&ndash;4: QUATERNION CORE
                                     <br>(THE SEED)
                                 </div>
-                                <div class="bg-purple-900/30 p-2 mb-1 border border-purple-500/50">ROW 6: [MAGNITUDE BUFFER]</div>
-                                <div class="bg-cyan-900/30 p-2 border border-cyan-500/50">ROW 7: [FREQ/AMP]</div>
+                                <div class="bg-purple-900/30 p-2 mb-1 border border-purple-500/50">ROWS 5&ndash;6: [STYLE ID (5)] [MOD FLAG (1)] [MAGNITUDE (10)]</div>
+                                <div class="bg-cyan-900/30 p-2 border border-cyan-500/50">ROW 7: [FREQ (5)] [AMP (3)]</div>
                             </div>
                         </div>
                     </div>
@@ -548,5 +556,8 @@
             }
         }
     </script>
+<!-- kernel-link:start -->
+<div style="position:relative;padding:20px 12px;text-align:center"><a href="../../Pages/Kernel%20Layout/index.html" style="display:inline-block;padding:3px 10px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#fde68a;font:12px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap" title="How the 64-bit SHD-CCP word is laid out in every repository">Kernel layout</a></div>
+<!-- kernel-link:end -->
 </body>
 </html>

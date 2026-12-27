@@ -24,6 +24,7 @@ def inline(text):
     t = html.escape(t, quote=False)
     t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+    t = re.sub(r'\[([^\]\n]+)\]\(([\w./%#-]+\.html[\w#-]*)\)', r'<a href="\2">\1</a>', t)
     t = re.sub(r'(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])', r'<i>\1</i>', t)
     t = t.replace('—', '&mdash;').replace('–', '&ndash;')
     return re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m.group(1))], t)

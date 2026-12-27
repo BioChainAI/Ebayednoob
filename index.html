@@ -206,6 +206,7 @@
                 <div id="panel-temporal" class="space-y-4 hidden">
                     <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700 space-y-4">
                         <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2">SHD-CCP Packet Builder</h2>
+                        <p class="text-xs text-gray-400">The first hex digit of every packet is its Form ID. <a href="Pages/Kernel%20Layout/index.html" class="text-cyan-300 underline">See the kernel layout</a></p>
                         <div><label for="temporal-token-input" class="text-sm font-medium">Manual Token</label><input type="text" id="temporal-token-input" value="temporal" class="w-full mt-1 bg-gray-700 border-gray-600 rounded-md px-3 py-2"></div>
                         <div class="flex space-x-2">
                             <button id="append-codex-btn" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-4 rounded-md">Append Token</button>
@@ -268,6 +269,7 @@
         <!-- Unified Footer -->
         <footer id="main-footer" class="text-center py-6 text-gray-500">
             <p>&copy; 2025 Ebayednoob. All Rights Reserved.</p>
+            <p class="mt-2 text-sm"><a href="Pages/Kernel%20Layout/index.html" class="text-teal-400 hover:text-teal-300 underline">The SHD-CCP kernel layout</a></p>
         </footer>
     </div>
 
@@ -594,9 +596,11 @@
                     const compressedQuat = (q_w << 24n) | (q_x << 16n) | (q_y << 8n) | q_z;
                     const payloadScaleFp16 = BigInt(float32_to_fp16(payloadScale));
                     let packet = 0n;
-                    packet |= payloadScaleFp16; packet |= BigInt(spinId) << 16n; packet |= BigInt(freqId) << 19n;
-                    packet |= BigInt(reserved) << 24n; packet |= BigInt(ampId) << 25n; packet |= BigInt(structId) << 28n;
-                    packet |= compressedQuat << 32n;
+                    // The Owl codex packet, with the Form ID first (SHD-CCP decision D1): form 63..60, scaler 59..44,
+                    // freq 43..39, spin 38..36, amp 35..33, reserved for parity 32, quaternion 31..0.
+                    packet |= BigInt(structId) << 60n; packet |= payloadScaleFp16 << 44n;
+                    packet |= BigInt(freqId) << 39n; packet |= BigInt(spinId) << 36n; packet |= BigInt(ampId) << 33n;
+                    packet |= BigInt(reserved) << 32n; packet |= compressedQuat;
                     return packet;
                 }
                 return { pack };

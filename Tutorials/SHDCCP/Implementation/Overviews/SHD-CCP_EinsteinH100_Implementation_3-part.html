@@ -60,6 +60,7 @@
         
         /* Color classes for tile map */
         .bg-halo { background-color: #8b5cf6; } /* Violet - Halo */
+        .bg-form { background-color: #facc15; } /* Gold - Form ID */
         .bg-buffer { background-color: #10b981; } /* Emerald - Buffer */
         .bg-core { background-color: #ec4899; } /* Pink - Core */
         .bg-freq { background-color: #3b82f6; } /* Blue - Freq */
@@ -77,18 +78,19 @@
         <div>
             <h2 class="text-2xl font-semibold text-white mb-4">Step 1: The "Einstein Tile" Topology</h2>
             <p class="mb-4">
-                Before projection, the 64-bit packet is organized into an 8x8 memory grid optimized for NVIDIA H100 Tensor Cores.
+                Before projection, the 64-bit packet is organized into an 8x8 memory grid optimized for NVIDIA H100 Tensor Cores. The grid is drawn with bit 63 first, in the layout of the Blackwell word (<a href="../../../../Pages/Kernel%20Layout/index.html" class="text-cyan-400 underline">Kernel Layout page</a>). Its first four cells are the Form ID.
             </p>
             <ul class="list-disc list-inside space-y-2 text-sm text-gray-300">
-                <li><strong class="text-violet-400">Rows 0 & 7 (Halo):</strong> Symbolic Control Data. Accessed via DSMEM for zero-latency neighbor sync.</li>
-                <li><strong class="text-pink-400">Rows 2-5 (Core):</strong> The 32-bit Quaternion Payload. Loaded asynchronously via TMA.</li>
-                <li><strong class="text-emerald-400">Rows 1 & 6 (Buffer):</strong> Payload Scaling Factors to prevent register leakage.</li>
+                <li><strong class="text-violet-400">Rows 0 & 7 (Halo):</strong> Symbolic Control Data: Form ID, parity and spin in Row 0, frequency and amplitude in Row 7. Accessed via DSMEM for zero-latency neighbor sync.</li>
+                <li><strong class="text-pink-400">Rows 1-4 (Core):</strong> The 32-bit Quaternion Payload. Loaded asynchronously via TMA.</li>
+                <li><strong class="text-emerald-400">Rows 5-6 (Buffer):</strong> Payload Scaling Factors to prevent register leakage.</li>
             </ul>
         </div>
         <div class="flex flex-col items-center">
             <h3 class="text-sm font-mono text-gray-400 mb-2">8x8 BIT-FIELD MAP</h3>
             <div id="einstein-grid" class="tile-grid"></div>
             <div class="mt-4 flex gap-4 text-xs">
+                <span class="flex items-center"><div class="w-3 h-3 bg-form mr-1"></div> Form ID</span>
                 <span class="flex items-center"><div class="w-3 h-3 bg-halo mr-1"></div> Halo</span>
                 <span class="flex items-center"><div class="w-3 h-3 bg-core mr-1"></div> Core</span>
                 <span class="flex items-center"><div class="w-3 h-3 bg-buffer mr-1"></div> Buffer</span>
@@ -155,11 +157,12 @@
                     const cell = document.createElement('div');
                     cell.className = 'tile-cell';
                     
-                    // Apply color map from PDF
+                    // Bit 63 - (8 * row + col): form 4, parity 1, spin 3; quaternion 32; payload 16; freq 5, amp 3
                     if (row === 0 || row === 7) {
                         cell.classList.add('bg-halo'); // Halo
                         if (row === 7 && col < 5) cell.classList.add('bg-freq'); // Freq override
-                    } else if (row === 1 || row === 6) {
+                        if (row === 0 && col < 4) { cell.classList.add('bg-form'); cell.title = 'Form ID, bit ' + (63 - col); }
+                    } else if (row === 5 || row === 6) {
                         cell.classList.add('bg-buffer'); // Buffer
                     } else {
                         cell.classList.add('bg-core'); // Core
@@ -322,5 +325,8 @@
         document.head.appendChild(style);
 
     </script>
+<!-- kernel-link:start -->
+<div style="position:relative;padding:20px 12px;text-align:center"><a href="../../../../Pages/Kernel%20Layout/index.html" style="display:inline-block;padding:3px 10px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#fde68a;font:12px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap" title="How the 64-bit SHD-CCP word is laid out in every repository">Kernel layout</a></div>
+<!-- kernel-link:end -->
 </body>
 </html>
