@@ -315,7 +315,7 @@ def next_state(q_n, delta_q):
                     </div>
                     <div class="pl-14 space-y-4 text-gray-300 text-sm leading-relaxed">
                         <p>
-                            The matrix elements are packaged into an ultra-dense, executable data structure replacing standard JSON/Hex transactions. These 64-bit packages act simultaneously as <strong>Data, Instruction, and Memory</strong>.
+                            The matrix elements are packaged into an ultra-dense, executable data structure replacing standard JSON/Hex transactions. These 64-bit packages act simultaneously as <strong>Data, Instruction, and Memory</strong>. The rows run from bit 63 down to bit 0. The <a href="../../Pages/Kernel%20Layout/index.html" class="text-brand-400 underline">Kernel Layout page</a> shows this packet beside the others that share its Form ID.
                         </p>
                         
                         <div class="overflow-x-auto mt-6 border border-brand-700 rounded-lg shadow-lg">
@@ -329,28 +329,31 @@ def next_state(q_n, delta_q):
                                 </thead>
                                 <tbody class="bg-brand-900/50 divide-y divide-brand-800/50">
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Compressed Quaternion</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">32 bits</td>
-                                        <td class="px-6 py-4 text-gray-300">Quantized core state $(w,x,y,z)$. The fundamental geometry.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">State & Identity</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">8 bits</td>
-                                        <td class="px-6 py-4 text-gray-300">
-                                            Contains <strong>Structural Form ID (4-bit)</strong> acting as a pointer to pre-compiled geometry in the Codex, and <strong>Amplitude ID (3-bit)</strong> for magnitude.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Dynamics & Context</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">8 bits</td>
-                                        <td class="px-6 py-4 text-gray-300">
-                                            Contains <strong>Spin Class ID (3-bit)</strong> selecting the specific state-update function detailing how the UTXO quaternion evolves over time.
-                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Structural Form ID</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">4 bits [63:60]</td>
+                                        <td class="px-6 py-4 text-gray-300">Pointer to pre-compiled geometry in the Codex. It leads the word, so a reader knows the Form from the first hex digit.</td>
                                     </tr>
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Payload Scale Factor</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">16 bits</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">16 bits [59:44]</td>
                                         <td class="px-6 py-4 text-gray-300">FP16 float utilized to decode and scale payload definitions.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Dynamics & Context</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">8 bits [43:36]</td>
+                                        <td class="px-6 py-4 text-gray-300">
+                                            Contains <strong>Frequency ID (5-bit)</strong>, and <strong>Spin Class ID (3-bit)</strong> selecting the specific state-update function detailing how the UTXO quaternion evolves over time.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Amplitude & Parity</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">4 bits [35:32]</td>
+                                        <td class="px-6 py-4 text-gray-300"><strong>Amplitude ID (3-bit)</strong> for magnitude, and one parity bit.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">Compressed Quaternion</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-brand-100 font-mono">32 bits [31:0]</td>
+                                        <td class="px-6 py-4 text-gray-300">Quantized core state $(w,x,y,z)$. The fundamental geometry.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -424,5 +427,8 @@ def next_state(q_n, delta_q):
             });
         });
     </script>
+<!-- kernel-link:start -->
+<div style="position:relative;padding:20px 12px;text-align:center"><a href="../../Pages/Kernel%20Layout/index.html" style="display:inline-block;padding:3px 10px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#fde68a;font:12px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap" title="How the 64-bit SHD-CCP word is laid out in every repository">Kernel layout</a></div>
+<!-- kernel-link:end -->
 </body>
 </html>

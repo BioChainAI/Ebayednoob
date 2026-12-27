@@ -32,6 +32,7 @@ const L = 'Pages/Hyperbolic Lexicon/';
 
 const SITE = [
     ['site', 'the site bar on every page', ['node', 'scripts/install-page-chrome.mjs', '--check'], { tags: ['site-bar'] }],
+    ['site', 'the kernel layout link on pages without the bar', ['node', 'scripts/install-kernel-link.mjs', '--check']],
     ['site', 'values inserted into HTML are escaped', ['node', 'scripts/checks/sinks.cjs']],
     ['site', 'storage keys are prefixed, nothing cleared', ['node', 'scripts/checks/storage-policy.cjs']],
     ['site', 'external tags allowed by page policies', ['node', 'scripts/checks/sri.cjs']],

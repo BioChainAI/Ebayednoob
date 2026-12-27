@@ -813,7 +813,7 @@
             <div class="quat-section space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-mono text-slate-400 uppercase font-bold">Quaternion State &amp; Tier Spinor $h = \frac{1-i+j+k}{2}$</span>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="tile-hex-badge">Tile: 0x4A80230000000000</span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="tile-hex-badge">Tile: 0x34A8020000000000</span>
                 </div>
                 <div class="quat-grid">
                     <div class="quat-cell">
@@ -1968,7 +1968,9 @@
 
         const x10 = pack10Bit(a), y10 = pack10Bit(b), z10 = pack10Bit(c);
         const lower32 = ((j & 3) << 30) | ((z10 & 0x3FF) << 20) | ((y10 & 0x3FF) << 10) | (x10 & 0x3FF);
-        const upper32 = (0x1 << 30) | ((j & 3) << 27) | ((k & 7) << 24) | (0xAE << 16) | (0x23 << 8) | (pack10Bit(apexMean) & 0xFF);
+        // Form ID (3) at bits 63..60 since SHD-CCP decision D1; the monograph has it at 43..40, with the fields above it
+        // four bits higher. The other fields are unchanged.
+        const upper32 = (0x3 << 28) | (0x1 << 26) | ((j & 3) << 23) | ((k & 7) << 20) | (0xAE << 12) | (0x2 << 8) | (pack10Bit(apexMean) & 0xFF);
         const hexStr = '0x' + (upper32 >>> 0).toString(16).toUpperCase().padStart(8, '0') + (lower32 >>> 0).toString(16).toUpperCase().padStart(8, '0');
         document.getElementById('tile-hex-badge').textContent = `Tile: ${hexStr}`;
 
@@ -2541,5 +2543,8 @@
     applyRegionIsolation();
     animate();
 </script>
+<!-- kernel-link:start -->
+<div style="position:fixed;z-index:40;bottom:8px;left:8px"><a href="../../../../Pages/Kernel%20Layout/index.html" style="display:inline-block;padding:3px 10px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#fde68a;font:12px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap" title="How the 64-bit SHD-CCP word is laid out in every repository">Kernel layout</a></div>
+<!-- kernel-link:end -->
 </body>
 </html>

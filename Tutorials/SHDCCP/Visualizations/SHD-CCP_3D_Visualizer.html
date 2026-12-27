@@ -251,7 +251,25 @@
             <pre id="hex-display" class="w-full bg-gray-900 text-cyan-300 p-3 rounded-md text-sm font-mono break-words" style="box-shadow: 0 0 8px #00ffff inset;">0000 0000 0000 0000</pre>
         </div>
 
-        <!-- Payload Scaler [63-48] -->
+        <p class="text-xs text-gray-400 mb-6">The Form ID leads the word. <a href="../../../Pages/Kernel%20Layout/index.html" class="text-cyan-300 underline">See the kernel layout</a></p>
+
+        <!-- Form ID [63-60] -->
+        <div class="mb-4">
+            <div class="flex justify-between items-center mb-1 tooltip">
+                <label for="form" class="flex items-center text-sm font-medium text-gray-300">
+                    <span class="inline-block w-3 h-3 rounded-sm mr-2" style="background-color: #9f50ff"></span>
+                    Form ID (4 bits)
+                </label>
+                <span id="form-value" class="text-sm text-gray-400">0</span>
+                <span class="tooltiptext">
+                    <strong class="text-cyan-300">Form ID [63-60]</strong><br>
+                    The first hex digit. A 4-bit identifier for the specific structural logic to execute (the "what to do").
+                </span>
+            </div>
+            <input type="range" id="form" min="0" max="15" value="0" class="control-slider">
+        </div>
+
+        <!-- Payload Scaler [59-44] -->
         <div class="mb-4">
             <div class="flex justify-between items-center mb-1 tooltip">
                 <label for="payload" class="flex items-center text-sm font-medium text-red-400">
@@ -260,15 +278,15 @@
                 </label>
                 <span id="payload-value" class="text-sm text-gray-400">0</span>
                 <span class="tooltiptext">
-                    <strong class="text-cyan-300">Payload Scaler [63-48]</strong><br>
+                    <strong class="text-cyan-300">Payload Scaler [59-44]</strong><br>
                     A 16-bit value (FP16) that acts as a primary modifier or "context" for the entire packet's operation.
                 </span>
             </div>
             <input type="range" id="payload" min="0" max="65535" value="0" class="control-slider">
         </div>
 
-        <!-- Dynamics [47-40] -->
-        <h3 class="text-lg font-semibold text-green-400 mt-6 mb-2">Dynamics [47-40]</h3>
+        <!-- Dynamics [43-36] -->
+        <h3 class="text-lg font-semibold text-green-400 mt-6 mb-2">Dynamics [43-36]</h3>
         <div class="mb-4">
             <div class="flex justify-between items-center mb-1 tooltip">
                 <label for="freq" class="flex items-center text-sm font-medium text-gray-300">
@@ -277,7 +295,7 @@
                 </label>
                 <span id="freq-value" class="text-sm text-gray-400">0</span>
                 <span class="tooltiptext">
-                    <strong class="text-cyan-300">Frequency ID [47-43]</strong><br>
+                    <strong class="text-cyan-300">Frequency ID [43-39]</strong><br>
                     A 5-bit identifier for a specific frequency, timing, or vibrational pattern to be used by the logic.
                 </span>
             </div>
@@ -291,29 +309,15 @@
                 </label>
                 <span id="spin-value" class="text-sm text-gray-400">0</span>
                 <span class="tooltiptext">
-                    <strong class="text-cyan-300">Spin Class ID [42-40]</strong><br>
+                    <strong class="text-cyan-300">Spin Class ID [38-36]</strong><br>
                     A 3-bit identifier for a spin class or harmonic relationship, defining the behavior of the operation.
                 </span>
             </div>
             <input type="range" id="spin" min="0" max="7" value="0" class="control-slider">
         </div>
 
-        <!-- State & ID [39-32] -->
-        <h3 class="text-lg font-semibold text-purple-400 mt-6 mb-2">State & ID [39-32]</h3>
-        <div class="mb-4">
-            <div class="flex justify-between items-center mb-1 tooltip">
-                <label for="form" class="flex items-center text-sm font-medium text-gray-300">
-                    <span class="inline-block w-3 h-3 rounded-sm mr-2" style="background-color: #9f50ff"></span>
-                    Form ID (4 bits)
-                </label>
-                <span id="form-value" class="text-sm text-gray-400">0</span>
-                <span class="tooltiptext">
-                    <strong class="text-cyan-300">Form ID [39-36]</strong><br>
-                    A 4-bit identifier for the specific structural logic to execute (the "what to do").
-                </span>
-            </div>
-            <input type="range" id="form" min="0" max="15" value="0" class="control-slider">
-        </div>
+        <!-- Amplitude & Parity [35-32] -->
+        <h3 class="text-lg font-semibold text-purple-400 mt-6 mb-2">Amplitude & Parity [35-32]</h3>
         <div class="mb-4">
             <div class="flex justify-between items-center mb-1 tooltip">
                 <label for="amp" class="flex items-center text-sm font-medium text-gray-300">
@@ -338,7 +342,7 @@
             </label>
             <span class="tooltiptext" style="left: 0; margin-left: 0;">
                 <strong class="text-cyan-300">Parity Bit [32]</strong><br>
-                A single bit used for error checking on the State & ID section.
+                A single bit used for error checking.
             </span>
         </div>
 
@@ -489,6 +493,10 @@
             <h4 class="text-md font-semibold text-gray-300 mt-4 mb-2">Section Wireframes & Labels</h4>
             <div class="grid grid-cols-2 gap-2">
                 <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-wire-form" class="toggle-checkbox" checked>
+                    <span class="ml-3 text-sm font-medium text-gray-300 toggle-label">Form ID</span>
+                </label>
+                <label class="flex items-center cursor-pointer">
                     <input type="checkbox" id="toggle-wire-payload" class="toggle-checkbox" checked>
                     <span class="ml-3 text-sm font-medium text-gray-300 toggle-label">Payload</span>
                 </label>
@@ -498,7 +506,7 @@
                 </label>
                 <label class="flex items-center cursor-pointer">
                     <input type="checkbox" id="toggle-wire-stateId" class="toggle-checkbox" checked>
-                    <span class="ml-3 text-sm font-medium text-gray-300 toggle-label">State & ID</span>
+                    <span class="ml-3 text-sm font-medium text-gray-300 toggle-label">Amp & Parity</span>
                 </label>
                 <label class="flex items-center cursor-pointer">
                     <input type="checkbox" id="toggle-wire-quat" class="toggle-checkbox" checked>
@@ -772,14 +780,14 @@
                 // z=1, y=3, x=3 -> 31
                 return (z * 16) + (y * 4) + x;
             } 
-            // z = 2 are Payload Scaler [48-63]
+            // z = 2 are the Form ID [60-63] (top row) and most of the Payload Scaler [48-59]
             else if (z === 2) {
                 // (y * 4) + x -> 0-15. Add 48.
                 // z=2, y=0, x=0 -> 48
                 // z=2, y=3, x=3 -> 63
                 return 48 + (y * 4) + x;
             }
-            // z = 3 are Dynamics & State [32-47]
+            // z = 3 are the rest of the Payload Scaler [44-47], Dynamics [36-43], Amplitude & Parity [32-35]
             else { // z === 3
                 // (y * 4) + x -> 0-15. Add 32.
                 // z=3, y=0, x=0 -> 32
@@ -798,17 +806,18 @@
             if (bitIndex <= 23) return 'qX';
             if (bitIndex <= 31) return 'qW';
             
-            // State & ID [32-39]
-            if (bitIndex === 32) return 'amp'; // Parity (shares color)
+            // Amplitude & Parity [32-35]; parity shares the amplitude's color
             if (bitIndex <= 35) return 'amp';
-            if (bitIndex <= 39) return 'form';
-            
-            // Dynamics [40-47]
-            if (bitIndex <= 42) return 'spin';
-            if (bitIndex <= 47) return 'freq';
 
-            // Payload [48-63]
-            return 'payload';
+            // Dynamics [36-43]
+            if (bitIndex <= 38) return 'spin';
+            if (bitIndex <= 43) return 'freq';
+
+            // Payload [44-59]
+            if (bitIndex <= 59) return 'payload';
+
+            // Form ID [60-63], first in every SHD-CCP word (decision D1)
+            return 'form';
         }
 
         /**
@@ -933,20 +942,22 @@
          */
         function createLabels() {
             const positions = {
+                form:     { x: 0, y: PACKET_SIZE / 2, z: (1.5 * STEP) + OFFSET, desc: "First hex digit" },
                 payload:  { x: 0, y: 0, z: (1.5 * STEP) + OFFSET, desc: "Payload Scaler" },
                 dynamics: { x: 0, y: 0, z: (2.5 * STEP) + OFFSET, desc: "Dynamics" },
-                stateId:  { x: 0, y: 0, z: (2.5 * STEP) + OFFSET, desc: "State & ID" },
+                stateId:  { x: 0, y: 0, z: (2.5 * STEP) + OFFSET, desc: "Amplitude & Parity" },
                 quat:     { x: 0, y: 0, z: (-0.5 * STEP) - OFFSET, desc: "Quaternion" },
             };
             
             const content = {
-                payload:  { title: "Payload", bits: "[63-48]" },
-                dynamics: { title: "Dynamics", bits: "[47-40]" },
-                stateId:  { title: "State & ID", bits: "[39-32]" },
-                quat:     { title: "Quaternion", bits: "[31-0]" },
+                form:     { title: "Form ID", bits: "[63-60]", first: 60 },
+                payload:  { title: "Payload", bits: "[59-44]", first: 44 },
+                dynamics: { title: "Dynamics", bits: "[43-36]", first: 36 },
+                stateId:  { title: "Amp & Parity", bits: "[35-32]", first: 32 },
+                quat:     { title: "Quaternion", bits: "[31-0]", first: 0 },
             };
 
-            // Offset 'Dynamics' and 'State & ID' so they don't overlap
+            // Offset 'Dynamics' and 'Amplitude & Parity' so they don't overlap
             positions.dynamics.x = -PACKET_SIZE / 2;
             positions.stateId.x = PACKET_SIZE / 2;
 
@@ -957,7 +968,7 @@
                 const div = document.createElement('div');
                 div.className = 'data-label';
                 div.innerHTML = `
-                    <div class="title" style="color: #${bitColors[getMaterialKey(content[key].bits === '[63-48]' ? 48 : content[key].bits === '[47-40]' ? 40 : content[key].bits === '[39-32]' ? 32 : 0)].toString(16)}">${content[key].title}</div>
+                    <div class="title" style="color: #${bitColors[getMaterialKey(content[key].first)].toString(16)}">${content[key].title}</div>
                     <div class="bits">${content[key].bits}</div>
                     <div class="desc">${pos.desc}</div>
                 `;
@@ -985,31 +996,24 @@
         function createSectionWireframes() {
             const wireMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2, transparent: true, opacity: 0.7 });
 
-            // Payload [63-48] -> z=2
-            const payloadGeom = new THREE.BoxGeometry(PACKET_SIZE, PACKET_SIZE, CUBE_SIZE);
-            const payloadBox = new THREE.EdgesGeometry(payloadGeom);
-            sectionWireframes.payload = new THREE.LineSegments(payloadBox, wireMat.clone());
-            sectionWireframes.payload.position.z = 2 * STEP - OFFSET;
-            mainPacketGroup.add(sectionWireframes.payload);
-
-            // Dynamics [47-40] & State/ID [39-32] -> z=3
-            // We'll make two half-size boxes
-            const halfGeom = new THREE.BoxGeometry(PACKET_SIZE, PACKET_SIZE / 2, CUBE_SIZE);
-            const halfBox = new THREE.EdgesGeometry(halfGeom);
-            
-            // Dynamics (y = 2, 3)
-            sectionWireframes.dynamics = new THREE.LineSegments(halfBox, wireMat.clone());
-            sectionWireframes.dynamics.position.z = 3 * STEP - OFFSET;
-            sectionWireframes.dynamics.position.y = (1 * STEP); // y=2,3
-            sectionWireframes.dynamics.material.color.set(0x39ff14); // Green
-            mainPacketGroup.add(sectionWireframes.dynamics);
-
-            // State & ID (y = 0, 1)
-            sectionWireframes.stateId = new THREE.LineSegments(halfBox, wireMat.clone());
-            sectionWireframes.stateId.position.z = 3 * STEP - OFFSET;
-            sectionWireframes.stateId.position.y = (-1 * STEP); // y=0,1
-            sectionWireframes.stateId.material.color.set(0x9f50ff); // Purple
-            mainPacketGroup.add(sectionWireframes.stateId);
+            // One box around rows y0..y1 of slice z
+            const rowBox = (y0, y1, z) => {
+                const rows = y1 - y0 + 1;
+                const geom = new THREE.BoxGeometry(PACKET_SIZE, rows * CUBE_SIZE + (rows - 1) * SPACING, CUBE_SIZE);
+                geom.translate(0, (y0 + y1) / 2 * STEP - OFFSET, z * STEP - OFFSET);
+                return new THREE.EdgesGeometry(geom);
+            };
+            const addSection = (key, color, ...boxes) => {
+                const mat = wireMat.clone();
+                mat.color.set(color);
+                sectionWireframes[key] = new THREE.Group();
+                boxes.forEach(b => sectionWireframes[key].add(new THREE.LineSegments(b, mat)));
+                mainPacketGroup.add(sectionWireframes[key]);
+            };
+            addSection('form', 0x9f50ff, rowBox(3, 3, 2));                       // [63-60]
+            addSection('payload', 0xffffff, rowBox(0, 2, 2), rowBox(3, 3, 3));   // [59-48] and [47-44]
+            addSection('dynamics', 0x39ff14, rowBox(1, 2, 3));                   // [43-36]
+            addSection('stateId', 0xff50c0, rowBox(0, 0, 3));                    // [35-32]
 
             // Quaternion [31-0] -> z=0, 1
             const quatGeom = new THREE.BoxGeometry(PACKET_SIZE, PACKET_SIZE, (CUBE_SIZE * 2) + SPACING);
@@ -1054,12 +1058,14 @@
             });
 
             // Link wireframe toggles
+            document.getElementById('toggle-wire-form').addEventListener('change', updateLabelVisibility);
             document.getElementById('toggle-wire-payload').addEventListener('change', updateLabelVisibility);
             document.getElementById('toggle-wire-dynamics').addEventListener('change', updateLabelVisibility);
             document.getElementById('toggle-wire-stateId').addEventListener('change', updateLabelVisibility);
             document.getElementById('toggle-wire-quat').addEventListener('change', updateLabelVisibility);
             
             // Set defaults and run once
+            document.getElementById('toggle-wire-form').checked = true;
             document.getElementById('toggle-wire-payload').checked = true;
             document.getElementById('toggle-wire-dynamics').checked = true;
             document.getElementById('toggle-wire-stateId').checked = true;
@@ -1073,18 +1079,24 @@
          */
         function updateLabelVisibility() {
             // Get state of all toggles
+            const formOn = document.getElementById('toggle-wire-form').checked;
             const payloadOn = document.getElementById('toggle-wire-payload').checked;
             const dynamicsOn = document.getElementById('toggle-wire-dynamics').checked;
             const stateIdOn = document.getElementById('toggle-wire-stateId').checked;
             const quatOn = document.getElementById('toggle-wire-quat').checked;
 
             // Update wireframes
+            if (sectionWireframes.form) sectionWireframes.form.visible = formOn;
             if (sectionWireframes.payload) sectionWireframes.payload.visible = payloadOn;
             if (sectionWireframes.dynamics) sectionWireframes.dynamics.visible = dynamicsOn;
             if (sectionWireframes.stateId) sectionWireframes.stateId.visible = stateIdOn;
             if (sectionWireframes.quat) sectionWireframes.quat.visible = quatOn;
 
             // Update labels and lines (respecting master toggle 'labelsVisible')
+            if (labels.form) {
+                labels.form.visible = labelsVisible && formOn;
+                leaderLines.form.visible = labelsVisible && formOn;
+            }
             if (labels.payload) {
                 labels.payload.visible = labelsVisible && payloadOn;
                 leaderLines.payload.visible = labelsVisible && payloadOn;
@@ -1113,6 +1125,7 @@
             const zDynamics = (2.5 * STEP) + OFFSET + (PACKET_SIZE * spacing * 0.2);
             
             labels.quat.position.z = zQuat;
+            labels.form.position.z = zPayload;
             labels.payload.position.z = zPayload;
             labels.dynamics.position.z = zDynamics;
             labels.stateId.position.z = zDynamics; // Same Z as dynamics
@@ -1124,6 +1137,13 @@
             quatLinePos.needsUpdate = true;
             leaderLines.quat.computeLineDistances(); // For dashed lines
 
+            const formLinePos = leaderLines.form.geometry.attributes.position;
+            formLinePos.setY(0, 1.5 * STEP); // Anchor to the top row
+            formLinePos.setZ(0, 2 * STEP - OFFSET);
+            formLinePos.setXYZ(1, labels.form.position.x, labels.form.position.y, zPayload);
+            formLinePos.needsUpdate = true;
+            leaderLines.form.computeLineDistances();
+
             const payloadLinePos = leaderLines.payload.geometry.attributes.position;
             payloadLinePos.setZ(0, 2 * STEP - OFFSET); // Anchor
             payloadLinePos.setXYZ(1, labels.payload.position.x, labels.payload.position.y, zPayload);
@@ -1131,14 +1151,14 @@
             leaderLines.payload.computeLineDistances();
             
             const dynamicsLinePos = leaderLines.dynamics.geometry.attributes.position;
-            dynamicsLinePos.setY(0, (1 * STEP)); // Anchor
+            dynamicsLinePos.setY(0, 0); // Anchor to rows y = 1, 2
             dynamicsLinePos.setZ(0, 3 * STEP - OFFSET);
             dynamicsLinePos.setXYZ(1, labels.dynamics.position.x, labels.dynamics.position.y, zDynamics);
             dynamicsLinePos.needsUpdate = true;
             leaderLines.dynamics.computeLineDistances();
 
             const stateIdLinePos = leaderLines.stateId.geometry.attributes.position;
-            stateIdLinePos.setY(0, (-1 * STEP)); // Anchor
+            stateIdLinePos.setY(0, -1.5 * STEP); // Anchor to row y = 0
             stateIdLinePos.setZ(0, 3 * STEP - OFFSET);
             stateIdLinePos.setXYZ(1, labels.stateId.position.x, labels.stateId.position.y, zDynamics);
             stateIdLinePos.needsUpdate = true;
@@ -1196,16 +1216,16 @@
             // Convert other values to binary strings
             const parityBit = parity ? '1' : '0'; // [32]
             const ampBits = amp.toString(2).padStart(3, '0').split('').reverse().join(''); // [35-33]
-            const formBits = form.toString(2).padStart(4, '0').split('').reverse().join(''); // [39-36]
-            const spinBits = spin.toString(2).padStart(3, '0').split('').reverse().join(''); // [42-40]
-            const freqBits = freq.toString(2).padStart(5, '0').split('').reverse().join(''); // [47-43]
-            const payloadBits = payload.toString(2).padStart(16, '0').split('').reverse().join(''); // [63-48]
+            const formBits = form.toString(2).padStart(4, '0').split('').reverse().join(''); // [63-60]
+            const spinBits = spin.toString(2).padStart(3, '0').split('').reverse().join(''); // [38-36]
+            const freqBits = freq.toString(2).padStart(5, '0').split('').reverse().join(''); // [43-39]
+            const payloadBits = payload.toString(2).padStart(16, '0').split('').reverse().join(''); // [59-44]
 
             // --- Assemble the full 64-bit string (LSB-first, 0 -> 63) ---
             const full64BitString = 
                 qZBits + qYBits + qXBits + qWBits +
-                parityBit + ampBits + formBits + spinBits + freqBits +
-                payloadBits;
+                parityBit + ampBits + spinBits + freqBits +
+                payloadBits + formBits;
 
             // --- Update Cube Opacity ---
             for (let i = 0; i < 64; i++) {
@@ -1221,10 +1241,10 @@
             // --- 5. Update Hex Display ---
             // Re-assemble MSB-first string for hex conversion
             const msbFirstString = 
+                formBits.split('').reverse().join('') +
                 payloadBits.split('').reverse().join('') + 
                 freqBits.split('').reverse().join('') +
                 spinBits.split('').reverse().join('') +
-                formBits.split('').reverse().join('') +
                 ampBits.split('').reverse().join('') +
                 parityBit +
                 qWBits.split('').reverse().join('') +
@@ -1452,5 +1472,8 @@
         init();
 
     </script>
+<!-- kernel-link:start -->
+<div style="position:fixed;z-index:40;bottom:8px;right:8px"><a href="../../../Pages/Kernel%20Layout/index.html" style="display:inline-block;padding:3px 10px;border:1px solid #475569;border-radius:999px;background:#0f172a;color:#fde68a;font:12px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap" title="How the 64-bit SHD-CCP word is laid out in every repository">Kernel layout</a></div>
+<!-- kernel-link:end -->
 </body>
 </html>
