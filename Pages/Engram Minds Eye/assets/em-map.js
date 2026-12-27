@@ -35,7 +35,7 @@
           desc: 'The 3D Mind’s Eye: a navigable lattice of 64-bit SHD-CCP packets, chains, the 64-cell fractal seed, LATTICE-SEED/1, a 720-frame breath pump and ENVIRONMENT/1. Its seeds are imported by the bridges.',
           refs: 'mage_tower/Biomesh_Mind_Eye_3D.html', href: OWL + 'mage_tower/Biomesh_Mind_Eye_3D.html' },
         { id: 'engine', col: 0, row: 3.5, kind: 'existing', status: 'existing', label: 'Geometric Harmonics Calculator', sub: 'engine v10 · one engine · five tiers',
-          desc: 'The one-engine orbital calculator: five nested tori T4 to T0, the 30-node clock, 150 pulses per calculation (ingestion, alignment, superposition, pruning, latch) and the 64-bit Einstein tile. Each token runs as one of its calculations. The file is an uploaded export and stays untouched.',
+          desc: 'The one-engine orbital calculator: five nested tori T4 to T0, the 30-node clock, 150 pulses per calculation (ingestion, alignment, superposition, pruning, latch) and the 64-bit Einstein tile. Each token runs as one of its calculations. The file is an uploaded export; only its tile layout has changed since.',
           refs: 'index.html · manual chapters 4–12', href: GC + 'index.html' },
         { id: 'zp', col: 0, row: 4.5, kind: 'existing', status: 'existing', label: 'Zero-Point Tri-Engine', sub: 'three engines · the clock',
           desc: 'The three-engine orbital calculator: the eight-step cycle, the 24-frame joint cycle with onloads at 18, 10, 2 and offloads twelve frames later, pairing at the zero point, the clutch settings and the 720-frame register with its pump.',

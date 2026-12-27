@@ -139,7 +139,7 @@ Merkle chain lived in the Part 1 template (`page.html`), the tiers and TQF in Pa
 and repair in the Convergence template (`page3.html`) and the pump in `gen4.py`, and `build.py` inlined them
 into the four pages. Hyperbolic PolyStep, by contrast, has UMD cores (`hyperbolic_core.js`, `decoder3d.js`,
 `twin3d.js`, `fence.js`). Phase 1 gave the orbital code the same shape: `scripts/geometric-build/orbital_core.js`
-(see Explainer 3). Engine v10 (`index.html`) is an uploaded export and stays untouched.
+(see Explainer 3). Engine v10 (`index.html`) is an uploaded export; only its tile layout has been changed, for SHD-CCP decision D1.
 
 ## 3. Findings
 
