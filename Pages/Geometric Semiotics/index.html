@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Semiotics - the 24 styles explained</title>
+    <meta name="description" content="What geometric semiotics means, all 24 styles defined, how the SHD-CCP kernel word has to change to carry them, one sentence traced from words to bits and back, and each style compared with an amino acid.">
+    <!-- This page is one file. It needs no network and no other file; the site bar at the end is optional. -->
+    <style>
+:root { --bg: #020617; --panel: #0b1222; --line: rgba(148, 163, 184, 0.2); --text: #e2e8f0; --muted: #a3b1c6; --cyan: #22d3ee; --gold: #f5c542; --rose: #fb7185; --green: #34d399; --blue: #38bdf8; --violet: #c084fc;
+    --being: #f1f5f9; --turn: #38bdf8; --skew: #c084fc; --shape: #34d399; --flip: #fb7185; --mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.68 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--cyan); text-underline-offset: 3px; }
+h1, h2, h3, h4 { line-height: 1.25; color: #f8fafc; text-wrap: balance; }
+h2 { font-size: 1.75rem; margin: 0 0 0.6rem; }
+h3 { font-size: 1.18rem; margin: 2rem 0 0.5rem; }
+h4 { font-size: 1rem; margin: 0; }
+p { margin: 0.7rem 0; }
+strong { color: #f8fafc; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { color: #a5f3fc; overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.hero { padding: 96px 20px 36px; max-width: 1180px; margin: 0 auto; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 0.6rem; letter-spacing: -0.02em; }
+.hero p { max-width: 720px; font-size: 1.1rem; color: #cbd5e1; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 44px; max-width: 1180px; margin: 0 auto; padding: 20px 20px 80px; }
+.toc { position: sticky; top: 76px; align-self: start; font-size: 0.9rem; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { display: block; padding: 6px 12px; border-left: 2px solid #334155; color: var(--muted); text-decoration: none; }
+.toc a:hover, .toc a.on { color: #f8fafc; }
+.toc a.on { border-color: var(--gold); }
+main { min-width: 0; }
+section { padding: 4px 0 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border: 0; }
+main > section > p, main > section > ul, main > section > ol { max-width: 740px; }
+li { margin: 0.35rem 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 1.3rem 0; }
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+.answer { border-color: var(--gold); }
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 12px 0; }
+.row label { display: grid; gap: 3px; font-size: 0.84rem; color: var(--muted); }
+.row label.inline { display: inline-flex; align-items: center; gap: 8px; }
+input[type="text"], select { background: #020617; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: 100%; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--cyan); }
+.btn { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 7px 12px; font-size: 0.88rem; cursor: pointer; }
+.btn:hover { border-color: var(--cyan); }
+.table { overflow-x: auto; margin: 1rem 0; }
+table.wide { min-width: 640px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 0.84rem; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.out { font: 0.86rem/1.7 var(--mono); background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+.good { color: var(--green); } .bad { color: var(--rose); } .dim { color: var(--muted); }
+
+/* the styles */
+.styles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.st { background: #0f172a; border: 1px solid #334155; border-top: 3px solid var(--f); border-radius: 8px; padding: 7px 4px 8px; cursor: pointer; text-align: center; font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
+.st small { display: block; font: 0.74rem var(--mono); color: var(--muted); }
+.st:hover { background: #1e293b; }
+.st[aria-pressed="true"] { background: #e2e8f0; color: #0f172a; }
+.st[aria-pressed="true"] small { color: #334155; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.86rem; color: var(--muted); margin: 10px 0; }
+.legend span::before { content: ''; display: inline-block; width: 14px; height: 3px; background: var(--f); margin-right: 7px; vertical-align: 4px; }
+.explore { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; margin-top: 18px; }
+.explore svg { width: 100%; height: auto; display: block; }
+.big { font-size: 1.5rem; font-weight: 700; color: #f8fafc; }
+dl.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 12px 0; font-size: 0.94rem; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+
+/* the word */
+.scroll { overflow-x: auto; margin: 10px 0; }
+.scroll > div { min-width: 640px; }
+.strip { display: grid; grid-template-columns: repeat(64, minmax(0, 1fr)); border-radius: 6px; overflow: hidden; }
+.strip span { --c: #475569; background: color-mix(in srgb, var(--c) 30%, #0b1222); border-left: 1px solid #020617; font: 0.74rem/1.3 var(--mono); text-align: center; padding: 7px 0; white-space: nowrap; overflow: hidden; color: #f1f5f9; min-height: 47px; }
+.strip span.solid { background: var(--c); color: #0b1222; font-weight: 700; }
+.strip .one { font-size: 0.6rem; }
+.strip b { display: block; font-weight: 600; }
+.name { font-size: 0.9rem; margin: 16px 0 4px; color: #f8fafc; font-weight: 600; }
+.name small { font-weight: 400; color: var(--muted); }
+.half { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); max-width: 520px; gap: 2px; font: 0.95rem var(--mono); text-align: center; }
+.half i { font-style: normal; padding: 5px 0; background: color-mix(in srgb, var(--c) 30%, #0b1222); }
+.half em { font: 0.78rem Inter, system-ui, sans-serif; color: var(--muted); padding-top: 3px; }
+ol.walk { list-style: none; padding: 0; margin: 0; counter-reset: w; max-width: none; }
+ol.walk > li { counter-increment: w; position: relative; padding: 0 0 22px 46px; margin: 0; }
+ol.walk > li::before { content: counter(w); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center; font: 600 0.88rem var(--mono); }
+ol.walk > li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 34px; bottom: 4px; width: 1px; background: #334155; }
+ol.walk p { margin: 0 0 8px; max-width: 700px; }
+
+/* tabs and parallels */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.4rem; }
+.tabs button { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 13px; cursor: pointer; color: #cbd5e1; font-size: 0.92rem; }
+.tabs button:hover { border-color: var(--cyan); }
+.tabs button[aria-selected="true"] { background: #e2e8f0; border-color: #e2e8f0; color: #0f172a; font-weight: 600; }
+.panel { padding: 20px 0 0; }
+.panel > p { max-width: 740px; }
+.pairhead { margin: 26px 0 10px; font-size: 1.05rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.par { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.par .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.par .pics > div { min-width: 0; }
+.par svg { display: block; width: 100%; height: 132px; }
+.par h4 span { display: block; font-size: 0.84rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.par p { font-size: 0.93rem; margin: 0.65rem 0 0; }
+.par .data { font: 0.8rem/1.5 var(--mono); color: var(--muted); }
+.fit { font-size: 0.8rem; font-weight: 600; border-radius: 5px; padding: 2px 8px; border: 1px solid; white-space: nowrap; }
+.fit.strong { color: var(--green); } .fit.fair { color: var(--gold); } .fit.loose { color: var(--rose); }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.duo .box { margin: 0; }
+.stack { display: flex; height: 26px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 8px 0; }
+.stack i { background: var(--c); }
+.keys { font-size: 0.88rem; }
+.keys div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.keys div::before { content: ''; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; } .toc { position: static; } .toc ol { display: flex; flex-wrap: wrap; } .explore { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) { .styles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pair, .duo { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 84px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <h1>Geometric Semiotics</h1>
+    <p>A way to write the relation between two things, such as CAUSES or PART OF, as a movement of a shape. There are 24 relations, called styles. This page defines each one, shows how to store it in a 64-bit word, and compares it with an amino acid.</p>
+</header>
+<div class="layout">
+    <nav class="toc" aria-label="Contents"><ol>
+        <li><a href="#meaning">What it means</a></li>
+        <li><a href="#styles">The 24 styles</a></li>
+        <li><a href="#geometry">What the geometry does</a></li>
+        <li><a href="#layout">The kernel layout</a></li>
+        <li><a href="#walkthrough">Walkthrough</a></li>
+        <li><a href="#bio">Bio-physiological parallels</a></li>
+        <li><a href="#limits">Limits</a></li>
+        <li><a href="#sources">Sources and checks</a></li>
+    </ol></nav>
+    <main>
+        <section id="meaning">
+            <h2>What it means</h2>
+            <p>Semiotics is the study of signs: how a mark comes to stand for something. A sign has two sides, the mark itself (the <strong>signifier</strong>) and what it stands for (the <strong>signified</strong>).</p>
+            <p>Two signs side by side do not say much. &ldquo;Rain, flood&rdquo; could mean that rain causes floods, or that rain is not a flood. What is missing is the relation. Most systems store it as a separate link or as a long list of numbers.</p>
+            <p>Geometric semiotics gives each relation its own movement. A quarter turn about one axis means CAUSES. The same turn backward means RESULT OF. The object that moves is a small frame with three axes, and its movement is the relation.</p>
+            <div class="box"><p>A statement has three parts: <strong>a thing, a style and another thing</strong>. The style can also carry an amount, so &ldquo;rain CAUSES flood, 60%&rdquo; is one statement.</p></div>
+            <p>The movement helps a person see and remember the relation. A computer stores the style as a number from 1 to 24, for reasons the third chapter shows.</p>
+        </section>
+
+        <section id="styles">
+            <h2>The 24 styles</h2>
+            <p>Styles D1 to D12 are the forward series. Each has a partner twelve places later, D13 to D24, that makes the reverse move. Choose one to see it.</p>
+            <div class="legend" id="legend"></div>
+            <div class="box">
+                <div class="styles" id="grid" role="group" aria-label="The 24 styles"></div>
+                <div class="explore">
+                    <div>
+                        <div id="pic"></div>
+                        <div class="row"><button class="btn" type="button" id="replay">Play again</button><label class="inline" for="pos">Position <input type="range" id="pos" min="0" max="100" value="100"></label></div>
+                    </div>
+                    <div id="info" aria-live="polite"></div>
+                </div>
+            </div>
+            <p>A partner can mean one of two things, and the difference matters when you read a statement backward:</p>
+            <ul>
+                <li><strong>Four pairs state the same fact from the other end:</strong> CAUSES and RESULT OF, BECOMES and WAS, REQUIRES and ENABLES, CONTAINS and PART OF. You swap the two things and keep the fact.</li>
+                <li><strong>Eight pairs make opposite claims:</strong> AMPLIFIES and DAMPENS, for example. Swapping the things does not turn one into the other.</li>
+            </ul>
+            <h3>All 24 definitions</h3>
+            <div class="table"><table class="wide"><thead><tr><th>Style</th><th>Name</th><th>What it says</th><th>Move</th><th>Partner</th></tr></thead><tbody id="defs"></tbody></table></div>
+        </section>
+
+        <section id="geometry">
+            <h2>What the geometry does</h2>
+            <p>Turns are written as quaternions, four numbers that describe a rotation. Only <strong>12 of the 24 styles are turns</strong>. Six are skews, which slant the frame, and six are changes of shape. A quaternion cannot describe those last twelve.</p>
+            <p>The 12 turns also leave the object in only <strong>9 different positions</strong>. A half turn forward and a half turn back end in the same place, so IS NOT and CONFIRMS look alike once the movement is over. So do OPPOSES and ALIGNS, and IS and ANTI-IS. Only the sign of the quaternion separates them.</p>
+            <h3>Turns do not combine the way meanings do</h3>
+            <p>Add turns one after another and watch the result.</p>
+            <div class="box">
+                <div class="row" id="turns" role="group" aria-label="Add a turn"></div>
+                <div class="out" id="chain" aria-live="polite"></div>
+                <div class="row"><button class="btn" type="button" id="eight">CAUSES, eight times</button><button class="btn" type="button" id="clear">Start again</button></div>
+            </div>
+            <p>CAUSES followed by CAUSES gives the quaternion of IS NOT. A cause of a cause is not a denial, so a reader must never multiply styles to work out what a chain means. It should keep them as a list, in order.</p>
+            <p>Eight CAUSES turns come back exactly to IS. This is the same eight-step cycle, the powers of 1&nbsp;+&nbsp;i, that the Einstein tile counts in its cycle step.</p>
+        </section>
+
+        <section id="layout">
+            <h2>The kernel layout</h2>
+            <div class="box answer">
+                <h4>What has to change</h4>
+                <p><strong>The Form ID stays as it is, at bits 63&ndash;60.</strong> It has four bits, so it can name 16 things and never 24. The style goes in the 16-bit payload, at bits 23&ndash;8, and the stream that holds these words needs its own Kind number so readers know to look there.</p>
+            </div>
+            <p>The strips show the Blackwell word, bit 63 on the left. The word itself keeps its size, its parity bit and all its other fields.</p>
+            <div class="scroll"><div>
+                <div class="name">Today</div><div id="before"></div>
+                <div class="name">With a style</div><div id="after"></div>
+            </div></div>
+            <div class="table"><table><thead><tr><th>Bits</th><th>Field</th><th>Values</th></tr></thead><tbody>
+                <tr><td class="num">23&ndash;19</td><td><strong>Style ID</strong></td><td>1 to 24 for D1 to D24. 0 means a plain word. 25 to 31 are refused.</td></tr>
+                <tr><td class="num">18</td><td><strong>Style on</strong></td><td>1 when this word has a style and points to the next word. 0 when it is plain.</td></tr>
+                <tr><td class="num">17&ndash;8</td><td><strong>Amount</strong></td><td>0 to 1000, in tenths of a percent. 0 means not stated. 1001 to 1023 are refused.</td></tr>
+            </tbody></table></div>
+
+            <h3>Why the bits alone are not enough</h3>
+            <p>The payload is not empty space. Other words already use it for a text length, a chunk size or two letters of context. Read one of those as a style and you can get a wrong answer that looks right. Try the last example.</p>
+            <div class="box">
+                <div class="row"><label for="samples">Word<select id="samples"></select></label></div>
+                <div id="sample" aria-live="polite"></div>
+            </div>
+            <p>The rules on the three fields help, but <span id="legal"></span> of all possible payloads still pass them. The stream has to say what it holds. All 16 Forms already have meanings, and SHD-CCP&rsquo;s own rule is that new data gets a <strong>Kind</strong>, a number in the stream&rsquo;s header.</p>
+
+            <h3>The five changes</h3>
+            <ol>
+                <li><strong>Register a new Kind.</strong> The next free number is 10. This page calls it <code>SEMIOTIC_WORDS</code>. It is a proposal and is not in the registry yet.</li>
+                <li><strong>Inside that Kind, read the payload as style, flag and amount.</strong> Everywhere else the payload keeps its present meaning.</li>
+                <li><strong>Refuse anything out of range,</strong> and refuse a style with the flag off, or a flag with no style.</li>
+                <li><strong>Let order carry the direction.</strong> A styled word points to the word after it. A plain word ends the statement.</li>
+                <li><strong>Keep the turn out of the core.</strong> The 32-bit core holds the thing being talked about. A quarter turn needs &radic;&frac12;, which the core&rsquo;s 8-bit numbers can only round, and half of the styles are not turns at all.</li>
+            </ol>
+
+            <h3>The other two layouts</h3>
+            <p>The same 16 bits also fit the other two word families if they ever need a style. Both are options and would each need a Kind of their own.</p>
+            <div class="scroll"><div>
+                <div class="name">Meaning kernel <small>style in the 16-bit context, bits 47&ndash;32</small></div><div id="mean"></div>
+                <div class="name">Einstein tile <small>a Form 15 tile between two ordinary tiles, style in bits 15&ndash;0 of the core</small></div><div id="tile"></div>
+            </div></div>
+            <p>In the Einstein tile, the fixed header stays untouched, which is what Kernel-Registry&rsquo;s checker requires.</p>
+
+            <h3>What each repository would need</h3>
+            <div class="table"><table><thead><tr><th>Repository</th><th>Change</th></tr></thead><tbody>
+                <tr><td><strong>SHD-CCP</strong></td><td>Add Kind 10 to <code>carrier_kinds.json</code> and describe it in <code>stream_interop.md</code>.</td></tr>
+                <tr><td><strong>BioChain-AI</strong></td><td>None to the packer, which already writes any 16-bit payload. Add one function to write and check the style field.</td></tr>
+                <tr><td><strong>Owl-Academy</strong></td><td>None until it wants to write styled words. Its text packets stay in Kind 2.</td></tr>
+                <tr><td><strong>Ebayednoob</strong></td><td>This page holds a working writer and reader to copy from.</td></tr>
+                <tr><td><strong>The other eight</strong></td><td>None. They use Einstein tiles or no words at all, and should skip a Kind they do not know.</td></tr>
+            </tbody></table></div>
+        </section>
+
+        <section id="walkthrough">
+            <h2>Walkthrough</h2>
+            <p>Follow one statement from words to bits and back. Change anything and every step updates.</p>
+            <div class="box">
+                <div class="row">
+                    <label for="w-a">First thing<input type="text" id="w-a" value="rain" maxlength="40" size="12" autocomplete="off"></label>
+                    <label for="w-style">Style<select id="w-style"></select></label>
+                    <label for="w-b">Second thing<input type="text" id="w-b" value="flood" maxlength="40" size="12" autocomplete="off"></label>
+                    <label for="w-n"><span>Amount: <span id="w-nv"></span></span><input type="range" id="w-n" min="0" max="100" value="60"></label>
+                    <label class="inline" for="w-flip"><input type="checkbox" id="w-flip"> Damage one bit on the way</label>
+                </div>
+            </div>
+            <ol class="walk" id="walk"></ol>
+            <p>Longer chains work the same way. In &ldquo;rain CAUSES flood CAUSES damage&rdquo;, the first two words are styled and the last is plain.</p>
+        </section>
+
+        <section id="bio">
+            <h2>Bio-physiological parallels</h2>
+            <p>A protein is a chain of small units, and each kind of unit behaves in its own way. A chain of styled words has the same plan. These tabs compare each of the 24 styles with one amino acid, or with the signal that ends a chain.</p>
+            <div class="tabs" role="tablist" aria-label="Bio-physiological parallels">
+                <button role="tab" type="button" id="t-how" aria-controls="p-how">How amino acids work</button>
+                <button role="tab" type="button" id="t-truth" aria-controls="p-truth">Being and truth</button>
+                <button role="tab" type="button" id="t-turn" aria-controls="p-turn">Cause, change, need</button>
+                <button role="tab" type="button" id="t-skew" aria-controls="p-skew">Strength, bias, focus</button>
+                <button role="tab" type="button" id="t-shape" aria-controls="p-shape">Holding and linking</button>
+                <button role="tab" type="button" id="t-all" aria-controls="p-all">All 24</button>
+                <button role="tab" type="button" id="t-codes" aria-controls="p-codes">The two codes</button>
+                <button role="tab" type="button" id="t-stop" aria-controls="p-stop">Where it stops</button>
+            </div>
+            <div class="panel" role="tabpanel" id="p-how" aria-labelledby="t-how" tabindex="0">
+                <p>Almost every amino acid has the same <strong>backbone</strong>, which is the part that links into a chain. What differs is the <strong>side chain</strong> that hangs off it. The side chain decides whether the unit is charged, avoids water, bends the chain or bonds to another part.</p>
+                <p>A styled word is built the same way. The word layout is always the same, and the style decides how it acts on its neighbour.</p>
+                <div class="table"><table><thead><tr><th>In a protein</th><th>In a styled stream</th></tr></thead><tbody>
+                    <tr><td>Backbone, the same in nearly every unit</td><td>The 64-bit layout, the same in every word</td></tr>
+                    <tr><td>Side chain, different in each kind</td><td>The style, one of 24</td></tr>
+                    <tr><td>Peptide bond to the next unit</td><td>The &ldquo;style on&rdquo; bit, which points to the next word</td></tr>
+                    <tr><td>A chain has a start and an end, and is read one way</td><td>Statements are read from the first word to the last</td></tr>
+                    <tr><td>Three letters of RNA name one amino acid</td><td>Five bits name one style</td></tr>
+                    <tr><td>Stop codon ends the chain</td><td>A plain word ends the statement</td></tr>
+                </tbody></table></div>
+                <h3>Where 24 comes from here</h3>
+                <p>The standard genetic code names 20 amino acids. Two rarer ones, selenocysteine and pyrrolysine, are also built in directly by some ribosomes. Counting the special starting form of methionine and the stop signal gives 24.</p>
+                <p>That count is a choice made for this page. Biology has no fixed set of 24, and the styles were not derived from amino acids. The matches were chosen by what each unit does.</p>
+                <p>Each card has a rating. <span class="fit strong">Strong</span> means the same kind of relation is at work in both. <span class="fit fair">Fair</span> means it holds in one setting. <span class="fit loose">Loose</span> means it is mainly a memory aid. There are <span id="n-strong"></span> strong, <span id="n-fair"></span> fair and <span id="n-loose"></span> loose.</p>
+                <p>In the drawings, each corner or line end is a carbon atom, grey is the backbone, and dotted lines lead to the rest of the chain. Hydropathy runs from &minus;4.5 (likes water) to +4.5 (avoids it).</p>
+            </div>
+            <div class="panel" role="tabpanel" id="p-truth" aria-labelledby="t-truth" tabindex="0" hidden><p>These six styles say whether something is there, whether a claim holds, and which side a thing is on.</p></div>
+            <div class="panel" role="tabpanel" id="p-turn" aria-labelledby="t-turn" tabindex="0" hidden><p>These six are the quarter turns. All three pairs state one fact from two ends, and in biology each is a before and after, or a condition and what it allows.</p></div>
+            <div class="panel" role="tabpanel" id="p-skew" aria-labelledby="t-skew" tabindex="0" hidden><p>These six slant the frame without turning it. Their amino acids push a signal, a shape or a balance one way or back.</p></div>
+            <div class="panel" role="tabpanel" id="p-shape" aria-labelledby="t-shape" tabindex="0" hidden><p>These six change how things are joined. They include the closest physical matches, because proteins really do tie, link and cut.</p></div>
+            <div class="panel" role="tabpanel" id="p-all" aria-labelledby="t-all" tabindex="0" hidden>
+                <div class="table"><table class="wide"><thead><tr><th>Style</th><th>Name</th><th>Amino acid</th><th>Why they match</th><th>Rating</th></tr></thead><tbody id="allrows"></tbody></table></div>
+            </div>
+            <div class="panel" role="tabpanel" id="p-codes" aria-labelledby="t-codes" tabindex="0" hidden>
+                <p>Both systems use a short code to name one unit, and both have more codes than units. They spend the extra codes in opposite ways.</p>
+                <div class="duo">
+                    <div class="box"><h4>Codon</h4><p>Three letters, 64 codes, for 20 amino acids and stop. Change one letter of a codon that names an amino acid:</p><div id="c-codon"></div></div>
+                    <div class="box"><h4>Style ID</h4><p>Five bits, 32 codes, for 24 styles. Change one bit of a style&rsquo;s number:</p><div id="c-style"></div></div>
+                </div>
+                <p>The genetic code uses its spare codes as <strong>synonyms</strong>, so about a quarter of one-letter changes do nothing. Many of the rest swap in an amino acid with similar chemistry.</p>
+                <p>The Style ID has no synonyms. One flipped bit nearly always names a different relation: CAUSES (00010) and BECOMES (00011) are one bit apart. The word therefore relies on its parity bit to notice the damage and on the stream&rsquo;s check word to repair it, as the walkthrough shows.</p>
+                <p>Cells do something similar. The code softens errors, and separate proofreading machinery catches others.</p>
+            </div>
+            <div class="panel" role="tabpanel" id="p-stop" aria-labelledby="t-stop" tabindex="0" hidden>
+                <p>The comparison is a way to explain and remember the styles. It is not evidence that they are correct.</p>
+                <ul>
+                    <li><strong>Proteins fold. Streams do not.</strong> Much of what a protein does comes from units far apart in the chain meeting in space. A styled word only affects the next word.</li>
+                    <li><strong>An amino acid has many jobs.</strong> Glycine quiets nerves, makes chains flexible and fills tight corners. Each card uses one job. A style has one meaning.</li>
+                    <li><strong>Partners are not reactions.</strong> Every turn or skew can be undone exactly. Turning phenylalanine into tyrosine cannot.</li>
+                    <li><strong>Mirror forms are something else.</strong> Life builds proteins almost entirely from left-handed amino acids. The mirror forms are written with a D, as in D-alanine, which has nothing to do with style D1. A style&rsquo;s partner is its reverse move, not its mirror image.</li>
+                    <li><strong>Two kinds of role are mixed.</strong> Glutamate and glycine are matched by what they do as free messengers between nerve cells. Most others are matched by what they do inside a protein.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="limits">
+            <h2>Limits</h2>
+            <ul>
+                <li><strong>The meanings are assigned.</strong> Nothing in geometry makes a turn about X mean CAUSES. People have to agree on the table, as they do with any language.</li>
+                <li><strong>A style is a claim, not a proof.</strong> The word can say that rain causes floods. It cannot check it.</li>
+                <li><strong>24 relations do not cover everything.</strong> &ldquo;Before&rdquo;, &ldquo;near&rdquo; and &ldquo;more than&rdquo; have no style. Seven numbers, 25 to 31, are still free.</li>
+                <li><strong>The set is uneven.</strong> There are flips about X and Y but none about Z. ANTI-IS is not the reverse of IS in the way other partners are, because undoing no turn is still no turn.</li>
+                <li><strong>The physics gave the numbering, not the meanings.</strong> The names D1 to D12 match the labels of twelve diagrams in a 1998 calculation of how B<sub>s</sub> mesons decay, where D11 and D12 are the penguin diagrams. That theory says nothing about causes or parts.</li>
+                <li><strong>The amount has one job.</strong> It gives the size of an effect or how strongly a relation holds. The word does not say which, so people sharing a stream need to agree.</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources and checks</h2>
+            <p>This page is one file and works offline. Its calculations have a test, which also compares its words with the ones BioChain-AI publishes:</p>
+            <div class="out">node "Pages/Geometric Semiotics/tests/semiotics.cjs"</div>
+            <h3>The system</h3>
+            <ul>
+                <li><a href="https://biochainai.github.io/Ebayednoob/Geometric%20Computation/Geometric%20Semiotics/Geometric%20Semiotic%20Logic%20Operands.html">Geometric Semiotic Logic Operands</a>, the original paper with the 24 styles</li>
+                <li><a href="https://biochainai.github.io/Ebayednoob/Pages/Kernel%20Layout/">The Kernel Layout</a>, every word family across the repositories</li>
+                <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/stream_interop.md">SHD-CCP stream interop</a>, the Kinds and the envelope</li>
+                <li><a href="https://github.com/BioChainAI/BioChain-AI/blob/main/protocol/shdccp_kernel.py">BioChain-AI kernel</a>, the Blackwell word</li>
+                <li><a href="https://arxiv.org/abs/hep-ph/9808385">Beneke and others, 1998</a>, the B<sub>s</sub> calculation with diagrams D1 to D12</li>
+            </ul>
+            <h3>The biology</h3>
+            <ul>
+                <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12196754/">Protein deamidation, 2025 review</a>: asparagine, aspartate and ageing</li>
+                <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9499178/">Selenocysteine and pyrrolysine</a>: the two extra amino acids</li>
+                <li><a href="https://nba.uth.tmc.edu/neuroscience/s1/chapter13.html">Neuroscience Online, chapter 13</a>: glutamate and glycine as signals</li>
+                <li><a href="https://pdb101.rcsb.org/motm/61">PDB-101, phenylalanine hydroxylase</a>: phenylalanine to tyrosine</li>
+                <li><a href="https://pubmed.ncbi.nlm.nih.gov/25791526/">Formyl peptide receptor 1</a>: how neutrophils respond to formylated peptides</li>
+                <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3340281/">Protein kinase A, Thr-197</a>: the phosphate that holds the active shape</li>
+                <li><a href="https://pubmed.ncbi.nlm.nih.gov/8248779/">Harbury and others, 1993</a>: leucine and isoleucine in the GCN4 zipper</li>
+                <li><a href="https://link.springer.com/doi/10.1007/PL00006381">Freeland and Hurst, 1998</a>: how the genetic code limits errors</li>
+                <li><a href="https://www.cgl.ucsf.edu/chimera/1.5/docs/UsersGuide/midas/hydrophob.html">UCSF Chimera</a>: the Kyte-Doolittle hydropathy values</li>
+            </ul>
+            <p>The remaining biology on the cards, such as disulfide bridges and trypsin&rsquo;s cutting sites, is standard textbook material and was not checked against a specific paper.</p>
+        </section>
+    </main>
+</div>
+<script id="semiotics-core">
+// The 24 styles, their geometry, the style word and the amino acid table, as data and plain functions.
+// Nothing here touches the page: tests/semiotics.cjs takes this block out of the file and runs it in Node.
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.Semiotics = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+    // ---- the styles. q: the turn as whole numbers (w, x, y, z), to be divided by their length. k: the plane of a skew.
+    // swap: true when the partner states the same fact from the other end; otherwise the partner states the opposite.
+    const FAMILIES = {
+        being: { name: 'Being', how: 'No turn, or one full turn' },
+        turn: { name: 'Quarter turns', how: '90° about one axis' },
+        skew: { name: 'Skews', how: 'A slant of up to 20°' },
+        shape: { name: 'Shape changes', how: 'Wrap, knot or bridge' },
+        flip: { name: 'Flips', how: '180° about one axis' },
+    };
+    const S = (id, name, family, act, def, ex, o = {}) => ({ id, name, family, act, def, ex, ...o });
+    const STYLES = [
+        S(1, 'IS', 'being', 'No turn', 'The first thing exists, or is the same thing as the second.', ['Water', 'H2O'], { q: [1, 0, 0, 0] }),
+        S(2, 'CAUSES', 'turn', '+90° about X', 'The first thing brings the second about.', ['Rain', 'the flood'], { q: [1, 1, 0, 0], swap: true }),
+        S(3, 'BECOMES', 'turn', '+90° about Y', 'The first thing turns into the second.', ['The seed', 'a tree'], { q: [1, 0, 1, 0], swap: true }),
+        S(4, 'REQUIRES', 'turn', '+90° about Z', 'The first thing cannot happen without the second.', ['Fire', 'oxygen'], { q: [1, 0, 0, 1], swap: true }),
+        S(5, 'AMPLIFIES', 'skew', 'Skew +20° in XY', 'The first thing makes the second stronger.', ['The speaker', 'the voice'], { k: [0, 1, 1] }),
+        S(6, 'DISTORTS', 'skew', 'Skew +20° in YZ', 'The first thing bends how the second is seen.', ['The lens', 'the image'], { k: [1, 2, 1] }),
+        S(7, 'SKEWS', 'skew', 'Skew +20° in ZX', 'The first thing pulls attention toward one part of the second.', ['The headline', 'the story'], { k: [2, 0, 1] }),
+        S(8, 'CONTAINS', 'shape', 'Wrap into a ring', 'The first thing encloses the second.', ['The cell', 'the nucleus'], { swap: true }),
+        S(9, 'BINDS', 'shape', 'Tie a knot', 'The first thing and the second are held together and move as one.', ['The contract', 'both sides'], {}),
+        S(10, 'LINKS', 'shape', 'Build a bridge', 'The first thing points to the second, and both stay separate.', ['The footnote', 'the source'], {}),
+        S(11, 'IS NOT', 'flip', '+180° about X', 'The first thing is not the second.', ['A whale', 'a fish'], { q: [0, 1, 0, 0] }),
+        S(12, 'OPPOSES', 'flip', '+180° about Y', 'The first thing acts against the second.', ['Friction', 'motion'], { q: [0, 0, 1, 0] }),
+        S(13, 'ANTI-IS', 'being', 'One full turn, sign flipped', 'The first thing is absent: there is nothing here to name.', ['The vacuum', 'air'], { q: [-1, 0, 0, 0] }),
+        S(14, 'RESULT OF', 'turn', '−90° about X', 'The first thing was brought about by the second.', ['The flood', 'rain'], { q: [1, -1, 0, 0], swap: true }),
+        S(15, 'WAS', 'turn', '−90° about Y', 'The first thing used to be the second.', ['The tree', 'a seed'], { q: [1, 0, -1, 0], swap: true }),
+        S(16, 'ENABLES', 'turn', '−90° about Z', 'The first thing makes the second possible, without forcing it.', ['Oxygen', 'fire'], { q: [1, 0, 0, -1], swap: true }),
+        S(17, 'DAMPENS', 'skew', 'Skew −20° in XY', 'The first thing makes the second weaker.', ['The curtain', 'the noise'], { k: [0, 1, -1] }),
+        S(18, 'CLARIFIES', 'skew', 'Skew −20° in YZ', 'The first thing removes a bend in how the second is seen.', ['The glasses', 'the page'], { k: [1, 2, -1] }),
+        S(19, 'CORRECTS', 'skew', 'Skew −20° in ZX', 'The first thing brings the second back to its centre.', ['The thermostat', 'the room'], { k: [2, 0, -1] }),
+        S(20, 'PART OF', 'shape', 'Unroll the ring', 'The first thing is one piece of the second.', ['The nucleus', 'the cell'], { swap: true }),
+        S(21, 'FREES', 'shape', 'Untie the knot', 'The first thing releases the second from what held it.', ['The key', 'the prisoner'], {}),
+        S(22, 'SEVERS', 'shape', 'Break the bridge', 'The first thing cuts the second off, and the pointer ends.', ['The strike', 'the supply'], {}),
+        S(23, 'CONFIRMS', 'flip', '−180° about X', 'The first thing shows that the second is true.', ['The test', 'the diagnosis'], { q: [0, -1, 0, 0] }),
+        S(24, 'ALIGNS', 'flip', '−180° about Y', 'The first thing takes the same direction as the second.', ['The compass', 'north'], { q: [0, 0, -1, 0] }),
+    ];
+    const style = id => STYLES[id - 1];
+    const partner = id => (id > 12 ? id - 12 : id + 12);
+
+    // ---- turns, in whole numbers. A quaternion q stands for the turn q / |q|.
+    const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+    const reduce = q => { const g = q.reduce(gcd, 0) || 1; return q.map(x => x / g || 0); };
+    const qmul = ([a, b, c, d], [e, f, g, h]) => [a * e - b * f - c * g - d * h, a * f + b * e + c * h - d * g, a * g - b * h + c * e + d * f, a * h + b * g - c * f + d * e];
+    const norm = q => q.reduce((s, x) => s + x * x, 0);
+    const then = (q, next) => reduce(qmul(next, q));            // do q first, next second
+    function matrix(q) {                                        // the turn as a 3 × 3 matrix; exact when |q|² divides it
+        const [w, x, y, z] = q, n = norm(q);
+        return [[w * w + x * x - y * y - z * z, 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), w * w - x * x + y * y - z * z, 2 * (y * z - w * x)],
+            [2 * (x * z - w * y), 2 * (y * z + w * x), w * w - x * x - y * y + z * z]].map(r => r.map(v => v / n || 0));
+    }
+    const TURNS = STYLES.filter(s => s.q);
+    const named = q => TURNS.find(s => String(s.q) === String(reduce(q))) || null;
+    const sameTurn = q => TURNS.filter(s => String(matrix(s.q)) === String(matrix(q)));
+    const distinctTurns = () => new Set(TURNS.map(s => String(matrix(s.q)))).size;
+    const angle = q => 2 * Math.acos(Math.max(-1, Math.min(1, q[0] / Math.sqrt(norm(q))))) * 180 / Math.PI;
+
+    // ---- the 16-bit style field: Style ID (5) | flag (1) | amount (10), in tenths of a percent, 0 = not stated
+    const encStyle = (id, amount = 0) => {
+        if (!Number.isInteger(id) || id < 0 || id > 24) throw new RangeError('the Style ID is 1 to 24, or 0 for a plain word');
+        if (!Number.isInteger(amount) || amount < 0 || amount > 1000) throw new RangeError('the amount is 0 to 100%, in steps of 0.1%');
+        if (!id && amount) throw new RangeError('a plain word has no amount');
+        return id ? (id << 11) | (1 << 10) | amount : 0;
+    };
+    const splitStyle = f => ({ id: f >> 11, flag: (f >> 10) & 1, amount: f & 1023 });
+    function checkStyle(f) {                                    // null when the field is one that encStyle can write
+        const { id, flag, amount } = splitStyle(f);
+        if (id > 24) return `Style ID ${id} is not in use`;
+        if (flag !== (id ? 1 : 0)) return id ? 'a Style ID with the flag off' : 'the flag is on without a Style ID';
+        if (amount > 1000) return `an amount of ${amount / 10}%`;
+        if (!id && amount) return 'an amount without a Style ID';
+        return null;
+    }
+
+    // ---- the word: BioChain-AI protocol/shdccp_kernel.py, bit for bit
+    const M64 = (1n << 64n) - 1n;
+    const FIELDS = [['form', 63, 60], ['parity', 59, 59], ['spin', 58, 56], ['core', 55, 24], ['id', 23, 19], ['flag', 18, 18], ['amount', 17, 8], ['freq', 7, 3], ['amp', 2, 0]];
+    const get = (w, hi, lo) => Number((w >> BigInt(lo)) & ((1n << BigInt(hi - lo + 1)) - 1n));
+    const read = w => Object.fromEntries(FIELDS.map(([n, hi, lo]) => [n, get(w, hi, lo)]));
+    const ones = w => { let n = 0; for (; w; w >>= 1n) n += Number(w & 1n); return n; };
+    const evenOnes = w => ones(w) % 2 === 0;
+    const hex = (w, n = 16) => BigInt(w).toString(16).toUpperCase().padStart(n, '0');
+    const utf8 = s => [...new TextEncoder().encode(s)];
+    function crystal32(bytes) {                                 // 32-bit fingerprint of a text: shdccp_kernel.crystal32
+        let acc = 0x9E3779B97F4A7C15n;
+        for (const b of bytes) acc = (((acc << 7n) | (acc >> 57n)) & M64) ^ ((BigInt(b) * 0x100000001B3n) & M64);
+        return Number((acc ^ (acc >> 32n)) & 0xffffffffn);
+    }
+    function packWord({ form = 0, spin = 0, core = 0, payload = 0, freq = 0, amp = 0 }) {
+        const w = (BigInt(form) << 60n) | (BigInt(spin) << 56n) | (BigInt(core >>> 0) << 24n) | (BigInt(payload) << 8n) | (BigInt(freq) << 3n) | BigInt(amp);
+        return evenOnes(w) ? w : w | (1n << 59n);
+    }
+    function wordFor(text, id = 0, amount = 0) {                // Form 9: the core is a crystal, a fingerprint of the text
+        const b = utf8(text), sum = b.reduce((s, x) => s + x, 0) & 255;
+        return packWord({ form: 9, core: crystal32(b), payload: encStyle(id, amount), freq: sum >> 3, amp: sum & 7 });
+    }
+    const crystalPacket = bytes => { const sum = bytes.reduce((s, x) => s + x, 0) & 255; return packWord({ form: 9, core: crystal32(bytes), payload: bytes.length, freq: sum >> 3, amp: sum & 7 }); };
+
+    // ---- the stream: SHD-CCP stream_interop.md. Kind 10 is proposed on this page and is not registered yet.
+    const KIND = 10;
+    const header = (n, kind = KIND) => (0xFn << 60n) | (1n << 58n) | (BigInt(kind) << 48n) | BigInt(8 * n);
+    const seal = (words, kind = KIND) => { const h = header(words.length, kind); return [h, ...words, words.reduce((x, w) => x ^ w, h)]; };
+    const say = (words) => seal(words.map(([t, id, amount]) => wordFor(t, id, amount)));
+    function open(env) {
+        const h = env[0], kind = get(h, 57, 48), body = env.slice(1, -1);
+        if (h >> 60n !== 0xFn) return { error: 'the first word is not a Carrier' };
+        if (kind !== KIND) return { error: `Kind ${kind} does not hold style words` };
+        if (get(h, 31, 0) !== 8 * body.length) return { error: 'the length does not match' };
+        const syndrome = env.reduce((x, w) => x ^ w, 0n), odd = body.flatMap((w, i) => (evenOnes(w) ? [] : [i]));
+        let fixed = null;
+        if (syndrome || odd.length) {                           // one odd word and one odd column cross at the flipped bit
+            if (odd.length !== 1 || ones(syndrome) !== 1) return { error: 'damaged beyond one bit' };
+            body[odd[0]] ^= syndrome;
+            fixed = { word: odd[0], bit: syndrome.toString(2).length - 1 };
+        }
+        for (const [i, w] of body.entries()) {
+            const f = read(w), err = checkStyle(get(w, 23, 8));
+            if (err) return { error: `word ${i + 1}: ${err}` };
+            if (f.id && i === body.length - 1) return { error: 'the last word points to nothing' };
+        }
+        return { words: body.map(read), body, fixed };
+    }
+
+    // ---- the genetic code (NCBI table 1), first, second and third base in the order T, C, A, G
+    const CODE = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+    const codon = i => ['UCAG'[i >> 4], 'UCAG'[(i >> 2) & 3], 'UCAG'[i & 3]].join('');
+    const codonsOf = letter => [...CODE].flatMap((c, i) => (c === letter ? [codon(i)] : []));
+    function codonChanges() {                                   // every one-letter change to a codon that names an amino acid
+        const out = { same: 0, other: 0, stop: 0, total: 0 };
+        for (let i = 0; i < 64; i++) {
+            if (CODE[i] === '*') continue;
+            for (const s of [4, 2, 0]) for (let b = 0; b < 4; b++) {
+                if (((i >> s) & 3) === b) continue;
+                const to = CODE[(i & ~(3 << s)) | (b << s)];
+                out.total++; out[to === CODE[i] ? 'same' : to === '*' ? 'stop' : 'other']++;
+            }
+        }
+        return out;
+    }
+    function styleChanges() {                                   // every one-bit change to a Style ID from 1 to 24
+        const out = { same: 0, other: 0, unused: 0, total: 0 };
+        for (let id = 1; id <= 24; id++) for (let b = 0; b < 5; b++) { const to = id ^ (1 << b); out.total++; out[to >= 1 && to <= 24 ? 'other' : 'unused']++; }
+        return out;
+    }
+
+    // ---- the parallels. fit: strong, fair or loose. h: Kyte-Doolittle hydropathy. mol: the side chain as [parent, angle, label, bond order]
+    const A = (id, sym, abbr, name, cls, h, fit, how, match, differs, mol, rings = []) => ({ id, sym, abbr, name, cls, h, fit, how, match, differs, mol, rings });
+    const HEX = p => [[p, 90, '', 2], [p + 1, 30], [p + 2, -30, '', 2], [p + 3, -90], [p + 4, -150, '', 2]];
+    const AMINO = [
+        A(1, 'A', 'Ala', 'Alanine', 'Small, water-avoiding', 1.8, 'fair',
+            'Its side chain is one carbon with three hydrogens. It adds almost nothing of its own, so chemists swap residues for alanine one at a time to learn what each one was doing.',
+            'IS leaves the frame where it was. Alanine leaves the backbone where it was and adds no new behaviour.',
+            'Alanine is not fully neutral: it favours helices.', [[0, 90]]),
+        A(2, 'F', 'Phe', 'Phenylalanine', 'Aromatic, water-avoiding', 2.8, 'fair',
+            'The liver enzyme phenylalanine hydroxylase adds one oxygen to it and makes tyrosine.',
+            'Phenylalanine is what the change starts from. Its partner, tyrosine, is what comes out.',
+            'The body cannot run this step backward. The quarter turn runs equally well both ways.', [[0, 90], [1, 30], ...HEX(2)], [[7, 2]]),
+        A(3, 'N', 'Asn', 'Asparagine', 'Polar, no charge', -3.5, 'strong',
+            'Inside a finished protein, asparagine slowly loses its nitrogen group and turns into aspartate or a misshapen version of it, with no enzyme needed.',
+            'BECOMES is a thing turning into another thing over time. Asparagine does exactly that, and slowly enough to act as a clock for protein age.',
+            'About three times in four the product is isoaspartate, not aspartate.', [[0, 90], [1, 30], [2, 90, 'O', 2], [2, -30, 'NH₂']]),
+        A(4, 'U', 'Sec', 'Selenocysteine', 'Polar, holds selenium', null, 'strong',
+            'Its codon, UGA, normally means stop. The ribosome reads it as selenocysteine only when the message also carries a folded signal called a SECIS element.',
+            'REQUIRES means nothing happens without the second thing. No SECIS element, no selenocysteine.',
+            'The cell needs a whole set of helper molecules, not one condition.', [[0, 90], [1, 30, 'SeH']]),
+        A(5, 'E', 'Glu', 'Glutamate', 'Negative charge', -3.5, 'strong',
+            'As a free molecule between nerve cells, it is the main signal that makes the next cell more likely to fire.',
+            'AMPLIFIES turns a signal up. So does glutamate, at most excitatory synapses in the brain.',
+            'This is glutamate as a messenger, not as a link in a protein chain.', [[0, 90], [1, 30], [2, 90], [3, 150, 'O', 2], [3, 30, 'O⁻']]),
+        A(6, 'P', 'Pro', 'Proline', 'Rigid ring', -1.6, 'strong',
+            'Its side chain bites back onto its own backbone. The ring fixes one angle and leaves no hydrogen to hold a helix together, so it puts a kink in the chain.',
+            'DISTORTS bends a straight path. Proline bends a straight helix.',
+            'The kink is often useful, and it is not a bias or an error.', [[0, 102], [1, 174], [2, 246]], [[3, 'N']]),
+        A(7, 'V', 'Val', 'Valine', 'Branched, water-avoiding', 4.2, 'fair',
+            'Its side chain forks right next to the backbone. The crowding favours the stretched-out strand shape over the helix.',
+            'SKEWS leans things toward one option without forbidding the others. Valine leans the chain toward strands.',
+            'SKEWS is about attention. Valine’s lean is about shape.', [[0, 90], [1, 30], [1, 150]]),
+        A(8, 'L', 'Leu', 'Leucine', 'Branched, water-avoiding', 3.8, 'loose',
+            'It hides from water, so it helps form the closed inside of a folded protein. In a leucine zipper, leucines line the seam between two helices.',
+            'CONTAINS needs an inside and an outside. Residues like leucine are what give a protein an inside.',
+            'One leucine encloses nothing. The inside is made by many residues together.', [[0, 90], [1, 30], [2, 90], [2, -30]]),
+        A(9, 'C', 'Cys', 'Cysteine', 'Holds sulfur', 2.5, 'strong',
+            'Two cysteines can join their sulfur atoms into a disulfide bridge, which ties two parts of a chain, or two chains, together.',
+            'BINDS makes two things move as one. A disulfide bridge does that with a real chemical bond.',
+            'It takes two cysteines and the right conditions. One alone binds nothing.', [[0, 90], [1, 30, 'SH']]),
+        A(10, 'K', 'Lys', 'Lysine', 'Positive charge', -3.9, 'strong',
+            'The nitrogen at the end of its long arm is where cells attach other proteins, such as ubiquitin.',
+            'LINKS joins two things that stay separate. Lysine carries a whole second protein on its arm.',
+            'LINKS is only a pointer. Ubiquitin on lysine is a real bond.', [[0, 90], [1, 30], [2, 90], [3, 30], [4, 90, 'NH₃⁺']]),
+        A(11, 'Q', 'Gln', 'Glutamine', 'Polar, no charge', -3.5, 'fair',
+            'It is almost the same shape as glutamate, with the negative charge removed. Researchers swap glutamate for glutamine to ask whether the charge mattered.',
+            'IS NOT keeps the thing and reverses the claim. Glutamine keeps the shape and cancels the charge.',
+            'The charge is removed, not reversed. The mirror of minus one would be plus one.', [[0, 90], [1, 30], [2, 90], [3, 150, 'O', 2], [3, 30, 'NH₂']]),
+        A(12, 'fM', 'fMet', 'N-formylmethionine', 'Starts bacterial chains', null, 'strong',
+            'Bacteria begin their proteins with it. So do our mitochondria, but the rest of the cell does not. White blood cells have a receptor, FPR1, that detects it, and the cells move toward it.',
+            'OPPOSES marks a thing as acting against another. This residue marks bacteria as an opponent to attack.',
+            'It is a flag that the defender reads. It does no fighting itself.', [[0, 90], [1, 30], [2, 90, 'S'], [3, 30]]),
+        A(13, '■', 'Stop', 'The stop signal', 'No amino acid', null, 'fair',
+            'Three codons, UAA, UAG and UGA, normally match no amino acid. A release factor binds there instead, and the finished chain comes off the ribosome.',
+            'ANTI-IS says nothing is here. A stop codon is a place in the message where nothing is added.',
+            'Stop ends the chain. ANTI-IS is a statement, and the chain can go on after it.', null),
+        A(14, 'Y', 'Tyr', 'Tyrosine', 'Aromatic, one OH', -1.3, 'fair',
+            'It is phenylalanine plus one oxygen. When the enzyme that makes it is missing, phenylalanine builds up and causes the disease phenylketonuria.',
+            'Tyrosine in the body is, in large part, the result of phenylalanine.',
+            'Food also supplies tyrosine, so a given molecule may have another history.', [[0, 90], [1, 30], ...HEX(2), [5, 30, 'OH']], [[7, 2]]),
+        A(15, 'D', 'Asp', 'Aspartate', 'Negative charge', -3.5, 'strong',
+            'An aspartate found where the gene calls for asparagine is a record of ageing: it used to be asparagine.',
+            'WAS reads the present back to the past. So does comparing the aged protein with its gene.',
+            'The molecule alone does not tell you. Without the gene, it looks like any other aspartate.', [[0, 90], [1, 30], [2, 90, 'O', 2], [2, -30, 'O⁻']]),
+        A(16, 'O', 'Pyl', 'Pyrrolysine', 'Long arm with a ring', null, 'strong',
+            'Certain methane-making microbes read the stop codon UAG as pyrrolysine. They build it into the enzymes that let them feed on methylamines.',
+            'ENABLES opens a path that was closed. With pyrrolysine, these microbes can use a food source.',
+            'Humans do not make or use it.', [[0, 90], [1, 30], [2, 90], [3, 30], [4, 90, 'NH'], [5, 30], [6, 90, 'O', 2], [6, -30], [8, 24], [9, -48], [10, -120], [11, 168, 'N', 2], [9, 78]], [[12, 8]]),
+        A(17, 'G', 'Gly', 'Glycine', 'Smallest, bends freely', -0.4, 'strong',
+            'As a free molecule, it is the main signal in the spinal cord that makes the next nerve cell less likely to fire.',
+            'DAMPENS turns a signal down. Glycine quiets motor circuits in the spinal cord.',
+            'It is not a clean opposite: glutamate’s NMDA receptor also needs glycine in order to open.', [[0, 90, 'H']]),
+        A(18, 'W', 'Trp', 'Tryptophan', 'Largest, aromatic', -0.9, 'loose',
+            'It glows under ultraviolet light, and the colour shifts with its surroundings. Researchers watch that glow to see whether a protein has folded.',
+            'CLARIFIES makes a thing easier to see truly. Tryptophan lets us see a fold we could not see before.',
+            'It only reports. It does not remove any distortion.', [[0, 90], [1, 30], [2, 84, '', 2], [3, 12, 'NH'], [4, -60], [5, -132, '', 2], [6, -72], [7, -12, '', 2], [8, 48], [9, 108, '', 2]], [[6, 2], [10, 5]]),
+        A(19, 'H', 'His', 'Histidine', 'Charge switches near pH 6', -3.2, 'strong',
+            'It picks up or lets go of a hydrogen ion close to the body’s own acidity. That lets proteins such as haemoglobin soak up acid and give it back.',
+            'CORRECTS brings a thing back to its centre. Histidine pulls acidity back toward the middle.',
+            'It slows the drift and cannot hold the balance alone.', [[0, 90], [1, 30], [2, 84, '', 2], [3, 12, 'NH'], [4, -60], [5, -132, 'N', 2]], [[6, 2]]),
+        A(20, 'I', 'Ile', 'Isoleucine', 'Branched, water-avoiding', 4.5, 'loose',
+            'It has exactly the same atoms as leucine, joined differently. It fits into the packed inside that the surrounding residues form.',
+            'PART OF is about where a thing sits. Swapping leucine and isoleucine between positions in one zipper changed how many helices packed together.',
+            'Leucine is just as much a part of the inside. The pair is our choice.', [[0, 90], [1, 30], [2, 90], [1, 150]]),
+        A(21, 'S', 'Ser', 'Serine', 'Polar, one OH', -0.8, 'fair',
+            'It is cysteine with oxygen in place of sulfur, so it cannot form the disulfide bridge. Swapping a cysteine for serine is a standard way to remove one.',
+            'FREES undoes a bond. Put serine where cysteine was, and the two parts are free to move.',
+            'Serine opens no bridge that already exists. It prevents one from forming.', [[0, 90], [1, 30, 'OH']]),
+        A(22, 'R', 'Arg', 'Arginine', 'Positive charge', -4.5, 'fair',
+            'Cells mark places to be cut with it. The enzyme furin cuts just after arginine, and trypsin cuts after arginine or lysine.',
+            'SEVERS ends a connection. Arginine marks the point where the chain is cut.',
+            'The enzyme does the cutting, and trypsin treats lysine the same way.', [[0, 90], [1, 30], [2, 90], [3, 30, 'NH'], [4, 90], [5, 30, 'NH₂'], [5, 150, 'H₂N⁺', 2]]),
+        A(23, 'T', 'Thr', 'Threonine', 'Polar, one OH', -0.7, 'fair',
+            'Many signalling enzymes have a threonine in a loop near their working site. A phosphate added there helps hold the enzyme in its switched-on shape.',
+            'CONFIRMS locks a claim as true. The phosphate on this threonine locks the enzyme as on.',
+            'Serine and tyrosine take phosphates too, and in some proteins a phosphate means off.', [[0, 90], [1, 30, 'OH'], [1, 150]]),
+        A(24, 'M', 'Met', 'Methionine', 'Holds sulfur', 1.9, 'strong',
+            'Its codon, AUG, is where the ribosome starts. That fixes how every later letter is grouped into threes.',
+            'ALIGNS sets a shared direction. The first AUG puts the whole message in step.',
+            'AUG also names ordinary methionines in the middle of a chain.', [[0, 90], [1, 30], [2, 90, 'S'], [3, 30]]),
+    ];
+    const amino = id => AMINO[id - 1];
+    const codons = a => (a.sym === '■' ? codonsOf('*') : a.sym === 'U' ? ['UGA'] : a.sym === 'O' ? ['UAG'] : codonsOf(a.sym === 'fM' ? 'M' : a.sym));
+
+    return { FAMILIES, STYLES, style, partner, reduce, qmul, norm, then, matrix, TURNS, named, sameTurn, distinctTurns, angle, encStyle, splitStyle, checkStyle, FIELDS, get, read, ones, evenOnes, hex, utf8, crystal32,
+        packWord, wordFor, crystalPacket, KIND, header, seal, say, open, CODE, codonsOf, codonChanges, styleChanges, AMINO, amino, codons };
+});
+</script>
+<script>
+(function () {
+    'use strict';
+    const S = window.Semiotics, $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = a => `${a / 10}%`, D = id => `D${id}`, tint = id => `var(--${S.style(id).family})`;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------------------------------------------------------------- drawings: a style at time t, from 0 to 1
+    const CAM = (() => { const a = -0.55, b = 0.42, [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+        return ([x, y, z]) => { const u = ca * x + sa * z, v = -sa * x + ca * z; return [100 + 42 * u, 100 - 42 * (cb * y - sb * v)]; }; })();
+    const poly = (pts, c, w = 1.5, extra = '') => `<path d="M${pts.map(p => CAM(p).map(n => n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+    const lerp = (a, b, t) => a + (b - a) * t, mix = (p, q, t) => p.map((x, i) => lerp(x, q[i], t));
+    const EDGES = []; for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) EDGES.push([i, i | b]);
+    const corner = (i, r) => [i & 1 ? r : -r, i & 2 ? r : -r, i & 4 ? r : -r];
+    const cube = (r, at, f, c, w, extra) => EDGES.map(([a, b]) => poly([corner(a, r), corner(b, r)].map(p => f(p.map((x, i) => x + at[i]))), c, w, extra)).join('');
+    const AX = [['X', [1.55, 0, 0], '#fb7185'], ['Y', [0, 1.55, 0], '#34d399'], ['Z', [0, 0, 1.55], '#38bdf8']];
+    const label = (p, s, c) => { const [x, y] = CAM(p); return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="${c}" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui,sans-serif">${s}</text>`; };
+    const frame = (f, line = '#e2e8f0', extra = '') => cube(0.8, [0, 0, 0], f, line, 1.6, extra) + AX.map(([n, v, c]) => poly([[0, 0, 0], v].map(f), c, 3, extra) + label(f(v.map(x => x * 1.14)), n, c)).join('');
+    const ghost = cube(0.8, [0, 0, 0], p => p, '#64748b', 1, 'stroke-dasharray="3 4"');
+    const apply = (m, p) => m.map(r => r[0] * p[0] + r[1] * p[1] + r[2] * p[2]);
+    function turnAt(s, t) {                                     // part of the way through the turn
+        const v = s.q.slice(1), len = Math.hypot(...v), ax = len ? v.map(x => x / len) : [0, 1, 0], half = Math.acos(s.q[0] / Math.sqrt(S.norm(s.q))) * t;
+        return S.matrix([Math.cos(half), ...ax.map(x => x * Math.sin(half))]);
+    }
+    const ring = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n * 2 * Math.PI));
+    const SHAPES = {
+        wrap(t, c) {                                            // a flat sheet that rolls up into a ring around a small cube
+            const N = 24, M = 8, at = (i, j) => { const u = i / N * 2 * Math.PI, v = j / M * 2 * Math.PI, R = 1.35 + 0.42 * Math.cos(v);
+                return mix([(i / N - 0.5) * 3.4, -0.75, (j / M - 0.5) * 2.6], [R * Math.cos(u), 0.42 * Math.sin(v), R * Math.sin(u)], t); };
+            let out = cube(0.34, [0, 0, 0], p => p, '#f1f5f9', 1.8);
+            for (let i = 0; i <= N; i += 2) out += poly(Array.from({ length: M * 2 + 1 }, (_, j) => at(i, j / 2)), c, 1, 'opacity="0.8"');
+            for (let j = 0; j <= M; j++) out += poly(Array.from({ length: N + 1 }, (_, i) => at(i, j)), c, 1, 'opacity="0.8"');
+            return out;
+        },
+        knot(t, c) {                                            // two loops side by side that close into a linked pair
+            const d = lerp(1.5, 0.55, t);
+            return poly(ring(48, a => [-d + 0.95 * Math.cos(a), 0.95 * Math.sin(a), 0]), c, 5) + poly(ring(48, a => [d + 0.95 * Math.cos(a), 0, 0.95 * Math.sin(a)]), '#f1f5f9', 5) +
+                poly(Array.from({ length: 11 }, (_, i) => { const a = -0.9 + i * 0.12; return [-d + 0.95 * Math.cos(a), 0.95 * Math.sin(a), 0]; }), c, 5);
+        },
+        bridge(t, c) {
+            const a = [-1.25, 0, 0], b = [1.25, 0, 0], end = lerp(0, 0.85, t);
+            return cube(0.42, a, p => p, '#f1f5f9', 1.8) + cube(0.42, b, p => p, '#f1f5f9', 1.8) + [-0.2, 0.2].map(z => poly([[-0.83, 0, z], [-0.83 + end, 0, z]], c, 3) + poly([[0.83, 0, z], [0.83 - end, 0, z]], c, 3)).join('');
+        },
+    };
+    function drawStyle(id, t = 1, amount = 0) {
+        const s = S.style(id), c = { being: '#f1f5f9', turn: '#38bdf8', skew: '#c084fc', shape: '#34d399', flip: '#fb7185' }[s.family], k = id > 12 ? 1 - t : t;
+        let g;
+        if (s.q) { const m = turnAt(s, t); g = ghost + frame(p => apply(m, p), id === 13 && t > 0.5 ? '#94a3b8' : '#e2e8f0', id === 13 && t > 0.5 ? 'stroke-dasharray="5 4"' : ''); }
+        else if (s.k) { const [i, j, sign] = s.k, a = Math.tan(20 * Math.PI / 180 * (amount ? amount / 1000 : 1)) * sign * t; g = ghost + frame(p => p.map((x, n) => (n === i ? x + a * p[j] : x))); }
+        else if (id % 12 === 8) g = SHAPES.wrap(k, c);
+        else if (id % 12 === 9) g = SHAPES.knot(k, c);
+        else g = SHAPES.bridge(k, c);
+        return `<svg viewBox="20 20 160 160" role="img" aria-label="${esc(s.name)}: ${esc(s.act)}">${g}</svg>`;
+    }
+
+    // ---------------------------------------------------------------- drawings: an amino acid as a skeletal formula
+    function drawAmino(a) {
+        if (!a.mol) return '<svg viewBox="-60 -44 120 88" role="img" aria-label="No residue: the chain ends"><path d="M-52 0H-18" stroke="#94a3b8" stroke-width="2.4"/><path d="M-10 -14V14" stroke="#fb7185" stroke-width="4"/><path d="M4 0H50" stroke="#475569" stroke-width="2" stroke-dasharray="3 5"/><text x="0" y="34" fill="#a3b1c6" font-size="10" text-anchor="middle" font-family="system-ui,sans-serif">chain ends here</text></svg>';
+        const step = ([x, y], ang, l = 1) => [x + l * Math.cos(ang * Math.PI / 180), y + l * Math.sin(ang * Math.PI / 180)];
+        const at = [{ p: [0, 0], t: '' }], bonds = [];
+        for (const [par, ang, t = '', order = 1] of a.mol) { at.push({ p: step(at[par].p, ang), t }); bonds.push([par, at.length - 1, order]); }
+        const n0 = at.length; at.push({ p: step([0, 0], 210), t: a.sym === 'P' ? 'N' : 'NH', bb: 1 }, { p: step([0, 0], -30), t: '', bb: 1 });
+        at.push({ p: step(at[n0 + 1].p, -90), t: 'O', bb: 1 });
+        const free = [[n0, a.sym === 'P' ? 255 : 150], [n0 + 1, 30]];
+        bonds.push([0, n0, 1], [0, n0 + 1, 1], [n0 + 1, n0 + 2, 2]);
+        if (a.sym === 'fM') { at.push({ p: step(at[n0].p, 150), t: '' }); at.push({ p: step(at[n0 + 3].p, 90), t: 'O' }); bonds.push([n0, n0 + 3, 1], [n0 + 3, n0 + 4, 2]); free.shift(); }
+        for (const [i, j] of a.rings) bonds.push([i, j === 'N' ? n0 : j, 1]);
+        const loose = free.map(([i, ang]) => [at[i].p, step(at[i].p, ang, 0.8), at[i].t]);
+        const all = [...at.map(x => x.p), ...loose.map(l => l[1])], xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+        const [x0, x1, y0, y1] = [Math.min(...xs) - 0.75, Math.max(...xs) + 0.75, Math.min(...ys) - 0.45, Math.max(...ys) + 0.45], k = 20;
+        const W = Math.max(x1 - x0, 6), H = Math.max(y1 - y0, 4.6), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = p => ((p[0] - cx) * k).toFixed(1), Y = p => ((cy - p[1]) * k).toFixed(1);
+        const seg = (p, q, c, extra = '') => `<path d="M${X(p)} ${Y(p)}L${X(q)} ${Y(q)}" stroke="${c}" stroke-width="1.9" stroke-linecap="round" ${extra}/>`;
+        const cut = (i, j) => { const p = at[i].p, q = at[j].p, l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [mix(p, q, at[i].t ? 0.34 / l : 0), mix(q, p, at[j].t ? 0.34 / l : 0)]; };
+        let g = loose.map(([p, q, t]) => seg(t ? mix(p, q, 0.45) : p, q, '#64748b', 'stroke-dasharray="2 4"')).join('');
+        for (const [i, j, o] of bonds) {
+            const [p, q] = cut(i, j), c = (at[i].bb || i === 0) && at[j].bb ? '#94a3b8' : '#f8fafc';
+            g += seg(p, q, c);
+            if (o === 2) { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), off = [-dy / l * 0.17, dx / l * 0.17], m = [p, q].map((v, n) => mix(v, n ? p : q, 0.1).map((z, d) => z - off[d])); g += seg(...m, c); }
+        }
+        const col = t => (/^O/.test(t) ? '#fb7185' : /N/.test(t) ? '#7dd3fc' : /^S/.test(t) ? '#fde047' : '#e2e8f0');
+        for (const x of at) if (x.t) { const lead = /^(Se|[ONSH])/.exec(x.t)[0], left = x.t.startsWith('H₂N'); g += `<text ${left ? 'text-anchor="end" ' : ''}x="${(+X(x.p) + (left ? 9 : lead.length > 1 ? -7 : -4)).toFixed(1)}" y="${(+Y(x.p) + 4).toFixed(1)}" fill="${col(x.t)}" font-size="11" font-weight="600" font-family="system-ui,sans-serif">${esc(x.t)}</text>`; }
+        return `<svg viewBox="${(-W * k / 2).toFixed(1)} ${(-H * k / 2).toFixed(1)} ${(W * k + 8).toFixed(1)} ${(H * k).toFixed(1)}" role="img" aria-label="Structure of ${esc(a.name)}">${g}</svg>`;
+    }
+
+    // ---------------------------------------------------------------- 2. the styles
+    const legend = Object.entries(S.FAMILIES).map(([k, f]) => `<span style="--f:var(--${k})">${esc(f.name)}: ${esc(f.how)}</span>`).join('');
+    $('legend').innerHTML = legend;
+    $('grid').innerHTML = S.STYLES.map(s => `<button class="st" type="button" data-id="${s.id}" style="--f:${tint(s.id)}" aria-pressed="false"><small>${D(s.id)}</small>${esc(s.name)}</button>`).join('');
+    const sentence = (id, a, b) => `${a} ${S.style(id).name} ${b}`;
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    let cur = 2, raf = 0;
+    function drawAt(t) { $('pic').innerHTML = drawStyle(cur, t); $('pos').value = Math.round(t * 100); }
+    function play() {
+        cancelAnimationFrame(raf);
+        if (still || cur === 1) { drawAt(1); return; }
+        const t0 = performance.now(), run = now => { const u = Math.min(1, Math.max(0, now - t0) / 1300); drawAt(u * u * (3 - 2 * u)); if (u < 1) raf = requestAnimationFrame(run); };
+        drawAt(0); raf = requestAnimationFrame(run);
+    }
+    const math = s => (s.q ? `q = ${quat(s.q)}` : s.k ? `${'xyz'[s.k[0]]}′ = ${'xyz'[s.k[0]]} ${s.k[2] > 0 ? '+' : '−'} tan(20°) · ${'xyz'[s.k[1]]}` : 'No single formula. It is a change of shape, so only the Style ID can name it.');
+    function quat(q) {
+        const n = S.norm(q), parts = q.flatMap((v, i) => (v ? [`${v < 0 ? '− ' : '+ '}${Math.abs(v) === 1 && i ? '' : Math.abs(v)}${['', 'i', 'j', 'k'][i]}`] : [])), s = parts.join(' ').replace(/^\+ /, '').replace(/^− /, '−');
+        return n === 1 ? s : `(${s}) / ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`}`;
+    }
+    function pick(id) {
+        cur = id;
+        const s = S.style(id), p = S.partner(id), o = S.style(p), [a, b] = s.ex;
+        document.querySelectorAll('#grid .st').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.id === id)));
+        $('info').innerHTML = `<div class="big">${D(id)} ${esc(s.name)}</div><p>${esc(s.def)}</p><p><strong>${esc(sentence(id, a, b))}.</strong></p>
+            <dl class="facts"><dt>Family</dt><dd>${esc(S.FAMILIES[s.family].name)}</dd><dt>Move</dt><dd>${esc(s.act)}</dd><dt>Formula</dt><dd class="mono">${esc(math(s))}</dd>
+            <dt>Style ID</dt><dd class="mono">${id.toString(2).padStart(5, '0')}</dd>
+            <dt>Partner</dt><dd>${D(p)} ${esc(o.name)}. ${s.swap ? `Says the same fact from the other end: ${esc(sentence(p, cap(b), a.toLowerCase()))}.` : 'Makes the opposite claim.'}</dd></dl>`;
+        play();
+    }
+    $('grid').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) pick(+b.dataset.id); });
+    $('replay').addEventListener('click', play);
+    $('pos').addEventListener('input', e => { cancelAnimationFrame(raf); drawAt(e.target.value / 100); });
+    $('defs').innerHTML = S.STYLES.map(s => `<tr><td class="num">${D(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.def)}</td><td>${esc(s.act)}</td><td>${esc(S.style(S.partner(s.id)).name)}</td></tr>`).join('');
+
+    // ---------------------------------------------------------------- 3. combining turns
+    let chain = [2, 2];
+    $('turns').innerHTML = S.TURNS.filter(s => s.id !== 1).map(s => `<button class="btn" type="button" data-id="${s.id}">${esc(s.name)}</button>`).join('');
+    function drawChain() {
+        const q = chain.reduce((a, id) => S.then(a, S.style(id).q), [1, 0, 0, 0]), hit = S.named(q), same = S.sameTurn(q);
+        const words = chain.length ? chain.map(id => S.style(id).name).join(', then ') : 'Nothing yet';
+        $('chain').innerHTML = `${esc(words)}<br>q = ${esc(quat(q))} <span class="dim">(${+S.angle(q).toFixed(2)}° in the full count, which runs to 720°)</span><br>` +
+            (hit ? `<span class="bad">This is exactly the quaternion of ${D(hit.id)} ${esc(hit.name)}.</span>` : same.length ? `<span class="bad">The object ends up turned just as ${same.map(s => esc(s.name)).join(' or ')} would leave it.</span>` : '<span class="dim">None of the 24 styles has this turn.</span>');
+    }
+    $('turns').addEventListener('click', e => { const b = e.target.closest('button'); if (b && chain.length < 12) { chain.push(+b.dataset.id); drawChain(); } });
+    $('clear').addEventListener('click', () => { chain = []; drawChain(); });
+    $('eight').addEventListener('click', () => { chain = Array(8).fill(2); drawChain(); });
+
+    // ---------------------------------------------------------------- 4. the layout
+    const C = { form: '#f5c542', style: '#e879f9', flag: '#34d399', amount: '#22d3ee', core: '#38bdf8', plain: '#64748b' };
+    const strip = (fields, vals) => `<div class="strip">${fields.map(([name, hi, lo, c, solid]) => `<span class="${solid ? 'solid' : ''}${hi === lo ? ' one' : ''}" style="grid-column:span ${hi - lo + 1};--c:${c}" title="${esc(name)}: bits ${hi} to ${lo}"><b>${hi - lo > 1 ? esc(name) : ''}</b>${vals ? esc(vals[name] ?? '') : hi === lo ? hi : `${hi}–${lo}`}</span>`).join('')}</div>`;
+    const BW = [['Form', 63, 60, C.form, 1], ['P', 59, 59, C.plain], ['spin', 58, 56, C.plain], ['core', 55, 24, C.core]], TAIL = [['freq', 7, 3, C.plain], ['amp', 2, 0, C.plain]];
+    const FIELD = lo => [['style', lo + 15, lo + 11, C.style, 1], ['on', lo + 10, lo + 10, C.flag, 1], ['amount', lo + 9, lo, C.amount, 1]];
+    const STYLED = [...BW, ...FIELD(8), ...TAIL];
+    $('before').innerHTML = strip([...BW, ['payload', 23, 8, C.plain], ...TAIL]);
+    $('after').innerHTML = strip(STYLED);
+    $('mean').innerHTML = strip([['Form 8', 63, 60, C.form, 1], ['check', 59, 48, C.plain], ...FIELD(32), ['signified', 31, 16, C.core], ['signifier', 15, 0, C.core]]);
+    $('tile').innerHTML = strip([['Form F', 63, 60, C.form, 1], ['header, unchanged', 59, 32, C.plain], ['zero', 31, 16, C.plain], ...FIELD(0)]);
+    const STREAMS = [
+        { label: 'A styled word: rain CAUSES …', w: S.wordFor('rain', 2, 600), kind: 10, truth: 'A style word. It belongs in a Kind 10 stream, and this reading is right.' },
+        { label: 'BioChain text packet, 720 bytes', w: S.crystalPacket(Array.from({ length: 720 }, (_, i) => i & 255)), kind: 2, truth: 'The payload is a text length, 720 bytes. It is not an amount.' },
+        { label: 'Codex setup word, 4096-byte chunks', w: S.packWord({ form: 1, spin: 2, payload: 4096 }), kind: 3, truth: 'The payload is a chunk size, 4096.' },
+        { label: 'Codex context word for “th”', w: S.packWord({ form: 2, spin: 2, core: 0x06050900, payload: 0x7468 }), kind: 3, truth: 'The payload is the two letters “th”. Nothing here is a style, but every bit rule passes.' },
+    ];
+    $('samples').innerHTML = STREAMS.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join('');
+    function readSample() {
+        const s = STREAMS[+$('samples').value], r = S.read(s.w), err = S.checkStyle(S.get(s.w, 23, 8));
+        const seen = r.id ? `${r.id <= 24 ? `${D(r.id)} ${S.style(r.id).name}` : `style ${r.id}`}, flag ${r.flag}, amount ${pct(r.amount)}` : r.amount || r.flag ? `no style, flag ${r.flag}, amount ${pct(r.amount)}` : 'a plain word';
+        $('sample').innerHTML = `<div class="scroll"><div>${strip(STYLED, { Form: S.hex(BigInt(r.form), 1), P: r.parity, spin: r.spin, core: S.hex(BigInt(r.core), 8), style: r.id, on: r.flag, amount: r.amount, freq: r.freq, amp: r.amp })}</div></div>
+            <div class="out">${S.hex(s.w)}<br>Read as a style word: ${esc(seen)}<br>Bit rules: ${err ? `<span class="bad">refused, ${esc(err)}</span>` : '<span class="good">pass</span>'}<br>Stream Kind: ${s.kind} ${s.kind === 10 ? '<span class="good">style words</span>' : '<span class="bad">not style words, so do not read it this way</span>'}<br><strong>${esc(s.truth)}</strong></div>`;
+    }
+    $('samples').addEventListener('change', readSample);
+    let legal = 0; for (let f = 0; f < 65536; f++) if (!S.checkStyle(f)) legal++;
+    $('legal').textContent = `${Math.round(legal / 655.36)}%`;
+
+    // ---------------------------------------------------------------- 5. the walkthrough
+    $('w-style').innerHTML = S.STYLES.map(s => `<option value="${s.id}"${s.id === 2 ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
+    const vals = w => { const r = S.read(w); return { Form: S.hex(BigInt(r.form), 1), P: r.parity, spin: r.spin, core: S.hex(BigInt(r.core), 8), style: r.id, on: r.flag, amount: r.amount, freq: r.freq, amp: r.amp }; };
+    function walk() {
+        const a = $('w-a').value.trim(), b = $('w-b').value.trim(), id = +$('w-style').value, amount = +$('w-n').value * 10, s = S.style(id), o = S.style(S.partner(id));
+        $('w-nv').textContent = amount ? pct(amount) : 'not stated';
+        if (!a || !b) { $('walk').innerHTML = '<li><p class="bad">Type both things to continue.</p></li>'; return; }
+        const f = S.encStyle(id, amount), bits = f.toString(2).padStart(16, '0'), env = S.say([[a, id, amount], [b, 0, 0]]), sent = env.slice(), flip = $('w-flip').checked;
+        if (flip) sent[1] ^= 1n << 20n;
+        const got = S.open(sent), names = { [S.crystal32(S.utf8(a))]: a, [S.crystal32(S.utf8(b))]: b }, r = got.words;
+        const back = r ? `${names[r[0].core]} ${S.style(r[0].id).name} ${names[r[1].core]}${r[0].amount ? `, ${pct(r[0].amount)}` : ''}` : got.error;
+        const item = (t, x) => `<li><p>${t}</p>${x}</li>`, h = w => S.hex(w);
+        $('walk').innerHTML = [
+            item('<strong>Say it.</strong> Two things and the relation between them.', `<div class="out">${esc(a)} <strong>${esc(s.name)}</strong> ${esc(b)}${amount ? `, ${pct(amount)}` : ''}<br><span class="dim">${s.swap ? `Same fact from the other end: ${esc(b)} ${esc(o.name)} ${esc(a)}` : `The opposite claim: ${esc(a)} ${esc(o.name)} ${esc(b)}`}</span></div>`),
+            item('<strong>Turn each name into a core.</strong> The 32-bit core is a fingerprint of the text. It cannot be turned back into text, so a list of names travels with the stream.', `<div class="out">${esc(a)} = ${S.hex(BigInt(S.crystal32(S.utf8(a))), 8)}<br>${esc(b)} = ${S.hex(BigInt(S.crystal32(S.utf8(b))), 8)}</div>`),
+            item(`<strong>Write the style field.</strong> Five bits for ${esc(s.name)}, one bit to say a style is on, ten bits for the amount.`, `<div class="half">${[...bits].map((x, i) => `<i style="--c:${i < 5 ? C.style : i < 6 ? C.flag : C.amount}">${x}</i>`).join('')}<em style="grid-column:span 5">style ${id}</em><em>on</em><em style="grid-column:span 10">amount ${amount}</em></div>`),
+            item('<strong>Pack both words.</strong> The first carries the style and points to the next word. The second is plain, so the statement ends there. The parity bit P makes the number of ones even.', `<div class="scroll"><div>${strip(STYLED, vals(env[1]))}<div style="height:6px"></div>${strip(STYLED, vals(env[2]))}</div></div>`),
+            item('<strong>Put a header in front and a check word behind.</strong> The header says Kind 10. The last word is all the others combined with XOR.', `<div class="out">${h(env[0])} <span class="dim">header, Kind ${S.get(env[0], 57, 48)}, ${S.get(env[0], 31, 0)} bytes</span><br>${h(env[1])} <span class="dim">${esc(a)}, styled</span><br>${h(env[2])} <span class="dim">${esc(b)}, plain</span><br>${h(env[3])} <span class="dim">check word</span></div>`),
+            item('<strong>Read it back.</strong> The reader checks the Kind, the length, both parities and the style rules before it trusts anything.', `<div class="out">${flip ? `<span class="bad">Arrived damaged: ${h(sent[1])}</span><br>` : ''}${got.fixed ? `<span class="good">Word ${got.fixed.word + 1}, bit ${got.fixed.bit} was flipped. Repaired.</span><br>` : ''}<span class="${r ? 'good' : 'bad'}">${esc(back)}</span></div>`),
+        ].join('');
+    }
+    for (const id of ['w-a', 'w-b', 'w-style', 'w-n', 'w-flip']) $(id).addEventListener('input', walk);
+
+    // ---------------------------------------------------------------- 6. the parallels
+    const FIT = { strong: 'Strong parallel', fair: 'Fair parallel', loose: 'Loose parallel' };
+    const card = id => { const s = S.style(id), a = S.amino(id), cs = S.codons(a);
+        return `<article class="par"><div class="pics"><div><h4>${D(id)} ${esc(s.name)}<span>${esc(s.act)}</span></h4>${drawStyle(id)}</div><div><h4>${esc(a.name)}<span>${esc(a.cls)}</span></h4>${drawAmino(a)}</div></div>
+            <p class="data">${a.mol ? `${esc(a.abbr)}, ${esc(a.sym)}. ` : ''}Codon${cs.length > 1 ? 's' : ''} ${cs.join(' ')}${a.h === null ? '' : `. Hydropathy ${a.h > 0 ? '+' : ''}${String(a.h).replace('-', '−')}`}</p>
+            <p><strong>The style:</strong> ${esc(s.def)}</p><p><strong>The amino acid:</strong> ${esc(a.how)}</p><p><strong>Why they match:</strong> ${esc(a.match)}</p><p><strong>Where it breaks:</strong> ${esc(a.differs)}</p><p><span class="fit ${a.fit}">${FIT[a.fit]}</span></p></article>`; };
+    const pairs = ids => ids.map(id => `<h3 class="pairhead">${esc(S.style(id).name)} and ${esc(S.style(id + 12).name)}</h3><div class="pair">${card(id)}${card(id + 12)}</div>`).join('');
+    $('p-truth').insertAdjacentHTML('beforeend', pairs([1, 11, 12]));
+    $('p-turn').insertAdjacentHTML('beforeend', pairs([2, 3, 4]));
+    $('p-skew').insertAdjacentHTML('beforeend', pairs([5, 6, 7]));
+    $('p-shape').insertAdjacentHTML('beforeend', pairs([8, 9, 10]));
+    $('allrows').innerHTML = S.STYLES.map(s => { const a = S.amino(s.id); return `<tr><td class="num">${D(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(a.name)}${a.mol ? ` (${esc(a.sym)})` : ''}</td><td>${esc(a.match)}</td><td><span class="fit ${a.fit}">${cap(a.fit)}</span></td></tr>`; }).join('');
+    for (const k of ['strong', 'fair', 'loose']) $(`n-${k}`).textContent = S.AMINO.filter(a => a.fit === k).length;
+    const cc = S.codonChanges(), sc = S.styleChanges();
+    const bar = (rows, total) => `<div class="stack">${rows.map(([, n, c]) => (n ? `<i style="flex:${n};--c:${c};background:${c}"></i>` : '')).join('')}</div><div class="keys">${rows.map(([t, n, c]) => `<div style="--c:${c}"><span>${esc(t)}</span><span class="mono">${n} of ${total}</span></div>`).join('')}</div>`;
+    $('c-codon').innerHTML = bar([['Same amino acid', cc.same, '#34d399'], ['A different amino acid', cc.other, '#fb7185'], ['Becomes a stop', cc.stop, '#94a3b8']], cc.total);
+    $('c-style').innerHTML = bar([['Same style', sc.same, '#34d399'], ['A different style', sc.other, '#fb7185'], ['An unused number, refused', sc.unused, '#94a3b8']], sc.total);
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    function show(tab, focus) {
+        for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; }
+        if (focus) tab.focus();
+    }
+    tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(t));
+        t.addEventListener('keydown', e => { const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (j !== undefined) { e.preventDefault(); show(tabs[(j + tabs.length) % tabs.length], true); } });
+    });
+
+    // ---------------------------------------------------------------- contents
+    const links = [...document.querySelectorAll('.toc a')], secs = links.map(a => $(a.getAttribute('href').slice(1)));
+    const mark = () => { const i = Math.max(0, secs.findLastIndex(s => s.getBoundingClientRect().top < 160)); links.forEach((a, n) => a.classList.toggle('on', n === i)); };
+    addEventListener('scroll', mark, { passive: true });
+    mark(); pick(2); drawChain(); readSample(); walk(); show(tabs[0]);
+})();
+</script>
+<!-- page-chrome:start -->
+<script type="module" src="../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Kernel&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Kernel%20Layout/index.html&quot;,&quot;label&quot;:&quot;The kernel layout&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;One 64-bit word across twelve repositories, with every calculation live&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/explainers/shdccp.html&quot;,&quot;label&quot;:&quot;Eight layouts, before the move&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The survey that led to one place for the Form ID&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Geometric semiotics: the 24 styles&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Each style defined, stored in the word and compared with an amino acid&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;}]},{&quot;label&quot;:&quot;Built on it&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The engine that writes the Einstein tile&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Memory cells as Form 5 tiles&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Tree addresses for nouns and the Owl bridge&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Abrahamic%20Cube/index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Verse tiles and the reader that asks for the Kind&quot;,&quot;section&quot;:&quot;Systems&quot;}]}]"></script>
+<!-- page-chrome:end -->
+</body>
+</html>

@@ -44,6 +44,7 @@ const SITE = [
     ['contracts', 'duplicated primitives (Python)', [...PY, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/contracts'], { skips: false, python: ['pytest'] }],
     ['contracts', 'the census check word', ['node', 'tests/contracts/check-word.cjs']],
     ['contracts', 'the kernel layout page\'s calculations', ['node', 'Pages/Kernel Layout/tests/kernel-layout.cjs']],
+    ['contracts', 'the geometric semiotics page\'s calculations', ['node', 'Pages/Geometric Semiotics/tests/semiotics.cjs']],
     ['contracts', 'the calculator\'s tiers and orbital_core.js', ['node', 'tests/contracts/tiers-spec.cjs']],
     ['contracts', 'three strict verifiers: L8, compat and L10 records', ['node', 'tests/contracts/strict-verifiers.cjs'], { tags: ['siblings', 'slow'] }],
     ['contracts', 'BioChain-AI\'s copies of Owl\'s code (notes)', ['node', 'tests/contracts/owl-copies.cjs'], { tags: ['siblings'] }],
