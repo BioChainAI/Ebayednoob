@@ -89,16 +89,22 @@ def mux_index(step, k, slot):
 
 
 def pack_tile(f):
-    return ((f['step'] - 1) << 61) | (f['wheel'] << 58) | (f['struct'] << 56) | (f['gate'] << 48) | \
-           (f['mux'] << 44) | (f['form'] << 40) | (f['slot'] << 36) | (f['scale'] << 32) | (f['core'] & 0xFFFFFFFF)
+    """SHDCCP-EINSTEIN-2: the Form ID at 63..60 (SHD-CCP decision D1), then step, wheel, structure, gate, mux."""
+    return (f['form'] << 60) | ((f['step'] - 1) << 57) | (f['wheel'] << 54) | (f['struct'] << 52) | (f['gate'] << 44) | \
+           (f['mux'] << 40) | (f['slot'] << 36) | (f['scale'] << 32) | (f['core'] & 0xFFFFFFFF)
 
 
 def decode_tile(w):
     def g(hi, lo):
         return (w >> lo) & ((1 << (hi - lo + 1)) - 1)
-    return {'step': g(63, 61) + 1, 'wheel': g(60, 58), 'struct': g(57, 56), 'halo': g(63, 56), 'gate': g(55, 48),
-            'comp': g(55, 54), 'slice': g(53, 48), 'mux': g(47, 44), 'form': g(43, 40), 'slot': g(39, 36),
+    return {'step': g(59, 57) + 1, 'wheel': g(56, 54), 'struct': g(53, 52), 'halo': g(59, 52), 'gate': g(51, 44),
+            'comp': g(51, 50), 'slice': g(49, 44), 'mux': g(43, 40), 'form': g(63, 60), 'slot': g(39, 36),
             'scale': g(35, 32), 'core': g(31, 0)}
+
+
+def tile_to_v1(w):
+    """The same tile in the monograph's own layout, SHDCCP-EINSTEIN-1 (Form ID at 43..40). Lossless."""
+    return (((w >> 40) & 0xFFFFF) << 44) | ((w >> 60) << 40) | (w & 0xFFFFFFFFFF)
 
 
 def hex_word(w):

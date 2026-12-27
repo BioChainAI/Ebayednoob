@@ -3,9 +3,10 @@
     from verse_reader import read, validate, encode, with_parity, KINDS
 
 D1 (BioChainAI/SHD-CCP, decisions/D1-form-id-position) put the Form ID at bits 60-63 and moved the verse key to Mode II
-Address at Form 0x5. The Geometric Harmonics Calculator's engram keeps its Form at bits 40-43; D1's migration names that
-layout as the profile EINSTEIN1_TILES. The same 64 bits read differently under the two layouts, and neither layout can
-tell from the bits alone which one wrote them, so this reader never guesses: every call names the Kind.
+Address at Form 0x5. The Geometric Harmonics Calculator's engram kept its Form at bits 40-43 until 2026-12-27; D1's migration
+names that layout as the profile EINSTEIN1_TILES, and the layout it writes now, with the Form at 60-63, as
+EINSTEIN2_TILES. The same 64 bits read differently under the three layouts, and no layout can tell from the bits alone
+which one wrote them, so this reader never guesses: every call names the Kind.
 
 BIBLE_VERSE_ADDRESS is the provisional D1 layout the explorer and the Canon Atlas use:
 
@@ -19,7 +20,7 @@ S.P.I.R.E. kernel's even parity (BioChain-AI protocol/shdccp_kernel.py: bit 59 o
 reserved bit 59; validate(word, parity=True) then checks it. Whether BIBLE-VERSE-1 adopts that bit is an open decision.
 """
 
-KINDS = ('BIBLE_VERSE_ADDRESS', 'EINSTEIN1_TILES')
+KINDS = ('BIBLE_VERSE_ADDRESS', 'EINSTEIN1_TILES', 'EINSTEIN2_TILES')
 MODULI = (881, 883, 887)
 PRODUCT = 881 * 883 * 887
 X_MAX = ((127 * 152 + 151) * 177 + 176) * 200 + 199  # 688,742,399
@@ -67,6 +68,10 @@ def read(w, kind=None):
     if kind == 'EINSTEIN1_TILES':
         return {'kind': kind, 'cycle_step': bits(w, 63, 61) + 1, 'wheel_unit': ENGINE_WHEEL[bits(w, 60, 58)],
                 'locus': bits(w, 55, 53) % 5, 'form': bits(w, 43, 40), 'fib_scale': bits(w, 35, 32),
+                'crt': (w & 0xFFFFFFFF) % PRODUCT}
+    if kind == 'EINSTEIN2_TILES':
+        return {'kind': kind, 'cycle_step': bits(w, 59, 57) + 1, 'wheel_unit': ENGINE_WHEEL[bits(w, 56, 54)],
+                'locus': bits(w, 51, 49) % 5, 'form': bits(w, 63, 60), 'fib_scale': bits(w, 35, 32),
                 'crt': (w & 0xFFFFFFFF) % PRODUCT}
     res = (bits(w, 29, 20), bits(w, 19, 10), bits(w, 9, 0))
     x = garner(res)

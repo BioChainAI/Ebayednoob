@@ -238,7 +238,7 @@ table.lemmas th { text-align: left; }
             <div class="kv" id="node-out"></div>
         </div>
         <div class="sec">
-            <h3>64-bit Einstein Tile packets <span class="tag t-DEFINITION" data-basis="Monograph §6.1 Table 4 with the stream use of spec §5.3: cycle step k − 1 [63:61] (Lemma 8), wheel unit [60:58] (Lemma 4 Part 5), structure [57:56] (00 I, 01 II, 10 III, 11 R), gate byte [55:48] = component w + slice counter (epoch mod 64), step-multiplexed index [47:44], Form ID [43:40] = 3, stream slot [39:36] = 4·class + structure, scale [35:32] = 0, payload [31:0] = binary32 stored bit for bit. ≈ marks a value binary32 cannot hold exactly; its exact rational goes into the Merkle leaf. Click a packet to decode it.">§6.1</span></h3>
+            <h3>64-bit Einstein Tile packets <span class="tag t-DEFINITION" data-basis="Monograph §6.1 Table 4 with the stream use of spec §5.3: cycle step k − 1 [59:57] (Lemma 8), wheel unit [56:54] (Lemma 4 Part 5), structure [53:52] (00 I, 01 II, 10 III, 11 R), gate byte [51:44] = component w + slice counter (epoch mod 64), step-multiplexed index [43:40], Form ID [63:60] = 3, stream slot [39:36] = 4·class + structure, scale [35:32] = 0, payload [31:0] = binary32 stored bit for bit. ≈ marks a value binary32 cannot hold exactly; its exact rational goes into the Merkle leaf. Click a packet to decode it.">§6.1</span></h3>
             <div class="tbl-wrap"><table class="res"><thead><tr><th>stream</th><th>I</th><th>II</th><th>III</th><th>R</th></tr></thead><tbody id="pk-rows"></tbody></table></div>
             <div class="fk-bar"><label for="frame-pk">Frame-leg packets</label>
                 <select id="frame-pk"><option value="off">Off</option><option value="f3">Form 3: 4 components per leg (slots 12–15)</option><option value="f1">Form 1: Hurwitz, 1 packet per leg</option></select>
@@ -263,7 +263,7 @@ table.lemmas th { text-align: left; }
     <p class="sub">How the page uses each of the monograph's fifteen lemmas and its §6–§7 system results, with the checks it runs itself. "Not used" rows make no claim. <span id="lemma-sum"></span> · <a href="galactic_companion.html">Companion guide</a></p>
     <div class="d-grid">
         <div class="d-card">
-            <h3>8-step cycle and handshake windows <span class="tag t-PROVEN" data-basis="Lemma 8 Steps 7–8 and Theorem 7.5: in the gcd-reduced cycle q_k = (1 + i)^k, |sin(kπ/4)| = 1 only at k = 2 and k = 6, where q₂ = i and q₆ = −i give the same 180° half-turn with opposite spin sign.">Lemma 8</span><span class="tag t-DEFINITION" data-basis="Spec §4.7 after Proposition 7.14: onload (new data in) at the k = 2 window, offload (model updates out) at k = 6, and the third phase (residual parity traffic and the TT(BIPM) reference) on the other steps. The step is the engine's rotor step k = (pulseCount mod 8) + 1, written to tile bits 63–61 as k − 1.">phases</span></h3>
+            <h3>8-step cycle and handshake windows <span class="tag t-PROVEN" data-basis="Lemma 8 Steps 7–8 and Theorem 7.5: in the gcd-reduced cycle q_k = (1 + i)^k, |sin(kπ/4)| = 1 only at k = 2 and k = 6, where q₂ = i and q₆ = −i give the same 180° half-turn with opposite spin sign.">Lemma 8</span><span class="tag t-DEFINITION" data-basis="Spec §4.7 after Proposition 7.14: onload (new data in) at the k = 2 window, offload (model updates out) at k = 6, and the third phase (residual parity traffic and the TT(BIPM) reference) on the other steps. The step is the engine's rotor step k = (pulseCount mod 8) + 1, written to tile bits 59–57 as k − 1.">phases</span></h3>
             <div class="cyc" id="cyc"></div>
             <div class="mono-sm" id="cyc-out" style="margin-top:6px"></div>
         </div>
@@ -274,7 +274,7 @@ table.lemmas th { text-align: left; }
             <button id="quad-reset" type="button">Restore all</button>
         </div>
         <div class="d-card">
-            <h3>Merkle chain and South Halo <span class="tag t-PROVEN" data-basis="Lemma 15 Part 3: τ₁₂ = H(G₁₂), τ_d = H(G_d ‖ τ_(d+1)) with H = SHA-256; equal roots for different states would exhibit a SHA-256 collision. Part 2: the 8-bit South Halo (bits 63–56) leaves 2⁴⁸ payloads per value, so it is a cache pre-filter, never an integrity check.">Lemma 15</span></h3>
+            <h3>Merkle chain and South Halo <span class="tag t-PROVEN" data-basis="Lemma 15 Part 3: τ₁₂ = H(G₁₂), τ_d = H(G_d ‖ τ_(d+1)) with H = SHA-256; equal roots for different states would exhibit a SHA-256 collision. Part 2: the 8-bit South Halo (bits 59–52) leaves 2⁴⁸ payloads per value, so it is a cache pre-filter, never an integrity check.">Lemma 15</span></h3>
             <div class="mono-sm" id="mk-out"></div>
             <button id="mk-tamper" type="button">Tamper with one leaf</button>
             <div class="mono-sm" id="mk-tamper-out" style="margin-top:6px"></div>
@@ -633,7 +633,7 @@ function updateLemmaLayer(ck, B, Fr) {
     const halos = [...new Set(packets.map(p => decodeTile(p.word).halo))].map(h => '0x' + h.toString(16).toUpperCase().padStart(2, '0'));
     $('#mk-out').innerHTML = `root τ₁ <span title="${toHex(tau[1])}">${toHex(tau[1]).slice(0, 24)}…</span><br>
         τ<sub>${all.length}</sub> = H(G<sub>${all.length}</sub>) <span title="${toHex(tau[all.length])}">${toHex(tau[all.length]).slice(0, 16)}…</span> · ${all.length} leaves (tile ‖ exact value)${frames.length ? `: 12 data + ${frames.length} frame` : ''}<br>
-        South Halo [63:56] this update: ${halos.join(', ')} · <span style="color:var(--muted)">2⁵⁶/2⁸ = 2⁴⁸ payloads per value: pre-filter only</span>`;
+        South Halo [59:52] this update: ${halos.join(', ')} · <span style="color:var(--muted)">2⁵⁶/2⁸ = 2⁴⁸ payloads per value: pre-filter only</span>`;
     renderQuad(B);
     const key = [ck.epoch, state.noise, state.signal, state.error ? state.error.leg : -1, Fr.openStatus, state.sight, state.framePk, state.lemmaFrames].join('|');
     if (key !== lastLemmaKey) { lastLemmaKey = key; renderLemmaRows(B, Fr, all, tau); }
@@ -666,7 +666,7 @@ function renderFrameTable(frames) {
     });
     const lossy = frames.filter(p => !p.exact).length;
     $('#fk-note').innerHTML = mode === 'off' ? '' : mode === 'f3'
-        ? `16 packets: leg ℓ in structure bits, component in slot 12–15 and gate bits 55–54. ${16 - lossy}/16 components fit binary32 exactly; the rest are marked ≈, and every exact component is in its Merkle leaf.`
+        ? `16 packets: leg ℓ in structure bits, component in slot 12–15 and gate bits 51–50. ${16 - lossy}/16 components fit binary32 exactly; the rest are marked ≈, and every exact component is in its Merkle leaf.`
         : `4 packets, one per leg. Form 1 holds a quaternion exactly only when 2Q fits 7-bit/8-bit bytes; these legs need ${Math.min(...frames.map(p => p.h.bitsNeeded))}–${Math.max(...frames.map(p => p.h.bitsNeeded))} bits (Lemma 13), so the loss flag is set and the direction is rounded. The exact legs are in the Merkle leaves.`;
 }
 function renderDecode() {
@@ -736,12 +736,12 @@ function renderLemmaRows(B, Fr, packets, tau) {
         ['4', 'Tier frames Rot<sub>x</sub>(π/2) (even n), Rot<sub>y</sub>(π/2) (odd n); U<sub>even</sub> is the 120° turn about (−1, 1, 1) (Part 2)', 'U<sub>even</sub> = Rot<sub>y</sub>Rot<sub>x</sub><sup>−1</sup> equals the lemma\'s integer matrix, U³ = I, axis fixed', ok(S.l4p2)],
         ['4', 'Panel A draws the pure Lemma 4 frames when "Lemma 4 frames" is on (no engine offsets)', state.lemmaFrames ? (framesDrawn === null ? 'Scene not loaded' : `Each drawn step q<sub>n+1</sub>q<sub>n</sub><sup>−1</sup> is 120° about ±(−1, 1, 1)/√3 to ${framesDrawn.toExponential(1)} (floating point)`) : 'Off: Panel A shows the engine v10 frames', state.lemmaFrames ? (framesDrawn === null ? DEFN : ok(framesDrawn < 1e-9)) : '<span class="st st-na">off</span>'],
         ['4', 'Hurwitz spinor h = (1 − i + j + k)/2 (Part 4)', 'N(h) = 1, h³ = −1, h⁶ = +1 in exact quaternions', ok(S.l4p4)],
-        ['4', '30-node wheel and its 8 units, split by (·/5) into B₊ = {1, 11, 19, 29} (Part 5); tile field [60:58]', 'φ(30) = 8 units, B₊ = quadratic residues mod 5', ok(S.l4p5)],
+        ['4', '30-node wheel and its 8 units, split by (·/5) into B₊ = {1, 11, 19, 29} (Part 5); tile field [56:54]', 'φ(30) = 8 units, B₊ = quadratic residues mod 5', ok(S.l4p5)],
         ['5', 'Lower Manifold: voxel cube, core, harmonic bundle, Hurwitz box', 'The page has no voxel cube or quaternion core.', NA],
         ['6', 'Five-moment channel M, I, J, S, C<sub>p</sub>', 'Systems exchange no fluid profiles here.', NA],
         ['7', 'Central tier T₂: r₂ = 8, W₂ = 12 are the mean and median (Part 2)', 'Exact sums over TIERS_SPEC', ok(S.l7p2)],
         ['7', 'Implied fourth as a parity element (Part 3(d)), additive form: Y<sub>R</sub> = Y − Y<sub>I</sub> − Y<sub>II</sub> − Y<sub>III</sub> (Proposition G1)', 'Identity and recovery of Y<sub>II</sub> in all three classes, BigInt', ok(parity)],
-        ['8', '8-step cycle θ<sub>k</sub> = kπ/4; gcd-reduced spinors (1 + i)<sup>k</sup>; tile field [63:61] = k − 1', `|sin θ<sub>k</sub>| = 1 only at k = ${S.windows.join(' and ')}; q₂ = i, q₆ = −i, (1 + i)⁸ = 16`, ok(S.l8)],
+        ['8', '8-step cycle θ<sub>k</sub> = kπ/4; gcd-reduced spinors (1 + i)<sup>k</sup>; tile field [59:57] = k − 1', `|sin θ<sub>k</sub>| = 1 only at k = ${S.windows.join(' and ')}; q₂ = i, q₆ = −i, (1 + i)⁸ = 16`, ok(S.l8)],
         ['8 · 7.5', 'Handshake windows: onload at k = 2, offload at k = 6, third phase otherwise (spec §4.7 after Proposition 7.14)', 'Scheduling convention shown in the cycle strip', DEFN],
         ['9', 'Cayley map C<sub>rat</sub>(u) = (1 − |u|², 2u)/(1 + |u|²) builds every frame leg (Part 3)', 'N(H<sub>j</sub>) = 1 exactly for the four legs', ok(legsUnit)],
         ['9', 'Prime-triplet CRT (Parts 1–2) and ECDLP obstructions (Part 4)', 'Form 2 is not used; no discrete-log claim is made.', NA],
@@ -754,7 +754,7 @@ function renderLemmaRows(B, Fr, packets, tau) {
         ['13', 'Denominator growth in S³ ∩ ℚ⁴ (Part 1); short fixed chains instead of renormalization (Part 3)', `Leg denominators ${legBits.join(', ')} bits; product ${prodBits} bits ≤ ${legBits.reduce((a, b) => a + b, 0)}`, ok(prodBits <= legBits.reduce((a, b) => a + b, 0))],
         ['14', 'Fokker–Planck sieve and circularity boundary', 'No prime sampling is done here.', NA],
         ['15', `Recursive Merkle chain τ<sub>d</sub> = H(G<sub>d</sub> ‖ τ<sub>d+1</sub>) over all ${packets.length} streams of each update (Part 3; spec B5)`, `Root ${toHex(tau[1]).slice(0, 12)}…; use "Tamper" to see a change caught`, ok(tau[1].length === 32)],
-        ['15', 'South Halo [63:56] is a cache pre-filter, not an integrity check (Part 2)', 'Halo depends only on step, wheel and structure; tampering leaves it unchanged', DEFN],
+        ['15', 'South Halo [59:52] is a cache pre-filter, not an integrity check (Part 2)', 'Halo depends only on step, wheel and structure; tampering leaves it unchanged', DEFN],
         ['§6.1', 'Einstein Tile fixed fields (Table 4) and Form 3 (Table 5)', `${packets.length}/${packets.length} packets decode and re-encode bit for bit; ${exactCount}/12 data values fit binary32 exactly (the rest are marked ≈ and kept exactly in the leaf)`, ok(roundTrip)],
         ['§6.1 · 13', 'Frame-leg packets: Form 1 (Hurwitz) is exact only while its loss flag is clear; Lemma 13 says rational legs outgrow any fixed width', f1.length ? `${f1.filter(p => !p.h.loss).length}/4 legs fit the bytes exactly; loss flag set on ${f1.filter(p => p.h.loss).length}, worst direction error ${fmtErr(Math.max(...f1.map(p => p.h.err)))}; flags decode correctly` : f3.length ? `Form 3 mode: ${f3.filter(p => p.exact).length}/16 components fit binary32 exactly` : 'Frame-leg packets are off', f1.length ? ok(f1ok) : f3.length ? ok(roundTrip) : '<span class="st st-na">off</span>'],
         ['§7.4', 'Twelve-engine hierarchy: 3 groups × (3 + 1), the "triple quad" (Propositions 7.11, 7.13)', 'Erasure grid: one loss per group is rebuilt exactly', ok(parity)],

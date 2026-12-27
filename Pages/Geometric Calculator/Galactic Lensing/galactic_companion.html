@@ -387,7 +387,7 @@
             <h2>Wheel, channels and clock</h2>
             <p class="chapter-intro">Around each tier runs a 30-node wheel; the nodes carry six channels; and one master clock drives everything.</p>
             <h3>The 30-node wheel</h3>
-            <p>The wheel has 30 nodes, \(k \in \mathbb Z/30\). Its 8 <em>units</em>, the residues coprime to 30, are \(\{1, 7, 11, 13, 17, 19, 23, 29\}\). Lemma 4 Part 5 splits them by the Legendre symbol mod 5 into \(\mathcal B_+ = \{1, 11, 19, 29\}\) (quadratic residues) and \(\mathcal B_- = \{7, 13, 17, 23\}\) <span class="tag t-PROVEN">PROVEN</span>. A tile's wheel field (bits 60–58) names one of the eight units.</p>
+            <p>The wheel has 30 nodes, \(k \in \mathbb Z/30\). Its 8 <em>units</em>, the residues coprime to 30, are \(\{1, 7, 11, 13, 17, 19, 23, 29\}\). Lemma 4 Part 5 splits them by the Legendre symbol mod 5 into \(\mathcal B_+ = \{1, 11, 19, 29\}\) (quadratic residues) and \(\mathcal B_- = \{7, 13, 17, 23\}\) <span class="tag t-PROVEN">PROVEN</span>. A tile's wheel field (bits 56–54) names one of the eight units.</p>
             <h3>Six channels</h3>
             <p>The node index also picks a channel \(k \bmod 6\), which is the pair \((k \bmod 3,\ k \bmod 2) \in C_3 \times C_2\). By the Chinese remainder theorem this is a bijection \(\mathbb Z/6 \to C_3 \times C_2\) <span class="tag t-PROVEN">PROVEN</span> (script check H3). In the galaxy the two factors get physical meaning <span class="tag t-DEFINITION">DEFINITION</span>:</p>
             <div class="table-wrap"><table>
@@ -438,23 +438,23 @@
                 <li><strong>Offload</strong> (\(k = 6\)): model updates out.</li>
                 <li><strong>Third phase</strong> (other steps): the residual parity traffic and the time reference.</li>
             </ul>
-            <p>Panel D's cycle strip shows the current step, its spinor and its phase. Every packet carries the step in bits 63–61.</p>
+            <p>Panel D's cycle strip shows the current step, its spinor and its phase. Every packet carries the step in bits 59–57.</p>
         </section>
 
         <!-- ================================================================ 7 -->
         <section class="chapter" id="tile">
             <div class="chapter-num">CHAPTER 7 &middot; MONOGRAPH §6.1, LEMMAS 9, 13 AND 15</div>
             <h2>The 64-bit Einstein Tile</h2>
-            <p class="chapter-intro">Everything an engine says is said in 64-bit words. A receiver must be able to decode a packet before it knows what kind of packet it is, so the fields below sit at fixed positions in every packet.</p>
+            <p class="chapter-intro">Everything an engine says is said in 64-bit words. A receiver must be able to decode a packet before it knows what kind of packet it is, so the fields below sit at fixed positions in every packet. The fields are the monograph's; since SHD-CCP decision D1 the Form ID sits first, at bits 63–60, and the five fields the monograph puts above it sit four bits lower. <a href="../../Kernel%20Layout/index.html">The kernel layout</a> shows both.</p>
             <div class="table-wrap"><table>
                 <thead><tr><th>Bits</th><th>Field</th><th>Meaning (monograph Table 4)</th><th>On this page</th></tr></thead>
                 <tbody>
-                    <tr><td class="num">63–61</td><td>Cycle step</td><td>k &minus; 1 for step k of the 8-step cycle (Lemma 8)</td><td>The engine's rotor step; it sets onload, offload or third phase</td></tr>
-                    <tr><td class="num">60–58</td><td>Wheel unit</td><td>Index of a unit u &isin; {1, 7, &hellip;, 29} (Lemma 4 Part 5)</td><td>The unit sector of the active node: the largest unit &le; k <span class="tag t-DEFINITION">DEFINITION</span></td></tr>
-                    <tr><td class="num">57–56</td><td>Structure</td><td>Which of four structures sent it</td><td>00 System I, 01 System II, 10 System III, 11 residual R (spec §5.3); for frame-leg packets, the leg H1–H4</td></tr>
-                    <tr><td class="num">55–48</td><td>Gate byte</td><td>Form-dependent (Table 5)</td><td>Form 3: bits 55–54 = component (w), bits 53–48 = slice counter (epoch mod 64)</td></tr>
-                    <tr><td class="num">47–44</td><td>Step-multiplexed index</td><td>Circle phase s &isin; &#8484;/9 at steps 1–2; half-cube at step 3; ghost index at step 6; otherwise an aff(3) coordinate</td><td>k mod 9, k mod 16, 0 (central cell), or the stream slot mod 12</td></tr>
-                    <tr><td class="num">43–40</td><td>Form ID</td><td>How to read bits 0–31 and 48–55</td><td>Form 3, exact binary32 scalar</td></tr>
+                    <tr><td class="num">63–60</td><td>Form ID</td><td>How to read bits 0–31 and 44–51</td><td>Form 3, exact binary32 scalar</td></tr>
+                    <tr><td class="num">59–57</td><td>Cycle step</td><td>k &minus; 1 for step k of the 8-step cycle (Lemma 8)</td><td>The engine's rotor step; it sets onload, offload or third phase</td></tr>
+                    <tr><td class="num">56–54</td><td>Wheel unit</td><td>Index of a unit u &isin; {1, 7, &hellip;, 29} (Lemma 4 Part 5)</td><td>The unit sector of the active node: the largest unit &le; k <span class="tag t-DEFINITION">DEFINITION</span></td></tr>
+                    <tr><td class="num">53–52</td><td>Structure</td><td>Which of four structures sent it</td><td>00 System I, 01 System II, 10 System III, 11 residual R (spec §5.3); for frame-leg packets, the leg H1–H4</td></tr>
+                    <tr><td class="num">51–44</td><td>Gate byte</td><td>Form-dependent (Table 5)</td><td>Form 3: bits 51–50 = component (w), bits 49–44 = slice counter (epoch mod 64)</td></tr>
+                    <tr><td class="num">43–40</td><td>Step-multiplexed index</td><td>Circle phase s &isin; &#8484;/9 at steps 1–2; half-cube at step 3; ghost index at step 6; otherwise an aff(3) coordinate</td><td>k mod 9, k mod 16, 0 (central cell), or the stream slot mod 12</td></tr>
                     <tr><td class="num">39–36</td><td>Stream slot</td><td>0–11 engine position; 12–15 projections w, x, y, z</td><td>4 &middot; class + structure: the twelve cells of the triple quad; 12–15 for the optional frame-leg packets (<a href="#framepk">Chapter 15</a>)</td></tr>
                     <tr><td class="num">35–32</td><td>Scale register</td><td>Dyadic level, Fibonacci index or subdivision frequency</td><td>0 (scale 2<sup>0</sup>)</td></tr>
                     <tr><td class="num">31–0</td><td>Core word</td><td>Form-dependent payload</td><td>The value as IEEE-754 binary32, bit for bit</td></tr>
@@ -478,7 +478,7 @@
             <h3>Exactness, honestly</h3>
             <p>Form 3 stores one binary32 value bit for bit, so it is exact <em>about that binary32 value</em>. Layer B's numbers are exact rationals \(n/2^{24}\) or sums of them. A binary32 holds such a rational exactly only when it has at most 24 significant bits. When it does not, the simulation marks the packet with "&asymp;" and puts the exact rational in the packet's Merkle leaf, so the integrity chain covers the exact value even when the tile shows a rounded copy. The value 0.375 above is exact; try 0.1 to see the difference.</p>
             <h3>The South Halo is not a checksum</h3>
-            <p>The top byte (bits 63–56) is the <em>South Halo</em>. Lemma 15 Part 2 proves it splits the \(2^{56}\) possible payloads into 256 buckets of \(2^{48} \approx 2.8 \times 10^{14}\) each. It is a fast cache pre-filter that rejects packets from the wrong phase or wheel. It is never an integrity check <span class="tag t-PROVEN">PROVEN</span>. Integrity comes from the recursive Merkle chain of Lemma 15 Part 3 (Chapter 15).</p>
+            <p>The eight bits after the Form ID (bits 59–52) are the <em>South Halo</em>. Lemma 15 Part 2 proves it splits the \(2^{56}\) possible payloads into 256 buckets of \(2^{48} \approx 2.8 \times 10^{14}\) each. It is a fast cache pre-filter that rejects packets from the wrong phase or wheel. It is never an integrity check <span class="tag t-PROVEN">PROVEN</span>. Integrity comes from the recursive Merkle chain of Lemma 15 Part 3 (Chapter 15).</p>
         </section>
 
         <!-- ================================================================ 8 -->
@@ -712,7 +712,7 @@
             <h2>Packets, phases and the Merkle chain</h2>
             <p class="chapter-intro">Each update, the twelve cells of the triple quad leave as twelve 64-bit tiles, and the twelve are chained into one 256-bit root.</p>
             <ol class="steps">
-                <li><strong>Pack.</strong> For class \(c\) and structure \(s\) (I, II, III or R), stream slot \(4c + s\) gets one Form 3 tile with the fields of Chapter 7. The cycle step in bits 63–61 says whether this update is onload, offload or third phase.</li>
+                <li><strong>Pack.</strong> For class \(c\) and structure \(s\) (I, II, III or R), stream slot \(4c + s\) gets one Form 3 tile with the fields of Chapter 7. The cycle step in bits 59–57 says whether this update is onload, offload or third phase.</li>
                 <li><strong>Leaf.</strong> Leaf \(G_d\) (for \(d = 1, \dots, 12\)) is the 8 bytes of tile \(d - 1\) followed by its exact rational written as text, so the leaf covers the exact value even when binary32 rounds it.</li>
                 <li><strong>Chain (Lemma 15 Part 3).</strong> \(\tau_{12} = H(G_{12})\) and \(\tau_d = H(G_d \,\|\, \tau_{d+1})\) for \(d = 11, \dots, 1\), with \(H\) = SHA-256. The root \(\tau_1\) changes if anything in any leaf changes, unless SHA-256 has a collision <span class="tag t-PROVEN">PROVEN</span>.</li>
                 <li><strong>Log.</strong> Once per epoch the telemetry log records a <code>[B5]</code> line with the step, the phase, how many values binary32 holds exactly, and the root.</li>
@@ -729,7 +729,7 @@
                 <thead><tr><th></th><th>Form 3: four components</th><th>Form 1: Hurwitz</th></tr></thead>
                 <tbody>
                     <tr><td>Packets</td><td>4 per leg, 16 in all</td><td>1 per leg, 4 in all</td></tr>
-                    <tr><td>Structure bits 57–56</td><td>the leg &ell; = 0–3 (H1–H4)</td><td>the leg &ell; = 0–3 (H1–H4)</td></tr>
+                    <tr><td>Structure bits 53–52</td><td>the leg &ell; = 0–3 (H1–H4)</td><td>the leg &ell; = 0–3 (H1–H4)</td></tr>
                     <tr><td>Stream slot 39–36</td><td>12 + component (w, x, y, z = the four projection streams of §7.7)</td><td>12 + &ell;</td></tr>
                     <tr><td>Gate byte 55–48</td><td>component in 55–54, slice counter in 53–48</td><td>geometric gate: locus 0, C<sub>9</sub> offset 0, harmonic flag 11 = holonomy H</td></tr>
                     <tr><td>Core word 31–0</td><td>one component as binary32</td><td>the gcd-reduced doubled coordinates 2Q, one byte each, with the loss flag in bit 31</td></tr>
@@ -743,7 +743,7 @@
                 <li><strong>Clear denominators.</strong> Multiply by the common denominator \(L\). The rotation \(\rho_Q(x) = QxQ^{\ast}/N(Q)\) does not change when \(Q\) is scaled (Lemma 13 Part 3), so \(LQ\) is the same rotation in integers.</li>
                 <li><strong>Double.</strong> Take \(2Q\), so Hurwitz half-integer quaternions such as \(h = (1 - i + j + k)/2\) also become integers.</li>
                 <li><strong>Reduce.</strong> Divide by the gcd of the four coordinates.</li>
-                <li><strong>Normalize the sign.</strong> Make the first non-zero coordinate positive. \(Q\) and \(-Q\) give the same rotation; the spin sign is carried by the cycle step in bits 63–61, not by the payload.</li>
+                <li><strong>Normalize the sign.</strong> Make the first non-zero coordinate positive. \(Q\) and \(-Q\) give the same rotation; the spin sign is carried by the cycle step in bits 59–57, not by the payload.</li>
                 <li><strong>Fit or flag.</strong> If \(2w \le 127\) and \(|x|, |y|, |z| \le 127\), the bytes hold the quaternion exactly and the loss flag stays clear. Otherwise the coordinates are rescaled so the largest is 127, rounded to the nearest representable direction, and the loss flag is set.</li>
             </ol>
             <div class="lab" id="f1-lab">
@@ -867,11 +867,11 @@
                 <thead><tr><th>Lemma</th><th>Use in the simulation</th><th>Status</th></tr></thead>
                 <tbody>
                     <tr><td>1–3</td><td>Not used. No triangle-centre construction appears.</td><td>not used</td></tr>
-                    <tr><td>4</td><td>Tier laws and conservation (checked exactly); pure Lemma 4 tier frames in Panel A, with \(\mathbf U_{\text{even}}^3 = I\) and \(h^6 = 1\) checked exactly and the drawn frames checked live; the 30-node wheel and its units in tile bits 60–58.</td><td>applied, checked</td></tr>
+                    <tr><td>4</td><td>Tier laws and conservation (checked exactly); pure Lemma 4 tier frames in Panel A, with \(\mathbf U_{\text{even}}^3 = I\) and \(h^6 = 1\) checked exactly and the drawn frames checked live; the 30-node wheel and its units in tile bits 56–54.</td><td>applied, checked</td></tr>
                     <tr><td>5</td><td>Not used. There is no voxel cube or Hurwitz box in the galaxy.</td><td>not used</td></tr>
                     <tr><td>6</td><td>Not used. The systems exchange no fluid profiles.</td><td>not used</td></tr>
                     <tr><td>7</td><td>Central tier T2 (checked); the implied fourth as parity element in additive form (G1, checked live); \(H_4 = (H_1H_2H_3)^{-1}\) used only as the vacuous cyclic leg.</td><td>applied, checked</td></tr>
-                    <tr><td>8</td><td>The 8-step cycle and its gcd-reduced spinors; handshake windows at k = 2 and 6 schedule onload and offload; step in tile bits 63–61.</td><td>applied, checked</td></tr>
+                    <tr><td>8</td><td>The 8-step cycle and its gcd-reduced spinors; handshake windows at k = 2 and 6 schedule onload and offload; step in tile bits 59–57.</td><td>applied, checked</td></tr>
                     <tr><td>9</td><td>Part 3: every frame leg is a Cayley-map rational unit quaternion (norm checked). Parts 1, 2 and 4 are not used.</td><td>applied, checked</td></tr>
                     <tr><td>10</td><td>Shell disjointness and gaps checked exactly; the log tier map preserves them inside each system. Systems share boundary radii by design, so Theorem 7.6 does not apply between them.</td><td>applied, checked; departure stated</td></tr>
                     <tr><td>11</td><td>Integer windings; Proposition 11.4 windows for the tier carriers (every 5 pulses) and caesium (\(\equiv 30 \bmod 60\)) checked. The register schedules packets only.</td><td>applied, checked</td></tr>
@@ -893,7 +893,7 @@
             </ul>
             <h3>What changed in the first lemma revision</h3>
             <ul>
-                <li><strong>Tile layout (§6.1).</strong> Bits 63–61 used to hold a three-phase counter; they now hold the Lemma 8 step k &minus; 1, as Table 4 requires. The wheel unit, gate byte (component and slice counter) and step-multiplexed index were zero and are now filled per Tables 4 and 5. Values binary32 cannot hold exactly are now marked.</li>
+                <li><strong>Tile layout (§6.1).</strong> The cycle-step field (then bits 63–61, now 59–57) used to hold a three-phase counter; they now hold the Lemma 8 step k &minus; 1, as Table 4 requires. The wheel unit, gate byte (component and slice counter) and step-multiplexed index were zero and are now filled per Tables 4 and 5. Values binary32 cannot hold exactly are now marked.</li>
                 <li><strong>Lemma 15.</strong> The recursive Merkle chain, the South Halo readout and the tamper test are new, and the log gains a <code>[B5]</code> line per epoch, as the specification's pipeline step B5 asks.</li>
                 <li><strong>Lemma 4.</strong> Panel A now draws the Lemma 4 tier frames by default; the engine v10 frames are one click away.</li>
                 <li><strong>Lemma 8 and Proposition 7.14.</strong> The cycle strip shows the step, its spinor and the onload, offload or third phase.</li>
@@ -1261,7 +1261,7 @@ const qshort = (q) => `(${q.map((x) => { const s = String(x); return s.length > 
         const pick = () => {
             nodes.forEach((n) => n.c.setAttribute("stroke-width", 1.5)); c.setAttribute("stroke-width", 3.5);
             const ph = s.k === 2 ? "onload window: new data in" : s.k === 6 ? "offload window: model updates out" : "third phase: residual traffic and the reference clock";
-            $("#cycle-out").innerHTML = `<span class="k">step</span> k = ${s.k} · θ = ${TH[s.k - 1]} · |sin θ| = ${win ? 1 : s.k % 4 === 0 ? 0 : "√2/2"}<br><span class="k">spinor</span> (1+i)^${s.k} = ${fmtG(s.raw)} → gcd-reduced ${fmtG(s.red)}<br><span class="k">phase</span> <span class="${win ? "good" : ""}">${ph}</span><br><span class="k">tile bits 63–61</span> ${(s.k - 1).toString(2).padStart(3, "0")}`;
+            $("#cycle-out").innerHTML = `<span class="k">step</span> k = ${s.k} · θ = ${TH[s.k - 1]} · |sin θ| = ${win ? 1 : s.k % 4 === 0 ? 0 : "√2/2"}<br><span class="k">spinor</span> (1+i)^${s.k} = ${fmtG(s.raw)} → gcd-reduced ${fmtG(s.red)}<br><span class="k">phase</span> <span class="${win ? "good" : ""}">${ph}</span><br><span class="k">tile bits 59–57</span> ${(s.k - 1).toString(2).padStart(3, "0")}`;
         };
         g.addEventListener("click", pick); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
         return { c, pick };
@@ -1289,17 +1289,17 @@ const qshort = (q) => `(${q.map((x) => { const s = String(x); return s.length > 
         const val = parseFloat($("#tl-value").value) || 0, k = WHEEL[wheel], slot = 4 * cl + st;
         const mux = step <= 2 ? k % 9 : step === 3 ? k % 16 : step === 6 ? 0 : slot % 12;
         dv.setFloat32(0, val); const core = dv.getUint32(0);
-        const w = (BigInt(step - 1) << 61n) | (BigInt(wheel) << 58n) | (BigInt(st) << 56n) | (BigInt(slice) << 48n) | (BigInt(mux) << 44n) | (3n << 40n) | (BigInt(slot) << 36n) | BigInt(core);
+        const w = (BigInt(step - 1) << 57n) | (BigInt(wheel) << 54n) | (BigInt(st) << 52n) | (BigInt(slice) << 44n) | (BigInt(mux) << 40n) | (3n << 60n) | (BigInt(slot) << 36n) | BigInt(core);
         return w;
     }
     function show(w, src) {
         for (let b = 0; b < 64; b++) { const on = (w >> BigInt(b)) & 1n, d = $(`#tb-${b}`), f = fieldOf(b); d.classList.toggle("on", !!on); d.style.background = on ? f.c : "transparent"; }
         const g = (hi, lo) => Number((w >> BigInt(lo)) & ((1n << BigInt(hi - lo + 1)) - 1n));
-        const step = g(63, 61) + 1, form = g(43, 40), slot = g(39, 36), core = g(31, 0);
+        const step = g(59, 57) + 1, form = g(63, 60), slot = g(39, 36), core = g(31, 0);
         dv.setUint32(0, core); const f32 = dv.getFloat32(0);
         const typed = parseFloat($("#tl-value").value);
         const exactNote = src === "build" && Number.isFinite(typed) ? (exactOf(f32).eq(exactOf(typed)) ? '<span class="good">binary32 holds the value exactly</span>' : `<span class="warn">binary32 rounds ${typed} to ${f32}: the page marks this packet ≈ and keeps the exact rational in its Merkle leaf</span>`) : "";
-        $("#tl-out").innerHTML = `<span class="k">step</span> ${step} (${step === 2 ? "onload" : step === 6 ? "offload" : "third phase"}) · <span class="k">wheel</span> u = ${WHEEL[g(60, 58)]} · <span class="k">structure</span> ${STRUCT[g(57, 56)]} · <span class="k">gate</span> component ${"wxyz"[g(55, 54)]}, slice ${g(53, 48)} · <span class="k">index</span> ${g(47, 44)} · <span class="k">Form</span> ${form}${form === 3 ? " (exact binary32)" : ""} · <span class="k">slot</span> ${slot}${slot < 12 ? ` (${CLASS[Math.floor(slot / 4)]}, ${STRUCT[slot % 4]})` : " (projection)"} · <span class="k">scale</span> 2^-${g(35, 32)} · <span class="k">South Halo</span> 0x${g(63, 56).toString(16).toUpperCase().padStart(2, "0")}<br><span class="k">payload</span> ${f32}${exactNote ? " · " + exactNote : ""}`;
+        $("#tl-out").innerHTML = `<span class="k">step</span> ${step} (${step === 2 ? "onload" : step === 6 ? "offload" : "third phase"}) · <span class="k">wheel</span> u = ${WHEEL[g(56, 54)]} · <span class="k">structure</span> ${STRUCT[g(53, 52)]} · <span class="k">gate</span> component ${"wxyz"[g(51, 50)]}, slice ${g(49, 44)} · <span class="k">index</span> ${g(43, 40)} · <span class="k">Form</span> ${form}${form === 3 ? " (exact binary32)" : ""} · <span class="k">slot</span> ${slot}${slot < 12 ? ` (${CLASS[Math.floor(slot / 4)]}, ${STRUCT[slot % 4]})` : " (projection)"} · <span class="k">scale</span> 2^-${g(35, 32)} · <span class="k">South Halo</span> 0x${g(59, 52).toString(16).toUpperCase().padStart(2, "0")}<br><span class="k">payload</span> ${f32}${exactNote ? " · " + exactNote : ""}`;
         if (src !== "hex") $("#tl-hex").value = "0x" + w.toString(16).toUpperCase().padStart(16, "0");
     }
     ["#tl-step", "#tl-wheel", "#tl-struct", "#tl-class", "#tl-slice", "#tl-value"].forEach((id) => $(id).addEventListener("input", () => show(pack(), "build")));

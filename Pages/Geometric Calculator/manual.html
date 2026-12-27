@@ -148,6 +148,7 @@
         .two-out { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .bitgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: 100%; max-width: 300px; }
         .bit { aspect-ratio: 1; display: grid; place-items: center; font: 9px var(--mono); border-radius: 3px; color: #64748b; border: 1px solid #1e293b; background: #0b1222; }
+        .bit.on.form { background: #be123c; color: #fff; } .bit.off.form { border-color: rgba(244, 63, 94, 0.4); }
         .bit.on.halo { background: #b45309; color: #fff; } .bit.on.gate { background: #7e22ce; color: #fff; }
         .bit.on.ctrl { background: #047857; color: #fff; } .bit.on.core { background: #0e7490; color: #fff; }
         .bit.off.halo { border-color: rgba(245, 158, 11, 0.35); } .bit.off.gate { border-color: rgba(168, 85, 247, 0.35); }
@@ -811,21 +812,22 @@
             <ol>
                 <li>Type anything into <strong>Engram Grounding Seed</strong> (a number, an expression, a word), or press <code>Hash to Engram</code> in the TERMINAL to send the latest result there.</li>
                 <li>Pick a <strong>Form</strong> (see below) and press <strong>Synthesize 64-Bit Tile</strong>.</li>
-                <li>The 8&times;8 kernel lights up, the full value appears in hex (e.g. <code>0x…</code>), and the four region readouts update.</li>
+                <li>The 8&times;8 kernel lights up, the full value appears in hex (e.g. <code>0x…</code>), and the region readouts update.</li>
             </ol>
             <div class="callout note">
                 <div class="label">What the tile is (and isn't)</div>
-                <p>The tile is a <strong>fingerprint</strong> of the text: two 32-bit hashes in the FNV-1a family are computed from the characters and placed in the top and bottom halves. The same text always gives the same tile, and changing one character changes it completely. It doesn't store the number's value, so <code>0.3</code> and <code>0.30</code>, which are equal numbers, give different tiles. After hashing, the chosen Form ID is written into its own field (bits 43–40).</p>
+                <p>The tile is a <strong>fingerprint</strong> of the text: two 32-bit hashes in the FNV-1a family are computed from the characters and placed in the top and bottom halves. The same text always gives the same tile, and changing one character changes it completely. It doesn't store the number's value, so <code>0.3</code> and <code>0.30</code>, which are equal numbers, give different tiles. After hashing, the Form ID moves to the front of the word and the chosen Form is written there (bits 63–60), where every SHD-CCP word keeps it.</p>
             </div>
 
             <h3>Reading the grid</h3>
-            <p>Bit 63 is at the top left; bits count down left to right, row by row, to bit 0 at the bottom right. Hover over a cell to see what it means in the <strong>bit inspector</strong>; click it to flip it. The colours show four regions:</p>
+            <p>Bit 63 is at the top left; bits count down left to right, row by row, to bit 0 at the bottom right. Hover over a cell to see what it means in the <strong>bit inspector</strong>; click it to flip it. The colours show the Form ID and four regions:</p>
             <div class="table-wrap"><table>
                 <thead><tr><th>Region</th><th>Bits</th><th>Grid rows</th><th>Decoded as</th></tr></thead>
                 <tbody>
-                    <tr><td style="color:#fbbf24">I. Halo</td><td class="num">63–56</td><td>row 1</td><td><strong>Cycle step k</strong> (bits 63–61, shown 1–8): the &pi;-cycle phase &theta; = k&pi;/4 and the spinor (1+i)<sup>k</sup>, with handshake windows at k = 2 (+i) and k = 6 (&minus;i). <strong>Wheel unit</strong> (bits 60–58): one of the eight numbers below 30 that share no factor with 30: 1, 7, 11, 13, 17, 19, 23, 29. Every prime above 5 leaves one of these remainders when divided by 30, which is why this "mod-30 wheel" is used to sieve primes. Bits 57–56 select a structure.</td></tr>
-                    <tr><td style="color:#c084fc">II. Gate</td><td class="num">55–48</td><td>row 2</td><td><strong>Locus</strong>: which tier T0–T4 the word is gated to (bits 55–53, mod 5), plus sense-reversal chirality &sigma;<sub>r</sub> and a sector label.</td></tr>
-                    <tr><td style="color:#34d399">III. Ctrl</td><td class="num">47–32</td><td>rows 3–4</td><td><strong>Form ID</strong> (bits 43–40): which "grammar" the word follows. <strong>Fibonacci scale</strong> (bits 35–32): an index into 1, 1, 2, 3, 5, 8, 13, 21, 34…, shown as <code>F<sub>i</sub>=value</code>, the subdivision of the Steinhaus–S&oacute;s golden circle.</td></tr>
+                    <tr><td style="color:#fda4af">Form ID</td><td class="num">63–60</td><td>row 1</td><td>Which "grammar" the word follows (see <strong>The Forms</strong> below).</td></tr>
+                    <tr><td style="color:#fbbf24">I. Halo</td><td class="num">59–52</td><td>rows 1–2</td><td><strong>Cycle step k</strong> (bits 59–57, shown 1–8): the &pi;-cycle phase &theta; = k&pi;/4 and the spinor (1+i)<sup>k</sup>, with handshake windows at k = 2 (+i) and k = 6 (&minus;i). <strong>Wheel unit</strong> (bits 56–54): one of the eight numbers below 30 that share no factor with 30: 1, 7, 11, 13, 17, 19, 23, 29. Every prime above 5 leaves one of these remainders when divided by 30, which is why this "mod-30 wheel" is used to sieve primes. Bits 53–52 select a structure.</td></tr>
+                    <tr><td style="color:#c084fc">II. Gate</td><td class="num">51–44</td><td>rows 2–3</td><td><strong>Locus</strong>: which tier T0–T4 the word is gated to (bits 51–49, mod 5), plus sense-reversal chirality &sigma;<sub>r</sub> and a sector label.</td></tr>
+                    <tr><td style="color:#34d399">III. Ctrl</td><td class="num">43–32</td><td>rows 3–4</td><td><strong>Step-multiplexed index</strong> (bits 43–40) and <strong>stream slot</strong> (39–36). <strong>Fibonacci scale</strong> (bits 35–32): an index into 1, 1, 2, 3, 5, 8, 13, 21, 34…, shown as <code>F<sub>i</sub>=value</code>, the subdivision of the Steinhaus–S&oacute;s golden circle.</td></tr>
                     <tr><td style="color:#22d3ee">IV. Core</td><td class="num">31–0</td><td>rows 5–8</td><td>The 32-bit <strong>payload</strong>: Hurwitz spinor coordinates and prime-triplet residues. The engine shows its <strong>CRT</strong> value: the payload mod 690,017,701.</td></tr>
                 </tbody>
             </table></div>
@@ -847,7 +849,7 @@
             <p>Choosing <code>Form: Auto</code> leaves those four bits as the hash produced them; any other choice overwrites them immediately.</p>
 
             <h3>The packet register (TELEMETRY tab)</h3>
-            <p>The same 64 bits are also shown as four 16-bit words, like the four components of a quaternion: <code>X</code> = bits 0–15, <code>Y</code> = 16–31 (together, the core), <code>Z</code> = 32–47 (the ctrl field) and <code>W</code> = 48–63 (halo and gate).</p>
+            <p>The same 64 bits are also shown as four 16-bit words, like the four components of a quaternion: <code>X</code> = bits 0–15, <code>Y</code> = 16–31 (together, the core), <code>Z</code> = 32–47 (the ctrl field and the low half of the gate) and <code>W</code> = 48–63 (Form ID, halo and the rest of the gate).</p>
 
             <div class="lab" id="lab-engram">
                 <div class="lab-title">Lab &middot; build a tile</div>
@@ -1016,7 +1018,7 @@
                 <dt>CRT</dt><dd>Chinese Remainder Theorem: a number is fixed by its remainders modulo pairwise coprime numbers (here 881, 883, 887).</dd>
                 <dt>Engram / Einstein tile</dt><dd>The 64-bit word shown as an 8&times;8 grid, made by hashing a result or text.</dd>
                 <dt>f<sub>eff</sub></dt><dd>The effective frequency while the clutch slips: (1 &minus; &eta;)f<sub>A</sub> + &eta;f<sub>B</sub>.</dd>
-                <dt>Form ID</dt><dd>Bits 43–40 of the tile, naming which encoding "grammar" the word follows.</dd>
+                <dt>Form ID</dt><dd>Bits 63–60 of the tile, naming which encoding "grammar" the word follows.</dd>
                 <dt>GCD</dt><dd>Greatest common divisor. Dividing top and bottom of a fraction by it gives lowest terms.</dd>
                 <dt>Holonomy / holonomic</dt><dd>What changes when you carry something round a closed loop. Here: the 720-frame view of the journey, and the "drift" the clutch can correct.</dd>
                 <dt>IEEE-754</dt><dd>The standard binary floating-point format used by almost all computers.</dd>
@@ -1337,7 +1339,7 @@ function evaluate(expr, ops) {
     const cells = [];
     for (let i = 0; i < 64; i++) {
         const bit = 63 - i;
-        const region = bit >= 56 ? "halo" : bit >= 48 ? "gate" : bit >= 32 ? "ctrl" : "core";
+        const region = bit >= 60 ? "form" : bit >= 52 ? "halo" : bit >= 44 ? "gate" : bit >= 32 ? "ctrl" : "core";
         const c = document.createElement("div");
         c.className = `bit off ${region}`;
         c.textContent = bit;
@@ -1354,15 +1356,17 @@ function evaluate(expr, ops) {
             h2 ^= ch + i; h2 = Math.imul(h2, 0x01000193);
         }
         for (let i = 0; i < 32; i++) { seed[i] = (h1 >>> (31 - i)) & 1; seed[i + 32] = (h2 >>> (31 - i)) & 1; }
+        seed.unshift(...seed.splice(20, 4)); // the Form field first, as in the engine (SHD-CCP decision D1)
         const get = (msb, lsb) => { let v = 0; for (let b = msb; b >= lsb; b--) v = (v << 1) | seed[63 - b]; return v >>> 0; };
-        if (form.value !== "auto") { let v = +form.value; for (let b = 40; b <= 43; b++) { seed[63 - b] = v & 1; v >>>= 1; } }
+        if (form.value !== "auto") { let v = +form.value; for (let b = 60; b <= 63; b++) { seed[63 - b] = v & 1; v >>>= 1; } }
         cells.forEach(({ c, region }, i) => { c.className = `bit ${seed[i] ? "on" : "off"} ${region}`; });
         const hex = (v, n) => "0x" + v.toString(16).toUpperCase().padStart(n, "0");
         const core = get(31, 0), sc = get(35, 32);
         out.innerHTML = `<span class="k">tile</span> ${hex(get(63, 32), 8)}${core.toString(16).toUpperCase().padStart(8, "0")}<br>`
-            + `<span style="color:#fbbf24">Halo</span> ${hex(get(63, 56), 2)}: step k = ${get(63, 61) + 1}, wheel u = ${WHEEL[get(60, 58)]}<br>`
-            + `<span style="color:#c084fc">Gate</span> ${hex(get(55, 48), 2)}: locus T${get(55, 53) % 5}<br>`
-            + `<span style="color:#34d399">Ctrl</span> ${hex(get(47, 32), 4)}: Form F${get(43, 40)}, scale F${sc} = ${FIB[sc]}<br>`
+            + `<span style="color:#fda4af">Form</span> ${hex(get(63, 60), 1)}: F${get(63, 60)}<br>`
+            + `<span style="color:#fbbf24">Halo</span> ${hex(get(59, 52), 2)}: step k = ${get(59, 57) + 1}, wheel u = ${WHEEL[get(56, 54)]}<br>`
+            + `<span style="color:#c084fc">Gate</span> ${hex(get(51, 44), 2)}: locus T${get(51, 49) % 5}<br>`
+            + `<span style="color:#34d399">Ctrl</span> ${hex(get(43, 32), 3)}: mux ${get(43, 40)}, scale F${sc} = ${FIB[sc]}<br>`
             + `<span style="color:#22d3ee">Core</span> ${hex(core, 8)}: CRT ${(core % 690017701).toLocaleString("en-US")}`;
     }
     input.addEventListener("input", run);

@@ -7,6 +7,18 @@ and documents, not a measurement. It was finalised after the Lexicon's Phase 3, 
 in the last section (`reference/results/claims-phase3.json`, commit 865791f, on the code committed at 6da04be). What
 we ask is still **proposed**.
 
+**Update, 2026-12-27.** SHD-CCP decision D1 answers items 1 and 2 below: the Form ID sits at bits 63..60 in every layout
+it governs, and carrier kinds name the layout above the word. Layouts 1, 7 and 8 have moved their Form there. The table
+is kept as the survey found it. The moved positions are:
+
+| # | Layout | Now |
+| --- | --- | --- |
+| 1 | RFC 01 (0.2.0) | Form 63..60, South Halo 59..52, payload 51..0 |
+| 7 | Orbital `packTile` (SHDCCP-EINSTEIN-2, kind `EINSTEIN2_TILES`) | Form 63..60, step 59..57, wheel 56..54, struct 53..52, gate 51..44, mux 43..40; slot, scale and core unchanged |
+| 8 | Owl `text_to_codex` | Form 63..60, FP16 scaler 59..44, freq 43..39, spin 38..36; amp, parity and W X Y Z unchanged |
+
+Each now reads the check word as Form 9. Layout 5 (the explainer's Z-slabs mode) has not moved and still reads 13.
+
 ## The problem
 
 There are at least eight different bit layouts for the 64-bit SHD-CCP "Einstein tile". They are not compatible.
