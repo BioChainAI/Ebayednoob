@@ -7,14 +7,15 @@ Words are integers in Python and BigInt in JavaScript.
 
 D1 (BioChainAI/SHD-CCP, `decisions/D1-form-id-position`) put the Form ID at bits 60-63, which is where the S.P.I.R.E.
 kernel (BioChain-AI `protocol/shdccp_kernel.py`) and every working `shdccp/2` codec already keep it. The Geometric
-Harmonics Calculator's engram keeps its Form at bits 40-43; D1's migration names that layout as the profile
-`EINSTEIN1_TILES`. The same 64 bits read differently under the two layouts, and the bits cannot say which layout wrote
-them, so `read(word, kind)` refuses a word with no declared Kind.
+Harmonics Calculator's engram kept its Form at bits 40-43 until 2026-12-27; D1's migration names that layout as the
+profile `EINSTEIN1_TILES`, and the one the calculator writes now, with the Form at 60-63, `EINSTEIN2_TILES`. The same 64
+bits read differently under each layout, and the bits cannot say which layout wrote them, so `read(word, kind)` refuses a word with no declared Kind.
 
 | Kind | Layout | Used by |
 | --- | --- | --- |
 | `BIBLE_VERSE_ADDRESS` | Form 0x5 at 60-63; 59-56 reserved; gate 48-55 (locus, sigma, language, flags); 47-44 reserved; scheme 40-43; witness 36-39; scale 32-35 = 0; core: X mod 881, 883, 887 at 20-29, 10-19, 0-9 | The scripture explorer, the Canon Atlas |
-| `EINSTEIN1_TILES` | Cycle step 61-63, wheel unit 58-60, locus 53-55, Form 40-43, Fibonacci scale 32-35, CRT core = low 32 bits mod 690,017,701 | The Geometric Harmonics Calculator's engram |
+| `EINSTEIN1_TILES` | Cycle step 61-63, wheel unit 58-60, locus 53-55, Form 40-43, Fibonacci scale 32-35, CRT core = low 32 bits mod 690,017,701 | The Geometric Harmonics Calculator's engram, before 2026-12-27 |
+| `EINSTEIN2_TILES` | Form 60-63, cycle step 57-59, wheel unit 54-56, locus 49-51, Fibonacci scale 32-35, the same CRT core | The Geometric Harmonics Calculator's engram, now |
 
 ## Validation
 

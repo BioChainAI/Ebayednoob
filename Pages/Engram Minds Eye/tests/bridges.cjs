@@ -112,6 +112,16 @@ for (const e of fx.environments.list) {
     const kinds = [fx.session.short.json, EC.exportV1Chain(L.chain.packets, L.chain.parity).text, EC.exportV1Crystal(L.chain.packets, 72, {}).text, v2, JSON.stringify(fx.biochains.list[0].record), fx.environments.list[0].text,
         JSON.parse(fs.readFileSync(path.join(G, 'lattice_seed_v1.json'), 'utf8')).seeds[0].text, fx.biochains.list[0].record.engramStream].map(t => EC.detectImport(t).kind);
     check('the detector names every format', j(kinds) === j(['owl_session', 'engram_chain', 'engram_text_chain', 'engram_mind_eye_v2', 'biochain', 'environment', 'lattice_seed', 'engram_stream']), kinds.join(', '));
+    // a v2 file saved before SHD-CCP decision D1 moved the Form ID names no tile layout; its roots are the old layout's.
+    // The first root and the last link are what engram_core.js wrote for this conversation before the move.
+    const S = conversation(1), old = JSON.parse(EC.exportV2(S, { generatedAt: 'x' }).text);
+    delete old.tile_layout;
+    let link = '';
+    S.words.forEach((w, i) => { const root = w.word.rootV1(); link = EC.memoryLink(w.F, w.addr, root, link); Object.assign(old.words[i], { root, link }); });
+    check('the old tile layout\'s roots and links are the ones written before the move', old.words[0].root === 'b4326827dda44ad690d36fca80cf101a3a2bf53b8c8d2266d52b2aecd95b303a' && link === '44aee84c069bc22e', `${old.words.length} words, last link ${link}`);
+    check('a v2 export written in the old tile layout still imports and verifies', EC.importAny(JSON.stringify(old)).verified);
+    check('and fails if it claims the new layout, or if one root is altered', !EC.importAny(JSON.stringify({ ...old, tile_layout: 'SHDCCP-EINSTEIN-2' })).verified &&
+        !EC.importAny(JSON.stringify({ ...old, words: old.words.map((w, i) => (i === 2 ? { ...w, root: w.root.replace(/^../, w.root.startsWith('00') ? '11' : '00') } : w)) })).verified);
     let refused = 0;
     for (const t of ['', '{"a":1}', 'not json', '[1,2]']) { try { EC.detectImport(t); } catch (e) { refused++; } }
     check('anything else is refused with a reason', refused === 4);

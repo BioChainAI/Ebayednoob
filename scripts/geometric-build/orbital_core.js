@@ -369,23 +369,28 @@ const concatBytes = (a, b) => { const r = new Uint8Array(a.length + b.length); r
 const wordBytes = w => Uint8Array.from({ length: 8 }, (_, i) => Number((w >> BigInt(56 - 8 * i)) & 0xffn));
 
 // ---------- 64-bit Einstein Tile, monograph §6.1 Tables 4–5 with the stream use of spec §5.3 ----------
+// Bit positions are SHDCCP-EINSTEIN-2: the monograph's fields with the Form ID moved from 43..40 to 63..60 (SHD-CCP
+// decision D1); the fields that were above it sit four bits lower, and bits 39..0 are where the monograph has them.
 const WHEEL = [1, 7, 11, 13, 17, 19, 23, 29];                 // (ℤ/30ℤ)×, Lemma 4 Part 5
 const B_PLUS = WHEEL.filter(u => u % 5 === 1 || u % 5 === 4); // quadratic residues mod 5: {1, 11, 19, 29}
-// Wheel field [60:58]: the unit u_i with u_i ≤ k < u_(i+1) on the 30-node wheel (node 0 belongs to 29) [DEFINITION]
+// Wheel field [56:54]: the unit u_i with u_i ≤ k < u_(i+1) on the 30-node wheel (node 0 belongs to 29) [DEFINITION]
 const wheelSector = k => { let u = 7; WHEEL.forEach((w, i) => { if (w <= k) u = i; }); return u; };
-// Step-multiplexed index [47:44] (Table 4): circle phase s ∈ ℤ/9 at steps 1–2, half-cube l at step 3,
+// Step-multiplexed index [43:40] (Table 4): circle phase s ∈ ℤ/9 at steps 1–2, half-cube l at step 3,
 // ghost index 0 (central cell) at step 6, otherwise one of the 12 coordinates of aff(3) (here the stream slot)
 const muxIndex = (step, k, slot) => (step <= 2 ? k % 9 : step === 3 ? k % 16 : step === 6 ? 0 : slot % 12);
 const STRUCT_NAMES = ['System I', 'System II', 'System III', 'residual R'];
 function packTile(f) {
-    return (BigInt(f.step - 1) << 61n) | (BigInt(f.wheel) << 58n) | (BigInt(f.struct) << 56n) | (BigInt(f.gate) << 48n) |
-           (BigInt(f.mux) << 44n) | (BigInt(f.form) << 40n) | (BigInt(f.slot) << 36n) | (BigInt(f.scale) << 32n) | BigInt(f.core >>> 0);
+    return (BigInt(f.step - 1) << 57n) | (BigInt(f.wheel) << 54n) | (BigInt(f.struct) << 52n) | (BigInt(f.gate) << 44n) |
+           (BigInt(f.mux) << 40n) | (BigInt(f.form) << 60n) | (BigInt(f.slot) << 36n) | (BigInt(f.scale) << 32n) | BigInt(f.core >>> 0);
 }
 function decodeTile(w) {
     const g = (hi, lo) => Number((w >> BigInt(lo)) & ((1n << BigInt(hi - lo + 1)) - 1n));
-    return { step: g(63, 61) + 1, wheel: g(60, 58), struct: g(57, 56), halo: g(63, 56), gate: g(55, 48), comp: g(55, 54), slice: g(53, 48),
-             mux: g(47, 44), form: g(43, 40), slot: g(39, 36), scale: g(35, 32), core: g(31, 0) };
+    return { step: g(59, 57) + 1, wheel: g(56, 54), struct: g(53, 52), halo: g(59, 52), gate: g(51, 44), comp: g(51, 50), slice: g(49, 44),
+             mux: g(43, 40), form: g(63, 60), slot: g(39, 36), scale: g(35, 32), core: g(31, 0) };
 }
+// The same tile in the monograph's own layout (SHDCCP-EINSTEIN-1, carrier kind EINSTEIN1_TILES), and back. Lossless.
+const tileToV1 = w => (((w >> 40n) & 0xfffffn) << 44n) | ((w >> 60n) << 40n) | (w & 0xffffffffffn);
+const tileFromV1 = w => (((w >> 40n) & 0xfn) << 60n) | ((w >> 44n) << 40n) | (w & 0xffffffffffn);
 const hexWord = w => '0x' + w.toString(16).toUpperCase().padStart(16, '0');
 // Twelve streams per update: stream slot 4·class + structure, structure 0–2 = Y_I..Y_III, 3 = Y_R (spec §5.3)
 function makePackets(ck, B) {
@@ -402,7 +407,7 @@ function makePackets(ck, B) {
 }
 // ---------- Frame-leg packets (spec §5.3: "12–15: the four quaternion components of a frame leg") ----------
 // Stream ID for leg ℓ = (structure bits ℓ, slot 12–15), the same pattern as the data streams (structure s, slot 4c + s)
-// [DEFINITION]. Form 3: one binary32 component per packet, component also in gate bits 55–54. Form 1: the whole leg in one packet.
+// [DEFINITION]. Form 3: one binary32 component per packet, component also in gate bits 51–50. Form 1: the whole leg in one packet.
 const LEG_NAMES = ['H1 ICRS → Galactic', 'H2 Galactic → Sgr A*', 'H3 Sgr A* → pulsar', 'H4 pulsar → observer'];
 const GATE_HOLONOMY = 0b11;   // geometric gate (Forms 0–2): locus 0, C9 offset 0, harmonic flag 11 = holonomy H
 // Form 1 (Table 5): 2Q gcd-reduced and sign-normalized (first non-zero coordinate positive). Core word [DEFINITION of byte order]:
@@ -595,7 +600,7 @@ return {
     // d2r
     D2R,
     // lemma
-    f32, qnorm, fracOfDouble, SHA_K, sha256, toHex, utf8, concatBytes, wordBytes, WHEEL, B_PLUS, wheelSector, muxIndex, STRUCT_NAMES, packTile, decodeTile, hexWord, makePackets, LEG_NAMES, GATE_HOLONOMY, hurwitzEncode, hurwitzDecode, hurwitzAngleError, makeFramePackets, leafBytes, merkleChain,
+    f32, qnorm, fracOfDouble, SHA_K, sha256, toHex, utf8, concatBytes, wordBytes, WHEEL, B_PLUS, wheelSector, muxIndex, STRUCT_NAMES, packTile, decodeTile, tileToV1, tileFromV1, hexWord, makePackets, LEG_NAMES, GATE_HOLONOMY, hurwitzEncode, hurwitzDecode, hurwitzAngleError, makeFramePackets, leafBytes, merkleChain,
     // exact
     ROT_X, ROT_Y, C3, c3pow, NEG_F, NEG_N, frameOf, SIG_F, modRot, torusPoint, exactNode, vsub, vadd, vdot, F3, F4, fbits, tqf,
     // tonum

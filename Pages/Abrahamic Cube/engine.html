@@ -341,12 +341,13 @@
                     </div>
                     <div class="grid gap-0.5" style="grid-template-columns: repeat(16, minmax(0, 1fr));" id="einstein-bits"></div>
                     <div class="grid grid-cols-2 gap-1 text-[9px] mono text-slate-400">
-                        <div><span class="inline-block w-2 h-2 rounded-full bg-pink-400 mr-1"></span>56-63: Halo (k=<span id="tile-k">0</span>)</div>
-                        <div><span class="inline-block w-2 h-2 rounded-full bg-teal-400 mr-1"></span>48-55: Gate (&sigma;=<span id="tile-sigma">+1</span>)</div>
-                        <div><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>32-47: Form/Slot/Mux</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1"></span>60-63: Form ID (1)</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-pink-400 mr-1"></span>52-59: Halo (k=<span id="tile-k">0</span>)</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-teal-400 mr-1"></span>44-51: Gate (&sigma;=<span id="tile-sigma">+1</span>)</div>
+                        <div><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>32-43: Mux/Slot</div>
                         <div><span class="inline-block w-2 h-2 rounded-full bg-purple-400 mr-1"></span>00-31: Hurwitz 2Q</div>
                     </div>
-                    <div class="text-[9px] mono text-slate-500 leading-snug">Illustrative layout: here bits 58&ndash;63 carry the step k. In the Fifteen Lemmas &sect;6.1 tile, bits 58&ndash;60 hold the &#8484;/30 wheel class.</div>
+                    <div class="text-[9px] mono text-slate-500 leading-snug">Illustrative layout: here bits 54&ndash;59 carry the step k. In the Einstein tile, bits 54&ndash;56 hold the &#8484;/30 wheel class. The Form ID leads the word (SHD-CCP decision D1); the Fifteen Lemmas &sect;6.1 has it at 40&ndash;43.</div>
                 </div>
 
             </div>
@@ -2006,13 +2007,13 @@
             const k = STATE.activeStep - 1;
             const senseBit = STATE.activeStep >= 5 ? 1 : 0;
             let tile = 0n;
-            tile |= BigInt(k & 0x7) << 61n;
-            tile |= BigInt(k & 0x7) << 58n;
-            tile |= 3n << 56n;
-            tile |= 6n << 53n;
-            tile |= BigInt(senseBit) << 52n;
-            tile |= BigInt(k & 0xF) << 44n;
-            tile |= 1n << 40n;
+            tile |= BigInt(k & 0x7) << 57n;
+            tile |= BigInt(k & 0x7) << 54n;
+            tile |= 3n << 52n;
+            tile |= 6n << 49n;
+            tile |= BigInt(senseBit) << 48n;
+            tile |= BigInt(k & 0xF) << 40n;
+            tile |= 1n << 60n;
             tile |= BigInt((STATE.activeStep + 3) & 0xF) << 36n;
             tile |= BigInt(Math.round(STATE.foldPct / 25) & 0xF) << 32n;
             const spinorBytes = [0x02020000n, 0x00020000n, 0xFE020000n, 0xFE000000n, 0xFEFE0000n, 0x00FE0000n, 0x02FE0000n, 0x02000000n];
@@ -2026,7 +2027,7 @@
             grid.innerHTML = "";
             for (let b = 63; b >= 0; b--) {
                 const isSet = ((tile >> BigInt(b)) & 1n) === 1n;
-                const baseCol = b >= 56 ? "bg-pink-500" : (b >= 48 ? "bg-teal-500" : (b >= 32 ? "bg-amber-500" : "bg-purple-500"));
+                const baseCol = b >= 60 ? "bg-sky-500" : b >= 52 ? "bg-pink-500" : (b >= 44 ? "bg-teal-500" : (b >= 32 ? "bg-amber-500" : "bg-purple-500"));
                 const d = document.createElement("div");
                 d.className = `h-2 rounded-[2px] ${baseCol} ${isSet ? "opacity-100" : "opacity-20"}`;
                 grid.appendChild(d);

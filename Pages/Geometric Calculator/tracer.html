@@ -943,7 +943,7 @@
                         <li><strong>150 TQF Quadrance Polygons (\(Q_1, Q_2, Q_3, \hat{Q}, A_R\)):</strong> Stretches the inter-manifold span \(Q_3 = \Vert V_2 - V_3\Vert^2\) between outer \(V_2\) and inner \(V_3\), warping \(\hat{Q}\) and \(A_R\).</li>
                         <li><strong>3D Geodesic Plunge Bridges (\(T_3 \to T_2 \to T_1\)):</strong> Bends the fuchsia calculation trace as it crosses from Tension into Torsion.</li>
                         <li><strong>Differential Clutch (\(\eta_r\)) &amp; Scalar Core (\(T_0\)):</strong> Adds to clutch slip \((1-\eta)28^\circ\) and holonomy drift \(\Vert\log\mathcal{H}\Vert 50^\circ\), turning the \(T_0\) core crimson.</li>
-                        <li><strong>64-Bit Einstein Tile (<code>Form ID 3</code>):</strong> Triggers Form 3 Calibration (<code>Bits [43:40] = 0011</code>) &amp; <code>Snap &pi;/6 Lock</code> to restore \(\mathcal{H}=1\).</li>
+                        <li><strong>64-Bit Einstein Tile (<code>Form ID 3</code>):</strong> Triggers Form 3 Calibration (<code>Bits [63:60] = 0011</code>) &amp; <code>Snap &pi;/6 Lock</code> to restore \(\mathcal{H}=1\).</li>
                     </ol>
                 </div>
             </div>
@@ -1358,7 +1358,7 @@
                         <tr>
                             <td><strong>6. Full 12-Layer SHA-256 Merkle Check on Invalid Packets</strong></td>
                             <td>Computing 12 sequential SHA-256 hashes (\(\tau_{12}\to\tau_1\)) on every network packet wastes CPU cycles on noise.</td>
-                            <td><strong>8-Bit South Halo Pre-Filter (<code>Bits [63:56]</code>)</strong> indexing <code>Cycle Step k</code>, <code>Mod-30 Wheel u</code>, and <code>Structure</code>.</td>
+                            <td><strong>8-Bit South Halo Pre-Filter (<code>Bits [59:52]</code>)</strong> indexing <code>Cycle Step k</code>, <code>Mod-30 Wheel u</code>, and <code>Structure</code>.</td>
                             <td>Acts as an <strong>\(O(1)\) single-byte L1 cache filter</strong> that immediately rejects <strong>\(255/256 \approx 99.61\%\)</strong> of mismatched packets before hashing.</td>
                         </tr>
                         <tr>
@@ -1447,7 +1447,7 @@
 
                 <!-- Sub-panel D: 8-Bit South Halo Pre-Filter vs 12-Layer SHA-256 -->
                 <div id="byp-panel-halo" class="byp-panel" style="display:none">
-                    <p style="font-size:0.88rem;color:#cbd5e1;margin-top:4px"><strong>Benchmark B4 (8-Bit South Halo `Bits [63:56]` Pre-Filter vs. 12-Layer SHA-256 Merkle Cascade):</strong> Before running 12 sequential SHA-256 hashes (\(\tau_{12}\to\tau_1\), \(\sim 3{,}600\text{ CPU cycles}\)), the receiver checks the 1-byte South Halo register (`Cycle Step k`, `Mod-30 Wheel u`, `Structure Selector`) in \(1\text{ CPU cycle}\). It immediately rejects \(\frac{255}{256} = 99.609375\%\) of phase-mismatched or corrupted traffic!</p>
+                    <p style="font-size:0.88rem;color:#cbd5e1;margin-top:4px"><strong>Benchmark B4 (8-Bit South Halo `Bits [59:52]` Pre-Filter vs. 12-Layer SHA-256 Merkle Cascade):</strong> Before running 12 sequential SHA-256 hashes (\(\tau_{12}\to\tau_1\), \(\sim 3{,}600\text{ CPU cycles}\)), the receiver checks the 1-byte South Halo register (`Cycle Step k`, `Mod-30 Wheel u`, `Structure Selector`) in \(1\text{ CPU cycle}\). It immediately rejects \(\frac{255}{256} = 99.609375\%\) of phase-mismatched or corrupted traffic!</p>
                     <div class="lab-row">
                         <label style="font-size:0.8rem;font-family:var(--mono);color:var(--amber)">Mismatched / Noise Packet Ratio on Network: <b id="lbl-hl-noise">95% Noise (5% Valid Packets)</b></label>
                         <input type="range" id="sl-hl-noise" min="0" max="99" step="1" value="95">
@@ -3634,7 +3634,7 @@ function computeStageNodeTQF(stgIdx, k, tensionDeg = 180, torsionDeg = 150) {
         ctx.fillText(isLocked ? "64-BIT TILE: RESONANT (H = 1)" : "64-BIT TILE: FORM 3 SYNC REQUIRED", rx + 8, 245);
         ctx.font = "9px 'Fira Code', monospace";
         ctx.fillStyle = "#e2e8f0";
-        ctx.fillText(`Ctrl [43:40] = ${isLocked ? "0001 (Form 1 2Q)" : "0011 (Form 3 Offset)"}`, rx + 8, 262);
+        ctx.fillText(`Form [63:60] = ${isLocked ? "0001 (Form 1 2Q)" : "0011 (Form 3 Offset)"}`, rx + 8, 262);
         ctx.fillText(`Total Phase Twist = ${totalTwistDeg.toFixed(1)}°`, rx + 8, 278);
 
         // Update the 5 Subsystem Cards below the canvas
@@ -5201,7 +5201,7 @@ function computeStageNodeTQF(stgIdx, k, tensionDeg = 180, torsionDeg = 150) {
         ctx.fillStyle = "#34d399";
         ctx.fillRect(padL, b2Y, filtWidth, bH);
         ctx.fillStyle = "#34d399";
-        ctx.fillText(`8-Bit South Halo [63:56] O(1) Mask + SHA-256: ${(filteredCycles / 1e6).toFixed(2)}M Cycles (${speedup.toFixed(1)}× Speedup!)`, padL + filtWidth + 12, b2Y + 23);
+        ctx.fillText(`8-Bit South Halo [59:52] O(1) Mask + SHA-256: ${(filteredCycles / 1e6).toFixed(2)}M Cycles (${speedup.toFixed(1)}× Speedup!)`, padL + filtWidth + 12, b2Y + 23);
     }
     slHlNoise.addEventListener("input", renderHalo);
 

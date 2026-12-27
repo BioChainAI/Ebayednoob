@@ -345,7 +345,7 @@ table.res td.alt { color: var(--fail); }
             <div class="mono-sm" id="mem-act" style="margin-top:4px"></div>
         </div>
         <div class="sec">
-            <h3>Tiles and the memory root <span class="tag t-DEFINITION" data-basis="§6.1 Table 4 fields, Form 3. Each memory cell is a 64-bit tile: step [63:61] from the outer gear at the convergence pulse, wheel sector of node 29, structure bits 0–2 for A, B, C and 3 for Y, gate low bits = address, slot = 4·(address mod 3) + structure, binary32 core. Each leaf is the tile followed by the exact value (Lemma 15 Part 3); the South Halo is a pre-filter only (Lemma 15 Part 2).">§6.1 · 15</span></h3>
+            <h3>Tiles and the memory root <span class="tag t-DEFINITION" data-basis="§6.1 Table 4 fields, Form 3. Each memory cell is a 64-bit tile: step [59:57] from the outer gear at the convergence pulse, wheel sector of node 29, structure bits 0–2 for A, B, C and 3 for Y, gate low bits = address, slot = 4·(address mod 3) + structure, binary32 core. Each leaf is the tile followed by the exact value (Lemma 15 Part 3); the South Halo is a pre-filter only (Lemma 15 Part 2).">§6.1 · 15</span></h3>
             <div class="tbl-wrap"><table class="res"><thead><tr><th>newest word</th><th>A</th><th>B</th><th>C</th><th>Y</th></tr></thead><tbody id="tile-rows"></tbody></table></div>
             <div class="mono-sm" id="root-out" style="margin-top:6px"></div>
         </div>
@@ -960,23 +960,28 @@ const concatBytes = (a, b) => { const r = new Uint8Array(a.length + b.length); r
 const wordBytes = w => Uint8Array.from({ length: 8 }, (_, i) => Number((w >> BigInt(56 - 8 * i)) & 0xffn));
 
 // ---------- 64-bit Einstein Tile, monograph §6.1 Tables 4–5 with the stream use of spec §5.3 ----------
+// Bit positions are SHDCCP-EINSTEIN-2: the monograph's fields with the Form ID moved from 43..40 to 63..60 (SHD-CCP
+// decision D1); the fields that were above it sit four bits lower, and bits 39..0 are where the monograph has them.
 const WHEEL = [1, 7, 11, 13, 17, 19, 23, 29];                 // (ℤ/30ℤ)×, Lemma 4 Part 5
 const B_PLUS = WHEEL.filter(u => u % 5 === 1 || u % 5 === 4); // quadratic residues mod 5: {1, 11, 19, 29}
-// Wheel field [60:58]: the unit u_i with u_i ≤ k < u_(i+1) on the 30-node wheel (node 0 belongs to 29) [DEFINITION]
+// Wheel field [56:54]: the unit u_i with u_i ≤ k < u_(i+1) on the 30-node wheel (node 0 belongs to 29) [DEFINITION]
 const wheelSector = k => { let u = 7; WHEEL.forEach((w, i) => { if (w <= k) u = i; }); return u; };
-// Step-multiplexed index [47:44] (Table 4): circle phase s ∈ ℤ/9 at steps 1–2, half-cube l at step 3,
+// Step-multiplexed index [43:40] (Table 4): circle phase s ∈ ℤ/9 at steps 1–2, half-cube l at step 3,
 // ghost index 0 (central cell) at step 6, otherwise one of the 12 coordinates of aff(3) (here the stream slot)
 const muxIndex = (step, k, slot) => (step <= 2 ? k % 9 : step === 3 ? k % 16 : step === 6 ? 0 : slot % 12);
 const STRUCT_NAMES = ['System I', 'System II', 'System III', 'residual R'];
 function packTile(f) {
-    return (BigInt(f.step - 1) << 61n) | (BigInt(f.wheel) << 58n) | (BigInt(f.struct) << 56n) | (BigInt(f.gate) << 48n) |
-           (BigInt(f.mux) << 44n) | (BigInt(f.form) << 40n) | (BigInt(f.slot) << 36n) | (BigInt(f.scale) << 32n) | BigInt(f.core >>> 0);
+    return (BigInt(f.step - 1) << 57n) | (BigInt(f.wheel) << 54n) | (BigInt(f.struct) << 52n) | (BigInt(f.gate) << 44n) |
+           (BigInt(f.mux) << 40n) | (BigInt(f.form) << 60n) | (BigInt(f.slot) << 36n) | (BigInt(f.scale) << 32n) | BigInt(f.core >>> 0);
 }
 function decodeTile(w) {
     const g = (hi, lo) => Number((w >> BigInt(lo)) & ((1n << BigInt(hi - lo + 1)) - 1n));
-    return { step: g(63, 61) + 1, wheel: g(60, 58), struct: g(57, 56), halo: g(63, 56), gate: g(55, 48), comp: g(55, 54), slice: g(53, 48),
-             mux: g(47, 44), form: g(43, 40), slot: g(39, 36), scale: g(35, 32), core: g(31, 0) };
+    return { step: g(59, 57) + 1, wheel: g(56, 54), struct: g(53, 52), halo: g(59, 52), gate: g(51, 44), comp: g(51, 50), slice: g(49, 44),
+             mux: g(43, 40), form: g(63, 60), slot: g(39, 36), scale: g(35, 32), core: g(31, 0) };
 }
+// The same tile in the monograph's own layout (SHDCCP-EINSTEIN-1, carrier kind EINSTEIN1_TILES), and back. Lossless.
+const tileToV1 = w => (((w >> 40n) & 0xfffffn) << 44n) | ((w >> 60n) << 40n) | (w & 0xffffffffffn);
+const tileFromV1 = w => (((w >> 40n) & 0xfn) << 60n) | ((w >> 44n) << 40n) | (w & 0xffffffffffn);
 const hexWord = w => '0x' + w.toString(16).toUpperCase().padStart(16, '0');
 // Twelve streams per update: stream slot 4·class + structure, structure 0–2 = Y_I..Y_III, 3 = Y_R (spec §5.3)
 function makePackets(ck, B) {
@@ -993,7 +998,7 @@ function makePackets(ck, B) {
 }
 // ---------- Frame-leg packets (spec §5.3: "12–15: the four quaternion components of a frame leg") ----------
 // Stream ID for leg ℓ = (structure bits ℓ, slot 12–15), the same pattern as the data streams (structure s, slot 4c + s)
-// [DEFINITION]. Form 3: one binary32 component per packet, component also in gate bits 55–54. Form 1: the whole leg in one packet.
+// [DEFINITION]. Form 3: one binary32 component per packet, component also in gate bits 51–50. Form 1: the whole leg in one packet.
 const LEG_NAMES = ['H1 ICRS → Galactic', 'H2 Galactic → Sgr A*', 'H3 Sgr A* → pulsar', 'H4 pulsar → observer'];
 const GATE_HOLONOMY = 0b11;   // geometric gate (Forms 0–2): locus 0, C9 offset 0, harmonic flag 11 = holonomy H
 // Form 1 (Table 5): 2Q gcd-reduced and sign-normalized (first non-zero coordinate positive). Core word [DEFINITION of byte order]:
@@ -1128,7 +1133,7 @@ function updateLemmaLayer(ck, B, Fr) {
     const halos = [...new Set(packets.map(p => decodeTile(p.word).halo))].map(h => '0x' + h.toString(16).toUpperCase().padStart(2, '0'));
     $('#mk-out').innerHTML = `root τ₁ <span title="${toHex(tau[1])}">${toHex(tau[1]).slice(0, 24)}…</span><br>
         τ<sub>${all.length}</sub> = H(G<sub>${all.length}</sub>) <span title="${toHex(tau[all.length])}">${toHex(tau[all.length]).slice(0, 16)}…</span> · ${all.length} leaves (tile ‖ exact value)${frames.length ? `: 12 data + ${frames.length} frame` : ''}<br>
-        South Halo [63:56] this update: ${halos.join(', ')} · <span style="color:var(--muted)">2⁵⁶/2⁸ = 2⁴⁸ payloads per value: pre-filter only</span>`;
+        South Halo [59:52] this update: ${halos.join(', ')} · <span style="color:var(--muted)">2⁵⁶/2⁸ = 2⁴⁸ payloads per value: pre-filter only</span>`;
     renderQuad(B);
     const key = [ck.epoch, state.noise, state.signal, state.error ? state.error.leg : -1, Fr.openStatus, state.sight, state.framePk, state.lemmaFrames].join('|');
     if (key !== lastLemmaKey) { lastLemmaKey = key; renderLemmaRows(B, Fr, all, tau); }
@@ -1161,7 +1166,7 @@ function renderFrameTable(frames) {
     });
     const lossy = frames.filter(p => !p.exact).length;
     $('#fk-note').innerHTML = mode === 'off' ? '' : mode === 'f3'
-        ? `16 packets: leg ℓ in structure bits, component in slot 12–15 and gate bits 55–54. ${16 - lossy}/16 components fit binary32 exactly; the rest are marked ≈, and every exact component is in its Merkle leaf.`
+        ? `16 packets: leg ℓ in structure bits, component in slot 12–15 and gate bits 51–50. ${16 - lossy}/16 components fit binary32 exactly; the rest are marked ≈, and every exact component is in its Merkle leaf.`
         : `4 packets, one per leg. Form 1 holds a quaternion exactly only when 2Q fits 7-bit/8-bit bytes; these legs need ${Math.min(...frames.map(p => p.h.bitsNeeded))}–${Math.max(...frames.map(p => p.h.bitsNeeded))} bits (Lemma 13), so the loss flag is set and the direction is rounded. The exact legs are in the Merkle leaves.`;
 }
 function renderDecode() {
@@ -1231,12 +1236,12 @@ function renderLemmaRows(B, Fr, packets, tau) {
         ['4', 'Tier frames Rot<sub>x</sub>(π/2) (even n), Rot<sub>y</sub>(π/2) (odd n); U<sub>even</sub> is the 120° turn about (−1, 1, 1) (Part 2)', 'U<sub>even</sub> = Rot<sub>y</sub>Rot<sub>x</sub><sup>−1</sup> equals the lemma\'s integer matrix, U³ = I, axis fixed', ok(S.l4p2)],
         ['4', 'Panel A draws the pure Lemma 4 frames when "Lemma 4 frames" is on (no engine offsets)', state.lemmaFrames ? (framesDrawn === null ? 'Scene not loaded' : `Each drawn step q<sub>n+1</sub>q<sub>n</sub><sup>−1</sup> is 120° about ±(−1, 1, 1)/√3 to ${framesDrawn.toExponential(1)} (floating point)`) : 'Off: Panel A shows the engine v10 frames', state.lemmaFrames ? (framesDrawn === null ? DEFN : ok(framesDrawn < 1e-9)) : '<span class="st st-na">off</span>'],
         ['4', 'Hurwitz spinor h = (1 − i + j + k)/2 (Part 4)', 'N(h) = 1, h³ = −1, h⁶ = +1 in exact quaternions', ok(S.l4p4)],
-        ['4', '30-node wheel and its 8 units, split by (·/5) into B₊ = {1, 11, 19, 29} (Part 5); tile field [60:58]', 'φ(30) = 8 units, B₊ = quadratic residues mod 5', ok(S.l4p5)],
+        ['4', '30-node wheel and its 8 units, split by (·/5) into B₊ = {1, 11, 19, 29} (Part 5); tile field [56:54]', 'φ(30) = 8 units, B₊ = quadratic residues mod 5', ok(S.l4p5)],
         ['5', 'Lower Manifold: voxel cube, core, harmonic bundle, Hurwitz box', 'The page has no voxel cube or quaternion core.', NA],
         ['6', 'Five-moment channel M, I, J, S, C<sub>p</sub>', 'Systems exchange no fluid profiles here.', NA],
         ['7', 'Central tier T₂: r₂ = 8, W₂ = 12 are the mean and median (Part 2)', 'Exact sums over TIERS_SPEC', ok(S.l7p2)],
         ['7', 'Implied fourth as a parity element (Part 3(d)), additive form: Y<sub>R</sub> = Y − Y<sub>I</sub> − Y<sub>II</sub> − Y<sub>III</sub> (Proposition G1)', 'Identity and recovery of Y<sub>II</sub> in all three classes, BigInt', ok(parity)],
-        ['8', '8-step cycle θ<sub>k</sub> = kπ/4; gcd-reduced spinors (1 + i)<sup>k</sup>; tile field [63:61] = k − 1', `|sin θ<sub>k</sub>| = 1 only at k = ${S.windows.join(' and ')}; q₂ = i, q₆ = −i, (1 + i)⁸ = 16`, ok(S.l8)],
+        ['8', '8-step cycle θ<sub>k</sub> = kπ/4; gcd-reduced spinors (1 + i)<sup>k</sup>; tile field [59:57] = k − 1', `|sin θ<sub>k</sub>| = 1 only at k = ${S.windows.join(' and ')}; q₂ = i, q₆ = −i, (1 + i)⁸ = 16`, ok(S.l8)],
         ['8 · 7.5', 'Handshake windows: onload at k = 2, offload at k = 6, third phase otherwise (spec §4.7 after Proposition 7.14)', 'Scheduling convention shown in the cycle strip', DEFN],
         ['9', 'Cayley map C<sub>rat</sub>(u) = (1 − |u|², 2u)/(1 + |u|²) builds every frame leg (Part 3)', 'N(H<sub>j</sub>) = 1 exactly for the four legs', ok(legsUnit)],
         ['9', 'Prime-triplet CRT (Parts 1–2) and ECDLP obstructions (Part 4)', 'Form 2 is not used; no discrete-log claim is made.', NA],
@@ -1249,7 +1254,7 @@ function renderLemmaRows(B, Fr, packets, tau) {
         ['13', 'Denominator growth in S³ ∩ ℚ⁴ (Part 1); short fixed chains instead of renormalization (Part 3)', `Leg denominators ${legBits.join(', ')} bits; product ${prodBits} bits ≤ ${legBits.reduce((a, b) => a + b, 0)}`, ok(prodBits <= legBits.reduce((a, b) => a + b, 0))],
         ['14', 'Fokker–Planck sieve and circularity boundary', 'No prime sampling is done here.', NA],
         ['15', `Recursive Merkle chain τ<sub>d</sub> = H(G<sub>d</sub> ‖ τ<sub>d+1</sub>) over all ${packets.length} streams of each update (Part 3; spec B5)`, `Root ${toHex(tau[1]).slice(0, 12)}…; use "Tamper" to see a change caught`, ok(tau[1].length === 32)],
-        ['15', 'South Halo [63:56] is a cache pre-filter, not an integrity check (Part 2)', 'Halo depends only on step, wheel and structure; tampering leaves it unchanged', DEFN],
+        ['15', 'South Halo [59:52] is a cache pre-filter, not an integrity check (Part 2)', 'Halo depends only on step, wheel and structure; tampering leaves it unchanged', DEFN],
         ['§6.1', 'Einstein Tile fixed fields (Table 4) and Form 3 (Table 5)', `${packets.length}/${packets.length} packets decode and re-encode bit for bit; ${exactCount}/12 data values fit binary32 exactly (the rest are marked ≈ and kept exactly in the leaf)`, ok(roundTrip)],
         ['§6.1 · 13', 'Frame-leg packets: Form 1 (Hurwitz) is exact only while its loss flag is clear; Lemma 13 says rational legs outgrow any fixed width', f1.length ? `${f1.filter(p => !p.h.loss).length}/4 legs fit the bytes exactly; loss flag set on ${f1.filter(p => p.h.loss).length}, worst direction error ${fmtErr(Math.max(...f1.map(p => p.h.err)))}; flags decode correctly` : f3.length ? `Form 3 mode: ${f3.filter(p => p.exact).length}/16 components fit binary32 exactly` : 'Frame-leg packets are off', f1.length ? ok(f1ok) : f3.length ? ok(roundTrip) : '<span class="st st-na">off</span>'],
         ['§7.4', 'Twelve-engine hierarchy: 3 groups × (3 + 1), the "triple quad" (Propositions 7.11, 7.13)', 'Erasure grid: one loss per group is rebuilt exactly', ok(parity)],

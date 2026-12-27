@@ -44,6 +44,12 @@ for (let n = 0; n < 2000; n++) {
     if (['step', 'wheel', 'struct', 'gate', 'mux', 'form', 'slot', 'scale', 'core'].every(k => d[k] === f[k])) tiles++;
 }
 check('2000 random tiles round-trip through packTile and decodeTile', tiles === 2000, `${tiles}/2000`);
+{   // SHD-CCP decision D1: the golden tile of SHDCCP-EINSTEIN-2 and the same tile in the monograph's layout
+    const g = O.packTile({ form: 1, step: 4, wheel: 2, struct: 1, gate: 0xA5, mux: 4, slot: 2, scale: 3, core: 0x04112233 });
+    const v2 = '0x169A542304112233', v1 = '0x69A5412304112233';
+    check('the Form ID leads the word (bits 63..60)', g >> 60n === 1n && O.decodeTile(0xF000000000000000n).form === 15);
+    check('the golden tile packs to SHDCCP-EINSTEIN-2 and converts to the old layout and back', O.hexWord(g) === v2 && O.hexWord(O.tileToV1(g)) === v1 && O.tileFromV1(O.tileToV1(g)) === g, `${O.hexWord(g)} = old ${O.hexWord(O.tileToV1(g))}`);
+}
 check('wheel sectors follow the units of (Z/30Z)x', O.WHEEL.join() === '1,7,11,13,17,19,23,29' && O.wheelSector(0) === 7 && O.wheelSector(7) === 1 && O.wheelSector(29) === 7);
 
 console.log('\n4. Form 1: Hurwitz quaternions in one 32-bit core');

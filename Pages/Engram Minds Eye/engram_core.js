@@ -177,12 +177,13 @@ class Word {
                 mux: O.muxIndex(this.step, this.node, slot), form: FORM, slot, scale: 0, core: Number(half) });
         });
     }
-    leaf(j) {
-        const [t0, t1] = this.tiles(j);
+    leaf(j, wire = w => w) {
+        const [t0, t1] = this.tiles(j).map(wire);
         return O.concatBytes(O.concatBytes(O.wordBytes(t0), O.wordBytes(t1)), O.utf8(hex64(this.cells[j])));
     }
     chain() { return O.merkleChain([0, 1, 2, 3].map(j => this.leaf(j))).map(t => (t ? O.toHex(t) : '')); }
     root() { return this.chain()[1]; }
+    rootV1() { return O.toHex(O.merkleChain([0, 1, 2, 3].map(j => this.leaf(j, O.tileToV1)))[1]); }   // the root as written before the Form ID move
     parityOk() { const c = this.cells; return (c[0] ^ c[1] ^ c[2] ^ c[3]) === 0n; }
     locate() {                                 // Lemma 15: the deepest layer that differs is the altered leaf
         const now = this.chain();
@@ -202,6 +203,9 @@ class Word {
         return ['refused', j];
     }
 }
+// The tile layout the memory words' leaves are hashed in. A v2 file that names none was written before SHD-CCP decision D1
+// moved the Form ID to bits 63..60, and is checked in the layout it was written in.
+const TILE_LAYOUT = 'SHDCCP-EINSTEIN-2', TILE_LAYOUT_V1 = 'SHDCCP-EINSTEIN-1';
 function memoryLink(F, addr, root, prev) {     // the SHA-256 memory word chained at a zero point, 16 hex digits
     return O.toHex(O.sha256(O.utf8(`ENGRAM-MEM/1|${F}|${addr}|${root}|${prev}`))).slice(0, 16);
 }
@@ -620,7 +624,7 @@ function exportV1Crystal(packets, sections, { manifold = MANIFOLD_DEFAULT, gener
 function exportV2(live, { generatedAt = new Date().toISOString(), manifold = MANIFOLD_DEFAULT } = {}) {
     const P = live.chain.packets, regs = live.registers(), L2 = s => s.map(String);
     const data = {
-        format: 'engram_mind_eye', version: 2, key: 'engram/1', generated_at: generatedAt,
+        format: 'engram_mind_eye', version: 2, key: 'engram/1', tile_layout: TILE_LAYOUT, generated_at: generatedAt,
         note: 'Engram Mind\'s Eye (Ebayednoob). Quaternions and fractions are decimal strings; 64-bit words are 16 hex digits; an address is 28 letters, each 0-5 for 1+2i, 1-2i, 1+2j, 1-2j, 1+2k, 1-2k.',
         manifold: { n: manifold.n, k: manifold.k, t: manifold.t, anchor: anchorOf(manifold) },
         turns: live.turns.map(t => ({ source: t.source, text: t.text === undefined ? null : t.text, tokens: t.tokens, grids: t.grids, labels: t.labels })),
@@ -1009,8 +1013,14 @@ function importV2(o) {
     const turns = (o.turns || []).map(t => (t.grids ? { source: t.source, grids: t.grids, labels: t.labels } : typeof t.text === 'string' ? { source: t.source, text: t.text } : { source: t.source, tokens: t.tokens }));
     const live = liveOf(turns), checks = [];
     checks.push(compareChain(live, (o.packets || []).map(q => p => (q.header !== p.header ? 'header' : q.footer !== p.footer ? 'footer' : q.seed64 !== hex64(p.seed64) ? 'body' : q.address !== live.addresses[p.index].join('') ? 'address' : '')), 'every packet and address rebuilt'));
-    const W = o.words || [];
-    checks.push(check(W.length === live.words.length && W.every((w, i) => w.root === live.words[i].root && w.link === live.words[i].link), 'every memory word\'s Merkle root and link rebuilt', `${W.length} words${W.some(w => w.intact === false) ? `; ${W.filter(w => w.intact === false).length} were damaged when exported` : ''}`));
+    const W = o.words || [], layout = o.tile_layout || TILE_LAYOUT_V1;
+    let prev = '';
+    const mine = layout === TILE_LAYOUT ? live.words : layout !== TILE_LAYOUT_V1 ? [] : live.words.map(w => {
+        const root = w.word.rootV1();
+        prev = memoryLink(w.F, w.addr, root, prev);
+        return { root, link: prev };
+    });
+    checks.push(check(W.length === mine.length && W.every((w, i) => w.root === mine[i].root && w.link === mine[i].link), 'every memory word\'s Merkle root and link rebuilt', `${W.length} words${layout === TILE_LAYOUT ? '' : `, in the tile layout ${layout}`}${W.some(w => w.intact === false) ? `; ${W.filter(w => w.intact === false).length} were damaged when exported` : ''}`));
     checks.push(check(o.chain && live.chainQ.map(String).join() === o.chain.quaternion.join(), 'the chain quaternion rebuilt', o.chain ? o.chain.norm : ''));
     return { kind: 'engram_mind_eye_v2', label: 'an Engram Mind\'s Eye v2 export', checks, verified: checks.every(x => x.ok !== false), turns, manifold: o.manifold };
 }

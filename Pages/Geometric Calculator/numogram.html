@@ -226,7 +226,7 @@
                 <summary>64-bit engram (processEngram)</summary>
                 <div class="ctl-row"><span>Seed text</span><input id="e-seed" type="text" value="0.3" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 6px;font:0.85rem var(--mono)"><span></span></div>
                 <div class="mono" id="e-out" style="font-size:0.8rem;line-height:1.7"></div>
-                <p class="note">Same two FNV-style 32-bit hashes as the file, with the file's default Form 1 written into [43:40]. The wheel unit decoded from [60:58] always has its digital root in the Time-Circuit (mapping 4).</p>
+                <p class="note">Same two FNV-style 32-bit hashes as the file, with the file's default Form 1 written into [63:60]. The wheel unit decoded from [56:54] always has its digital root in the Time-Circuit (mapping 4).</p>
             </details>
         </section>
 
@@ -296,7 +296,7 @@
             <li><strong>Inferred 4th vertex.</strong> <code>pInferred = pNode + qScale&middot;((pUpper &minus; pNode) + (pLower &minus; pNode))</code> with <code>qScale = 0.65 + 0.45&middot;&radic;A_R/(&Sigma;Q + 1e-6 + 1)</code>. It equals the parallelogram closure only when qScale = 1, so it is not an exact closure (Panel A shows both points and their distance).</li>
             <li><strong>Tier frequencies.</strong> <code>freq = 6W</code> (96, 84, 72, 60, 48 Hz) appears in <code>TIERS_SPEC</code> but not in the papers.</li>
             <li><strong>Upper/lower phase offset.</strong> The 0.22 is applied to &theta; inside the winding term: <code>&phi;_up = W_up&middot;(&theta; + 0.22)&middot;c2 + c3 + 2&pi;/3</code>, <code>&phi;_low = W_low&middot;(&theta; &minus; 0.22)&middot;c2 + c3 + 4&pi;/3</code>. The effective poloidal shift is &plusmn;0.22&middot;W rad (about &plusmn;2.2 rad on T3), not 0.22 rad.</li>
-            <li><strong>Small code details.</strong> <code>A_R</code> is clamped with <code>Math.max(0, &hellip;)</code>; <code>PHI</code> is defined but no function uses it; the inspector labels [60:56] "mod-30 wheel and structure selector" but only [60:58] is decoded (the wheel index).</li>
+            <li><strong>Small code details.</strong> <code>A_R</code> is clamped with <code>Math.max(0, &hellip;)</code>; <code>PHI</code> is defined but no function uses it; the inspector labels [56:52] "mod-30 wheel and structure selector" but only [56:54] is decoded (the wheel index).</li>
         </ul>
         <h2 style="margin-top:16px">Where this page departs from the file, and why</h2>
         <ol class="dep" id="dep-list">
@@ -554,7 +554,8 @@ function processEngram(str) {
         seedState[i] = (h1 >>> (31 - i)) & 1;
         seedState[i + 32] = (h2 >>> (31 - i)) & 1;
     }
-    setBitsValue(43, 40, 1); // the file's default Form selection
+    seedState.unshift(...seedState.splice(20, 4)); // the Form field first (SHD-CCP decision D1), as in the engine
+    setBitsValue(63, 60, 1); // the file's default Form selection
 }
 
 // =====================================================================
@@ -1237,13 +1238,13 @@ function renderLiveChecks(d) {
 function updateEngram() {
     processEngram(document.getElementById('e-seed').value || '0.3');
     const hex = v => v.toString(16).toUpperCase().padStart(8, '0');
-    const step = getBitsValue(63, 61) + 1, u = WHEEL_30_UNITS[getBitsValue(60, 58)], sc = getBitsValue(35, 32), F = FIBONACCI[sc % FIBONACCI.length];
+    const step = getBitsValue(59, 57) + 1, u = WHEEL_30_UNITS[getBitsValue(56, 54)], sc = getBitsValue(35, 32), F = FIBONACCI[sc % FIBONACCI.length];
     const ratio = sc + 1 < FIBONACCI.length ? (FIBONACCI[sc + 1] / F).toFixed(6) : '—';
     document.getElementById('e-out').innerHTML =
         `tile 0x${hex(getBitsValue(63, 32))}${hex(getBitsValue(31, 0))}<br>` +
-        `<span data-link="map:10">[63:61] cycle step k = ${step}${step === 2 || step === 6 ? ' (handshake)' : ''}</span><br>` +
-        `<span data-link="zone:${drNum(u)}">[60:58] wheel u = ${u} → digital root ${drNum(u)} (zone ${drNum(u)}, Time-Circuit)</span><br>` +
-        `[55:53] locus T${getBitsValue(55, 53) % 5} &middot; [43:40] Form F${getBitsValue(43, 40)}<br>` +
+        `<span data-link="map:10">[59:57] cycle step k = ${step}${step === 2 || step === 6 ? ' (handshake)' : ''}</span><br>` +
+        `<span data-link="zone:${drNum(u)}">[56:54] wheel u = ${u} → digital root ${drNum(u)} (zone ${drNum(u)}, Time-Circuit)</span><br>` +
+        `[51:49] locus T${getBitsValue(51, 49) % 5} &middot; [63:60] Form F${getBitsValue(63, 60)}<br>` +
         `<span data-link="map:8">[35:32] Fibonacci F${sc} = ${F} (digital root ${drNum(F)}); F${sc + 1}/F${sc} = ${ratio} vs PHI = ${PHI.toFixed(6)}</span>`;
 }
 function wireControls() {

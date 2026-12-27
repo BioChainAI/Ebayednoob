@@ -148,6 +148,8 @@
         }
         .bit-cell:hover { transform: scale(1.12); z-index: 10; outline: 1px solid #fff; }
         .bit-cell-selected { outline: 2px solid #ffffff !important; z-index: 12; }
+        .color-form { background-color: #f43f5e; color: #fff; font-weight: 700; box-shadow: 0 0 6px #f43f5e; }
+        .bg-form-off { background-color: rgba(244, 63, 94, 0.14); color: rgba(253, 164, 175, 0.8); border: 1px solid rgba(244, 63, 94, 0.3); }
         .color-halo { background-color: #f59e0b; color: #000; font-weight: 700; box-shadow: 0 0 6px #f59e0b; }
         .bg-halo-off { background-color: rgba(245, 158, 11, 0.14); color: rgba(251, 191, 36, 0.7); border: 1px solid rgba(245, 158, 11, 0.3); }
         .color-gate { background-color: #a855f7; color: #fff; font-weight: 700; box-shadow: 0 0 6px #a855f7; }
@@ -415,17 +417,20 @@
                     <div class="flex gap-3 items-start">
                         <div id="bitGrid" class="einstein-grid w-44 h-44 shrink-0 bg-slate-900 p-1.5 rounded border border-slate-700"></div>
                         <div class="flex-1 space-y-1.5 font-mono-code text-[9px]">
+                            <div class="p-1.5 rounded border" style="background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.35)">
+                                <div class="flex justify-between font-bold" style="color:#fda4af"><span>Form ID [63:60]</span><span><span id="valForm">0x0</span> <span id="decFormId">F1</span></span></div>
+                            </div>
                             <div class="p-1.5 rounded bg-amber-950/30 border border-amber-500/30">
-                                <div class="flex justify-between text-amber-300 font-bold"><span>I. Halo [63:56]</span><span id="valHalo">0x00</span></div>
+                                <div class="flex justify-between text-amber-300 font-bold"><span>I. Halo [59:52]</span><span id="valHalo">0x00</span></div>
                                 <div class="text-slate-300 mt-0.5">Step <span id="decStepK">1</span> | Wheel <span id="decWheelU">1</span></div>
                             </div>
                             <div class="p-1.5 rounded bg-purple-950/30 border border-purple-500/30">
-                                <div class="flex justify-between text-purple-300 font-bold"><span>II. Gate [55:48]</span><span id="valGate">0x00</span></div>
+                                <div class="flex justify-between text-purple-300 font-bold"><span>II. Gate [51:44]</span><span id="valGate">0x00</span></div>
                                 <div class="text-slate-300 mt-0.5"><span id="decLocus">T0</span> | <span id="decSector">S0 (+1)</span></div>
                             </div>
                             <div class="p-1.5 rounded bg-emerald-950/30 border border-emerald-500/30">
-                                <div class="flex justify-between text-emerald-300 font-bold"><span>III. Ctrl [47:32]</span><span id="valCtrl">0x0000</span></div>
-                                <div class="text-slate-300 mt-0.5">Form <span id="decFormId">F1</span> | <span id="decScale">F8=21</span></div>
+                                <div class="flex justify-between text-emerald-300 font-bold"><span>III. Ctrl [43:32]</span><span id="valCtrl">0x000</span></div>
+                                <div class="text-slate-300 mt-0.5">Mux <span id="decMux">0</span> | <span id="decScale">F8=21</span></div>
                             </div>
                             <div class="p-1.5 rounded bg-cyan-950/30 border border-cyan-500/30">
                                 <div class="flex justify-between text-cyan-300 font-bold"><span>IV. Core [31:00]</span><span id="valState">0x00000000</span></div>
@@ -440,8 +445,8 @@
                             <span id="insp-bit-badge">BIT 63 (R0, C0)</span>
                             <span id="insp-bit-val" class="text-cyan-300">State: 0</span>
                         </div>
-                        <div id="insp-field-name" class="text-white font-semibold mb-0.5">Cycle Step k [63:61]</div>
-                        <div id="insp-desc" class="text-slate-400 leading-relaxed">Selects the 8-step &pi;-cycle phase &theta; = (k+1)&pi;/4 and Gaussian spinor Q = (1+i)<sup>k+1</sup>.</div>
+                        <div id="insp-field-name" class="text-white font-semibold mb-0.5">Form ID [63:60]</div>
+                        <div id="insp-desc" class="text-slate-400 leading-relaxed">Names the grammar (0..15) the rest of the word follows. Every SHD-CCP word keeps it here (decision D1).</div>
                     </div>
                 </div>
             </div>
@@ -2604,8 +2609,9 @@
                 const cell = document.createElement('div');
                 cell.id = `bit-${i}`;
                 cell.innerText = bitIdx;
-                if (bitIdx >= 56) cell.className = 'bit-cell bg-halo-off';
-                else if (bitIdx >= 48) cell.className = 'bit-cell bg-gate-off';
+                if (bitIdx >= 60) cell.className = 'bit-cell bg-form-off';
+                else if (bitIdx >= 52) cell.className = 'bit-cell bg-halo-off';
+                else if (bitIdx >= 44) cell.className = 'bit-cell bg-gate-off';
                 else if (bitIdx >= 32) cell.className = 'bit-cell bg-ctrl-off';
                 else cell.className = 'bit-cell bg-core-off';
 
@@ -2649,18 +2655,21 @@
 
             let name = "Core Payload Word [31:0]";
             let desc = "Encodes Hurwitz spinor coordinates (2w,2x,2y,2z) and Prime-Triplet CRT residues mod (881,883,887).";
-            if (bitIdx >= 61) {
-                name = "Cycle Step k [63:61] (South Halo)";
+            if (bitIdx >= 60) {
+                name = "Form ID [63:60]";
+                desc = "Names the grammar (0..15) the rest of the word follows. Every SHD-CCP word keeps it here (decision D1).";
+            } else if (bitIdx >= 57) {
+                name = "Cycle Step k [59:57] (South Halo)";
                 desc = "Selects 8-step π-cycle phase θ = (k+1)π/4 and Handshake Windows k=2 (+i) or k=6 (-i).";
-            } else if (bitIdx >= 56) {
-                name = "Mod-30 Wheel & Structure Selector [60:56]";
+            } else if (bitIdx >= 52) {
+                name = "Mod-30 Wheel & Structure Selector [56:52]";
                 desc = "Indexes prime-admissible residue classes {1,7,11,13,17,19,23,29} mod 30 and Four-Structure sandwich.";
-            } else if (bitIdx >= 48) {
-                name = "Geometric Gate Byte [55:48]";
+            } else if (bitIdx >= 44) {
+                name = "Geometric Gate Byte [51:44]";
                 desc = "Selects Toroidal Stator Tier T0..T4, Sense-Reversal chirality σ_r, and Klein 4/3 C0 harmonic gate.";
             } else if (bitIdx >= 32) {
-                name = "Multiplex, Form ID & Fibonacci Scale [47:32]";
-                desc = "Switches grammar Form ID (0..15) and Steinhaus-Sós Golden Circle subdivision N = F_m.";
+                name = "Step Multiplex, Stream Slot & Fibonacci Scale [43:32]";
+                desc = "Step-multiplexed index (43..40), stream slot (39..36) and Steinhaus-Sós Golden Circle subdivision N = F_m (35..32).";
             }
             document.getElementById('insp-field-name').innerText = name;
             document.getElementById('insp-desc').innerText = desc;
@@ -2669,7 +2678,7 @@
         function applyFormIdOverride() {
             const v = document.getElementById('selectFormId')?.value;
             if (v && v !== 'auto') {
-                setBitsValue(43, 40, parseInt(v, 10));
+                setBitsValue(63, 60, parseInt(v, 10));
                 updateGridVisuals(true);
             }
         }
@@ -2687,9 +2696,11 @@
                 seedState[i] = (h1 >>> (31 - i)) & 1;
                 seedState[i + 32] = (h2 >>> (31 - i)) & 1;
             }
+            // SHD-CCP decision D1: the Form field, which the hash leaves at 43-40, moves to the front of the word.
+            seedState.unshift(...seedState.splice(20, 4));
             const selForm = document.getElementById('selectFormId')?.value;
             if (selForm && selForm !== 'auto') {
-                setBitsValue(43, 40, parseInt(selForm, 10));
+                setBitsValue(63, 60, parseInt(selForm, 10));
             }
             updateGridVisuals(true);
         }
@@ -2700,38 +2711,42 @@
                 const bitIdx = 63 - i;
                 const cell = document.getElementById(`bit-${i}`);
                 if (!cell) continue;
-                cell.classList.remove('color-halo', 'color-gate', 'color-ctrl', 'color-core');
+                cell.classList.remove('color-form', 'color-halo', 'color-gate', 'color-ctrl', 'color-core');
                 if (seedState[i] === 1) {
-                    if (bitIdx >= 56) cell.classList.add('color-halo');
-                    else if (bitIdx >= 48) cell.classList.add('color-gate');
+                    if (bitIdx >= 60) cell.classList.add('color-form');
+                    else if (bitIdx >= 52) cell.classList.add('color-halo');
+                    else if (bitIdx >= 44) cell.classList.add('color-gate');
                     else if (bitIdx >= 32) cell.classList.add('color-ctrl');
                     else cell.classList.add('color-core');
                 }
             }
-            const halo = getBitsValue(63, 56);
-            const gate = getBitsValue(55, 48);
-            const ctrl = getBitsValue(47, 32);
+            const formId = getBitsValue(63, 60);
+            const halo = getBitsValue(59, 52);
+            const gate = getBitsValue(51, 44);
+            const ctrl = getBitsValue(43, 32);
             const core = getBitsValue(31, 0);
 
+            document.getElementById('valForm').innerText = "0x" + formId.toString(16).toUpperCase();
             document.getElementById('valHalo').innerText = "0x" + halo.toString(16).padStart(2, '0').toUpperCase();
             document.getElementById('valGate').innerText = "0x" + gate.toString(16).padStart(2, '0').toUpperCase();
-            document.getElementById('valCtrl').innerText = "0x" + ctrl.toString(16).padStart(4, '0').toUpperCase();
+            document.getElementById('valCtrl').innerText = "0x" + ctrl.toString(16).padStart(3, '0').toUpperCase();
             document.getElementById('valState').innerText = "0x" + core.toString(16).padStart(8, '0').toUpperCase();
 
             const hexHigh = getBitsValue(63, 32).toString(16).padStart(8, '0').toUpperCase();
             const hexLow = core.toString(16).padStart(8, '0').toUpperCase();
             document.getElementById('hexOutput').innerText = `0x${hexHigh}${hexLow}`;
 
-            document.getElementById('decStepK').innerText = (getBitsValue(63, 61) + 1);
-            document.getElementById('decWheelU').innerText = WHEEL_30_UNITS[getBitsValue(60, 58)];
-            document.getElementById('decLocus').innerText = `T${getBitsValue(55, 53) % 5}`;
-            document.getElementById('decFormId').innerText = `F${getBitsValue(43, 40)}`;
+            document.getElementById('decStepK').innerText = (getBitsValue(59, 57) + 1);
+            document.getElementById('decWheelU').innerText = WHEEL_30_UNITS[getBitsValue(56, 54)];
+            document.getElementById('decLocus').innerText = `T${getBitsValue(51, 49) % 5}`;
+            document.getElementById('decFormId').innerText = `F${formId}`;
+            document.getElementById('decMux').innerText = getBitsValue(43, 40);
             const sc = getBitsValue(35, 32);
             document.getElementById('decScale').innerText = `F${sc}=${FIBONACCI[sc % FIBONACCI.length]}`;
             document.getElementById('crtOutput').innerText = `CRT: ${(core % 690017701)}`;
 
-            document.getElementById('bits-w').innerText = "0x" + ((halo << 8) | gate).toString(16).padStart(4, '0').toUpperCase();
-            document.getElementById('bits-z').innerText = "0x" + ctrl.toString(16).padStart(4, '0').toUpperCase();
+            document.getElementById('bits-w').innerText = "0x" + getBitsValue(63, 48).toString(16).padStart(4, '0').toUpperCase();
+            document.getElementById('bits-z').innerText = "0x" + getBitsValue(47, 32).toString(16).padStart(4, '0').toUpperCase();
             document.getElementById('bits-y').innerText = "0x" + ((core >>> 16) & 0xFFFF).toString(16).padStart(4, '0').toUpperCase();
             document.getElementById('bits-x').innerText = "0x" + (core & 0xFFFF).toString(16).padStart(4, '0').toUpperCase();
         }
@@ -2808,7 +2823,7 @@
             if (slider) slider.value = 4;
             const formSel = document.getElementById('selectFormId');
             if (formSel) formSel.value = '3';
-            setBitsValue(43, 40, 3);
+            setBitsValue(63, 60, 3);
             updateGridVisuals(true);
             computeDifferentialClutch();
             const log = document.getElementById('syncKernelLog');
