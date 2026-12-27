@@ -74,9 +74,23 @@
                     <tr><td class="num">5&ndash;7</td><td>held</td><td>Reserved for three proposed scripture Kinds</td></tr>
                     <tr><td class="num">8</td><td class="mono">EINSTEIN1_TILES</td><td>Einstein tiles from before the move. Read only</td></tr>
                     <tr><td class="num">9</td><td class="mono">EINSTEIN2_TILES</td><td>Einstein tiles as every repository writes them now (chapter 3)</td></tr>
+                    <tr><td class="num">10</td><td class="mono">SEMIOTIC_WORDS</td><td>Blackwell words that carry one of the 24 styles. Proposed, not registered yet</td></tr>
                 </tbody>
             </table></div>
             <p>The verse tile&rsquo;s Kind, <code>BIBLE_VERSE_ADDRESS</code>, is used inside the Abrahamic Cube pages and has no registry number yet.</p>
+
+            <h3 id="style-words">Style words show why</h3>
+            <p><a href="../Geometric%20Semiotics/index.html">Geometric Semiotics</a> has 24 styles, each a relation such as CAUSES or PART OF. The Form ID has four bits and can name only 16 things, so it cannot hold a style, and it does not change. The style goes in the 16-bit payload of a Blackwell word:</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Bits</th><th>Field</th><th>Values</th></tr></thead>
+                <tbody>
+                    <tr><td class="num">23&ndash;19</td><td>Style</td><td>1 to 24 for D1 to D24, 0 for a plain word. 25 to 31 are refused</td></tr>
+                    <tr><td class="num">18</td><td>On</td><td>1 when the word has a style and points to the next word</td></tr>
+                    <tr><td class="num">17&ndash;8</td><td>Amount</td><td>0 to 1000, in tenths of a percent. 0 means not stated</td></tr>
+                </tbody>
+            </table></div>
+            <p>Other words already use those bits. BioChain-AI&rsquo;s codex word for the letters &ldquo;th&rdquo; has a payload that also reads as a valid &ldquo;RESULT OF, 10.4%&rdquo;. Only the Kind tells a reader which one it is, so style words are proposed as Kind 10. Every other Blackwell word keeps its payload as it is.</p>
+            <p>To try it, choose the style word in the lab above, then change <strong>Read as</strong> to the Blackwell word. The Geometric Semiotics page defines all 24 styles and gives the full rules.</p>
         </section>
 
         <section class="chapter" id="tile">
@@ -344,7 +358,7 @@ link tile = 2&middot;2&#8310;&#8304; + tier&middot;2&sup3;&#8310; + remainders(s
             <h2>How to check this page</h2>
             <p>The layouts and calculations are in one small file, <a href="kernel_layouts.js"><code>kernel_layouts.js</code></a>. Its test compares them with the words that the other repositories publish and with this site&rsquo;s own cores:</p>
             <div class="calc">node "Pages/Kernel Layout/tests/kernel-layout.cjs"</div>
-            <p>It checks SHD-CCP-core&rsquo;s golden tile in both layouts, the biochain check word, a tile that PolyShard-Agent wrote and the Orchestrator admitted, a Founder tile, an Owl codex packet, and that all 64 bits of every layout are used exactly once.</p>
+            <p>It checks SHD-CCP-core&rsquo;s golden tile in both layouts, the biochain check word, a tile that PolyShard-Agent wrote and the Orchestrator admitted, a Founder tile, an Owl codex packet, the style word rules, and that all 64 bits of every layout are used exactly once.</p>
             <p>To see how the layouts looked before the move, read the <a href="../Hyperbolic%20Lexicon/explainers/shdccp.html#layouts">Lexicon&rsquo;s survey of eight layouts</a>.</p>
         </section>
     </main>

@@ -80,5 +80,17 @@ for (const [id, L] of Object.entries(K.LAYOUTS)) {
     check('the octree and Hurwitz rules of the default kernels', K.checkDefault('ADDRESS', { level: 2, X: 65536, Y: 0, Z: 0 }) === null && K.checkDefault('ADDRESS', { level: 2, X: 1, Y: 0, Z: 0 }) && K.checkDefault('SIGNAL', { A_w: 1, B_i: 2, C_j: 1, D_k: 1 }));
     check('Owl\'s codex packet for the quaternion (1, 0, 0, 0)', K.hex(K.codex([1, 0, 0, 0])) === '03C0000138000000', K.hex(K.codex([1, 0, 0, 0])));
 }
+{
+    const html = require('fs').readFileSync(path.join(ROOT, 'Pages', 'Geometric Semiotics', 'index.html'), 'utf8'), m = { exports: {} };
+    new Function('module', /<script id="semiotics-core">([\s\S]*?)<\/script>/.exec(html)[1])(m);
+    const S = m.exports;
+    let rules = 0, fields = 0;
+    for (let f = 0; f < 65536; f++) if ((K.checkStyle({ style: f >> 11, on: (f >> 10) & 1, amount: f & 1023 }) === null) === (S.checkStyle(f) === null)) rules++;
+    for (let i = 0; i < 500; i++) { const w = word(), a = K.unpack('STYLED', w), b = S.read(w); if (a.style === b.id && a.on === b.flag && ['form', 'parity', 'spin', 'core', 'amount', 'freq', 'amp'].every(k => a[k] === b[k])) fields++; }
+    check('style words: the names, fields and rules of the Geometric Semiotics page', K.STYLES.slice(1).join() === S.STYLES.map(s => s.name).join() && rules === 65536 && fields === 500, `${rules} payloads`);
+    check('the style word in the lab is "rain CAUSES", 60%', K.hex(S.wordFor('rain', 2, 600)) === '9889CE71261658AA');
+    const th = K.unpack('STYLED', K.pack('BLACKWELL', { form: 2, payload16: 0x7468 }));
+    check('a codex word for "th" passes the style rules, so the Kind is needed', K.checkStyle(th) === null && K.STYLES[th.style] === 'RESULT OF' && th.amount === 104);
+}
 console.log(`\n${n - fail}/${n} checks pass`);
 process.exit(fail ? 1 : 0);

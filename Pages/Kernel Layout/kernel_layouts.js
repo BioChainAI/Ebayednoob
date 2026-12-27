@@ -7,6 +7,7 @@
 //   EINSTEIN2, EINSTEIN1   SHD-CCP-core spec/shdccp_einstein_v2.json, _v1.json
 //   default kernels        SHD-CCP SHD-CCP_Kernel_Ontology/00_Ontology_Core/five_canonical_modes.md
 //   BLACKWELL              BioChain-AI protocol/shdccp_kernel.py
+//   STYLED                 Pages/Geometric Semiotics/index.html (proposed as Kind 10, not registered in SHD-CCP)
 //   RFC01                  SHD-CCP geometric-engine-spec/rfcs/01_einstein_tile_64bit.md (0.2.0)
 //   VERSE                  Pages/Abrahamic Cube/scripture/reader/verse_reader.py
 //   CODEX                  Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py
@@ -23,6 +24,8 @@
                 ['mux', 'index', 43, 40, 'ctrl'], ['slot', 'slot', 39, 36, 'ctrl'], ['scale', 'scale', 35, 32, 'ctrl'], ['core', 'core', 31, 0, 'core']] },
         BLACKWELL: { name: 'Blackwell word', kind: 'SHDCCP2_STREAM (2), BLACKWELL_WORDS (3)', who: 'BioChain-AI kernel and biochains, Owl Academy, the Mind’s Eye bridges',
             fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['spin', 'spin', 58, 56, 'halo'], ['quat32', 'quaternion', 55, 24, 'core'], ['payload16', 'payload', 23, 8, 'ctrl'], ['freq', 'freq', 7, 3, 'gate'], ['amp', 'amp', 2, 0, 'gate']] },
+        STYLED: { name: 'Style word', kind: 'SEMIOTIC_WORDS (10, proposed)', who: 'Proposed: a Blackwell word that carries one of the 24 styles',
+            fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['spin', 'spin', 58, 56, 'halo'], ['core', 'core', 55, 24, 'core'], ['style', 'style', 23, 19, 'style'], ['on', 'on', 18, 18, 'style'], ['amount', 'amount', 17, 8, 'style'], ['freq', 'freq', 7, 3, 'gate'], ['amp', 'amp', 2, 0, 'gate']] },
         SIGNAL: { name: 'I Signal', mode: 1, form: 1, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms 0–3', signed: true,
             fields: [FORM, ['A_w', 'A', 59, 45, 'a'], ['B_i', 'B', 44, 30, 'b'], ['C_j', 'C', 29, 15, 'a'], ['D_k', 'D', 14, 0, 'b']] },
         ADDRESS: { name: 'II Address', mode: 2, form: 4, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms 4–7',
@@ -133,6 +136,16 @@
         const h = carrierHeader(kind, sequence, 8 * words.length);
         return [h, ...words, words.reduce((x, w) => x ^ w, h)];
     }
+    // Geometric Semiotics: the 24 styles by number, and the rules a style word must pass
+    const STYLES = ['', 'IS', 'CAUSES', 'BECOMES', 'REQUIRES', 'AMPLIFIES', 'DISTORTS', 'SKEWS', 'CONTAINS', 'BINDS', 'LINKS', 'IS NOT', 'OPPOSES',
+        'ANTI-IS', 'RESULT OF', 'WAS', 'ENABLES', 'DAMPENS', 'CLARIFIES', 'CORRECTS', 'PART OF', 'FREES', 'SEVERS', 'CONFIRMS', 'ALIGNS'];
+    function checkStyle({ style, on, amount }) {
+        if (style > 24) return `style ${style} is not in use`;
+        if (on !== (style ? 1 : 0)) return style ? 'a style with the flag off' : 'the flag is on without a style';
+        if (amount > 1000) return `an amount of ${amount / 10}%`;
+        if (!style && amount) return 'an amount without a style';
+        return null;
+    }
     const parityOk = w => popcount(w) % 2 === 0;       // the Blackwell word's own check, bit 59 included
     const founder = (serial, tier) => pack('EINSTEIN2', { form: 2, slot: tier, core: crtCore(serial) });   // BioChain-AI founder_links.py
     function verse(book, chapter, v, token = 0, witness = 1, scheme = 5) {
@@ -161,5 +174,5 @@
         return null;
     };
     return { LAYOUTS, M64, M32, bits, hex, popcount, pack, unpack, upgrade, downgrade, mode, PRIMES, CRT_M, residues, crtCore, crtOf, garner, f32bits, f32of, qmul, qnorm, isHurwitz, hurwitzCore, hurwitzOf,
-        TICK_NS, observe, admit, quadrance, tripleQuad, voxel, LINT, lint, carrierHeader, envelope, parityOk, founder, verse, verseOf, fp8, fp16, codex, checkDefault };
+        TICK_NS, observe, admit, quadrance, tripleQuad, voxel, LINT, lint, carrierHeader, envelope, STYLES, checkStyle, parityOk, founder, verse, verseOf, fp8, fp16, codex, checkDefault };
 });
