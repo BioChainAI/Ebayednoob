@@ -27,9 +27,9 @@
     const whole = (id, lo, hi) => { const v = Number($(id).value); if ($(id).value === '' || !Number.isInteger(v) || v < lo || v > hi) throw new Error(`Type a whole number from ${num(lo)} to ${num(hi)}.`); return v; };
 
     // ---- 1. overview and reader
-    $('overview').innerHTML = `<div class="row-l"><div></div>${RULER}</div>` + ['EINSTEIN2', 'BLACKWELL', 'SIGNAL', 'ADDRESS', 'MEANING', 'MEMORY', 'CARRIER', 'RFC01', 'VERSE', 'CODEX', 'EINSTEIN1'].map(id => row(id)).join('');
+    $('overview').innerHTML = `<div class="row-l"><div></div>${RULER}</div>` + ['EINSTEIN2', 'BLACKWELL', 'STYLED', 'SIGNAL', 'ADDRESS', 'MEANING', 'MEMORY', 'CARRIER', 'RFC01', 'VERSE', 'CODEX', 'EINSTEIN1'].map(id => row(id)).join('');
     $('rd-l').innerHTML = Object.entries(K.LAYOUTS).map(([id, L]) => `<option value="${id}">${esc(L.name)}</option>`).join('');
-    const EXAMPLES = [['An agent’s tile', '380000103F4CCCCD', 'EINSTEIN2'], ['A biochain packet', '9841D88D8B003CEA', 'BLACKWELL'], ['A verse, John 3:16', K.hex(K.verse(43, 3, 16).word), 'VERSE'],
+    const EXAMPLES = [['An agent’s tile', '380000103F4CCCCD', 'EINSTEIN2'], ['A biochain packet', '9841D88D8B003CEA', 'BLACKWELL'], ['A style word: rain CAUSES …', '9889CE71261658AA', 'STYLED'], ['A verse, John 3:16', K.hex(K.verse(43, 3, 16).word), 'VERSE'],
         ['An envelope header', 'F409000000000008', 'CARRIER'], ['A tile from before the move', '69A5412304112233', 'EINSTEIN1']];
     $('rd-ex').innerHTML = EXAMPLES.map(([n], i) => `<button class="chip" type="button" data-i="${i}">${esc(n)}</button>`).join('');
     const reader = () => guard($('rd-out'), () => {
@@ -39,7 +39,11 @@
         let s = `${show(w, L.old)}<br>${k('Form')} ${v.form} &nbsp; ${k('Kind')} ${esc(L.kind)}<br>` + L.fields.filter(([n, , , , c]) => n !== 'form' && c !== 'zero').map(([n]) => `${k(esc(n))} ${v[n]}`).join(' &nbsp; ');
         if (L.mode && K.mode(v.form) !== L.mode) s += `<br>${bad(`Form ${v.form} belongs to mode ${K.mode(v.form)}, so a careful reader would refuse this layout.`)}`;
         else if (L.form !== undefined && v.form !== L.form) s += `<br>${bad(`This kernel is Form ${L.form}; the word says ${v.form}.`)}`;
-        if (id === 'BLACKWELL') s += `<br>${k('parity')} ${K.parityOk(w) ? good('even, passes') : bad('odd, damaged or not a Blackwell word')}`;
+        if (id === 'STYLED') {
+            const why = K.checkStyle(v);
+            s += `<br>${k('style')} ${why ? bad(`refused: ${esc(why)}`) : v.style ? good(`D${v.style} ${esc(K.STYLES[v.style])}${v.amount ? `, ${v.amount / 10}%` : ''}`) : good('none, a plain word')}`;
+        }
+        if (id === 'BLACKWELL' || id === 'STYLED') s += `<br>${k('parity')} ${K.parityOk(w) ? good('even, passes') : bad('odd, damaged or not a Blackwell word')}`;
         if (id === 'VERSE' && v.form === 5) { const x = K.verseOf(w); s += `<br>${k('address')} book ${x.book}, chapter ${x.chapter}, verse ${x.verse}`; }
         $('rd-out').innerHTML = s;
     });
