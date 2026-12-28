@@ -17,7 +17,11 @@ is kept as the survey found it. The moved positions are:
 | 7 | Orbital `packTile` (SHDCCP-EINSTEIN-2, kind `EINSTEIN2_TILES`) | Form 63..60, step 59..57, wheel 56..54, struct 53..52, gate 51..44, mux 43..40; slot, scale and core unchanged |
 | 8 | Owl `text_to_codex` | Form 63..60, FP16 scaler 59..44, freq 43..39, spin 38..36; amp, parity and W X Y Z unchanged |
 
-Each now reads the check word as Form 9. Layout 5 (the explainer's Z-slabs mode) has not moved and still reads 13.
+Each now reads the check word as Form 9.
+
+**Update, 2026-12-28.** Layouts 5 and 6 have moved too. SHD-CCP's explainer dropped its Z-slabs mode and shows the twelve
+default kernel layouts instead. Geometric Calculator V2 now writes the Einstein tile: Form 63..60, Halo 59..52, Gate 51..44,
+Ctrl 43..32, Core 31..0. All eight layouts now read the check word as Form 9.
 
 ## The problem
 

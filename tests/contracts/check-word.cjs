@@ -10,7 +10,7 @@
 //   - each layout's reading of it: the bit ranges of the census table, read here, and, where this repository has the
 //     reader (layout 3: biochain_v1.js unpackPacket and lattice_seed_v1.js unpackWord; layout 7: orbital_core.js
 //     decodeTile), the reader's own fields too
-// Since SHD-CCP decision D1 (Form ID at 63..60 everywhere), layouts 1, 7 and 8 have moved their Form there. The census rows
+// Since SHD-CCP decision D1 (Form ID at 63..60 everywhere), layouts 1, 5, 6, 7 and 8 have moved their Form there. The census rows
 // stay as surveyed; MOVED below pins where each Form is now, and orbital_core.js's tileFromV1 carries an old tile across.
 // The other repositories' readers (RFC 01's bindings, the Ontology, genesis.js, the explainer, Calculator V2, Owl's
 // text_to_codex.py) are not run here: their rows pin the census's bit ranges, not their code. Exits 1 on any difference.
@@ -68,9 +68,9 @@ line(t.form === 8 && t.gate === 65 && t.mux === 13 && t.slot === 8, 'layout 7 as
 line(O.tileToV1(O.tileFromV1(W)) === W, 'layout 7: tileToV1 undoes tileFromV1');
 
 // ---- after decision D1's move
-const MOVED = { 1: [63, 60], 7: [63, 60], 8: [63, 60] };
-const now = LAYOUTS.filter(l => l[3]).map(l => [l[0], bits(...(MOVED[l[0]] || l[3]))]);
-line(now.every(([row, form]) => form === (row === 5 ? 13 : 9)), 'after D1: Form 9 in layouts 1, 2, 3, 4, 7 and 8; layout 5 has not moved (13)', now.map(x => x.join(':')).join(' '));
+const MOVED = { 1: [63, 60], 5: [63, 60], 6: [63, 60], 7: [63, 60], 8: [63, 60] };
+const now = LAYOUTS.map(l => [l[0], bits(...(MOVED[l[0]] || l[3]))]);
+line(now.every(([, form]) => form === 9), 'after D1: Form 9 in all eight layouts', now.map(x => x.join(':')).join(' '));
 line(O.decodeTile(W).form === 9, 'layout 7 today: orbital_core.js decodeTile reads the Form at 63..60', `form ${O.decodeTile(W).form}`);
 
 console.log(`\n${failed ? `${failed} FAIL` : 'the check word reads as the census states, and as decision D1 leaves it'}`);
