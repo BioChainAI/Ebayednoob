@@ -46,6 +46,7 @@ const SITE = [
     ['contracts', 'the kernel layout page\'s calculations', ['node', 'Pages/Kernel Layout/tests/kernel-layout.cjs']],
     ['contracts', 'the geometric semiotics page\'s calculations', ['node', 'Pages/Geometric Semiotics/tests/semiotics.cjs']],
     ['contracts', 'the calculator\'s tiers and orbital_core.js', ['node', 'tests/contracts/tiers-spec.cjs']],
+    ['contracts', 'the twelve default layouts against SHD-CCP\'s list', ['node', 'tests/contracts/default-layouts.cjs'], { tags: ['siblings'] }],
     ['contracts', 'three strict verifiers: L8, compat and L10 records', ['node', 'tests/contracts/strict-verifiers.cjs'], { tags: ['siblings', 'slow'] }],
     ['contracts', 'BioChain-AI\'s copies of Owl\'s code (notes)', ['node', 'tests/contracts/owl-copies.cjs'], { tags: ['siblings'] }],
     ['pins', 'ATTEST/1 and the grower against the checkouts', [...PY, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--rootdir', L + 'reference',

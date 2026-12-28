@@ -14,7 +14,7 @@ bits read differently under each layout, and the bits cannot say which layout wr
 | Kind | Layout | Used by |
 | --- | --- | --- |
 | `BIBLE_VERSE_ADDRESS` | Form 0x5 at 60-63; 59-56 reserved; gate 48-55 (locus, sigma, language, flags); 47-44 reserved; scheme 40-43; witness 36-39; scale 32-35 = 0; core: X mod 881, 883, 887 at 20-29, 10-19, 0-9 | The scripture explorer, the Canon Atlas |
-| `EINSTEIN1_TILES` | Cycle step 61-63, wheel unit 58-60, locus 53-55, Form 40-43, Fibonacci scale 32-35, CRT core = low 32 bits mod 690,017,701 | The Geometric Harmonics Calculator's engram, before 2026-12-27 |
+| `EINSTEIN1_TILES` | Cycle step 61-63, wheel unit 58-60, locus 53-55, Form 40-43, Fibonacci scale 32-35, CRT core = low 32 bits mod 690,017,701 | The legacy layout, for reference only: the Geometric Harmonics Calculator's engram, before 2026-12-27 |
 | `EINSTEIN2_TILES` | Form 60-63, cycle step 57-59, wheel unit 54-56, locus 49-51, Fibonacci scale 32-35, the same CRT core | The Geometric Harmonics Calculator's engram, now |
 
 ## Validation

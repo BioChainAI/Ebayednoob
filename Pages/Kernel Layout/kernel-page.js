@@ -20,17 +20,18 @@
         }).join('') + '</div>';
     }
     const RULER = '<div class="ruler">' + [63, 55, 47, 39, 31, 23, 15, 7].map(b => `<span style="grid-column:span 8">${b}</span>`).join('') + '</div>';
-    const row = (id, o) => `<div class="row-l${K.LAYOUTS[id].old ? ' old' : ''}"><div class="nm">${esc(K.LAYOUTS[id].name)}<small>${esc(o && o.note || K.LAYOUTS[id].who)}</small></div>${strip(id, o)}</div>`;
+    const row = (id, o) => `<div class="row-l${K.LAYOUTS[id].old ? ' old' : ''}"><div class="nm">${K.LAYOUTS[id].n}. ${esc(K.LAYOUTS[id].name)}<small>${esc(o && o.note || K.LAYOUTS[id].who)}</small></div>${strip(id, o)}</div>`;
     // run an update and show a readable message in `out` if the input is not usable
     const guard = (out, f) => { try { f(); } catch (e) { out.innerHTML = bad(esc(e.message)); } };
     const on = (ids, f) => { ids.forEach(id => { $(id).addEventListener('input', f); $(id).addEventListener('change', f); }); f(); };
     const whole = (id, lo, hi) => { const v = Number($(id).value); if ($(id).value === '' || !Number.isInteger(v) || v < lo || v > hi) throw new Error(`Type a whole number from ${num(lo)} to ${num(hi)}.`); return v; };
 
     // ---- 1. overview and reader
-    $('overview').innerHTML = `<div class="row-l"><div></div>${RULER}</div>` + ['EINSTEIN2', 'BLACKWELL', 'STYLED', 'SIGNAL', 'ADDRESS', 'MEANING', 'MEMORY', 'CARRIER', 'RFC01', 'VERSE', 'CODEX', 'EINSTEIN1'].map(id => row(id)).join('');
-    $('rd-l').innerHTML = Object.entries(K.LAYOUTS).map(([id, L]) => `<option value="${id}">${esc(L.name)}</option>`).join('');
-    const EXAMPLES = [['An agent’s tile', '380000103F4CCCCD', 'EINSTEIN2'], ['A biochain packet', '9841D88D8B003CEA', 'BLACKWELL'], ['A style word: rain CAUSES …', '9889CE71261658AA', 'STYLED'], ['A verse, John 3:16', K.hex(K.verse(43, 3, 16).word), 'VERSE'],
-        ['An envelope header', 'F409000000000008', 'CARRIER'], ['A tile from before the move', '69A5412304112233', 'EINSTEIN1']];
+    $('overview').innerHTML = `<div class="row-l"><div></div>${RULER}</div>` + Object.keys(K.LAYOUTS).filter(id => !K.LAYOUTS[id].old).map(id => row(id)).join('') +
+        `<div class="legacy-t">Legacy layout, for reference only</div>${row('EINSTEIN1')}`;
+    $('rd-l').innerHTML = Object.entries(K.LAYOUTS).map(([id, L]) => `<option value="${id}">${L.n}. ${esc(L.name)}</option>`).join('');
+    const EXAMPLES = [['An agent’s tile', '380000103F4CCCCD', 'EINSTEIN2'], ['A biochain packet', '9841D88D8B003CEA', 'BLACKWELL'], ['A style word: rain CAUSES …', '9889CE71261658AA', 'STYLED'], ['A style link: word 0 CAUSES word 1', K.hex(K.styleLink({ from: 0, to: 1, style: 2, amount: 600 })), 'LINK'], ['A verse, John 3:16', K.hex(K.verse(43, 3, 16).word), 'VERSE'],
+        ['An envelope header', 'F409000000000008', 'CARRIER'], ['A legacy tile', '69A5412304112233', 'EINSTEIN1']];
     $('rd-ex').innerHTML = EXAMPLES.map(([n], i) => `<button class="chip" type="button" data-i="${i}">${esc(n)}</button>`).join('');
     const reader = () => guard($('rd-out'), () => {
         $('rd-strip').innerHTML = '';
@@ -39,11 +40,13 @@
         let s = `${show(w, L.old)}<br>${k('Form')} ${v.form} &nbsp; ${k('Kind')} ${esc(L.kind)}<br>` + L.fields.filter(([n, , , , c]) => n !== 'form' && c !== 'zero').map(([n]) => `${k(esc(n))} ${v[n]}`).join(' &nbsp; ');
         if (L.mode && K.mode(v.form) !== L.mode) s += `<br>${bad(`Form ${v.form} belongs to mode ${K.mode(v.form)}, so a careful reader would refuse this layout.`)}`;
         else if (L.form !== undefined && v.form !== L.form) s += `<br>${bad(`This kernel is Form ${L.form}; the word says ${v.form}.`)}`;
-        if (id === 'STYLED') {
-            const why = K.checkStyle(v);
+        if (id === 'STYLED' && v.form === 15) s += `<br>${bad('In Kind 10, Form 15 is a style link, so a careful reader would not use this layout.')}`;
+        else if (id === 'STYLED' || id === 'LINK') {
+            const why = v.form === 15 || id === 'STYLED' ? K.checkSemiotic(w) : 'a link is Form 15';
             s += `<br>${k('style')} ${why ? bad(`refused: ${esc(why)}`) : v.style ? good(`D${v.style} ${esc(K.STYLES[v.style])}${v.amount ? `, ${v.amount / 10}%` : ''}`) : good('none, a plain word')}`;
         }
-        if (id === 'BLACKWELL' || id === 'STYLED') s += `<br>${k('parity')} ${K.parityOk(w) ? good('even, passes') : bad('odd, damaged or not a Blackwell word')}`;
+        if (id === 'LINK' && v.form === 15) s += `<br>${k('relates')} word ${v.from} to word ${v.to} ${v.back ? `in the segment ${v.back} before this one` : 'in this segment'}`;
+        if (id === 'BLACKWELL' || id === 'STYLED' || id === 'LINK') s += `<br>${k('parity')} ${K.parityOk(w) ? good('even, passes') : bad('odd, so the word is damaged or uses another layout')}`;
         if (id === 'VERSE' && v.form === 5) { const x = K.verseOf(w); s += `<br>${k('address')} book ${x.book}, chapter ${x.chapter}, verse ${x.verse}`; }
         $('rd-out').innerHTML = s;
     });
@@ -59,11 +62,11 @@
         $('cv-strips').innerHTML = row('EINSTEIN1', { word: old, big: true, note: 'before' }) + row('EINSTEIN2', { word: w, big: true, note: 'now' });
         const a = K.unpack('EINSTEIN1', old), b = K.unpack('EINSTEIN2', w), same = Object.keys(b).every(f => a[f] === b[f]);
         $('cv-out').innerHTML = `${show(old, true)} &nbsp;=&nbsp; ${show(w)}<br>${same ? good('all nine fields are equal') : bad('fields differ')} &nbsp; ${k('step')} ${b.step + 1} of 8 &nbsp; ${k('wheel')} ${WHEEL[b.wheel]} &nbsp; ${k('Form')} ${b.form}` +
-            `<br>${k('the old tile misread as a new one')} Form ${K.unpack('EINSTEIN2', old).form}, with no error`;
+            `<br>${k('the legacy tile misread as layout 1')} Form ${K.unpack('EINSTEIN2', old).form}, with no error`;
     });
     $('cv-old').addEventListener('input', () => convert('old')); $('cv-new').addEventListener('input', () => convert('new')); convert('old');
 
-    // ---- 4. default kernels
+    // ---- 4. mode kernels
     const DEF = { SIGNAL: { A_w: 1, B_i: -1, C_j: 1, D_k: 1 }, ADDRESS: { level: 3, Z: 98304, Y: 32768, X: 229376 }, MEANING: { ecc: 0, Q3: 7, Q2: 1024, Q1: 312 },
         MEMORY: Object.fromEntries(Array.from({ length: 12 }, (_, i) => ['face' + (12 - i), 12 - i])), CARRIER: { frame: 1, kind: 9, sequence: 0, payload: 8 } };
     let cur = 'SIGNAL';
