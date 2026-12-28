@@ -18,6 +18,10 @@ const rnd = k => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return 
 const word = () => (BigInt(rnd(2 ** 32)) << 32n) | BigInt(rnd(2 ** 32));
 const throws = f => { try { f(); return false; } catch (e) { return true; } };
 
+{
+    const L = Object.values(K.LAYOUTS), live = L.filter(x => !x.old).map(x => x.n);
+    check('twelve default layouts, numbered 1 to 12, and one legacy layout, number 13', live.sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8,9,10,11,12' && L.filter(x => x.old).map(x => x.n).join() === '13');
+}
 for (const [id, L] of Object.entries(K.LAYOUTS)) {
     const seen = L.fields.flatMap(([, , hi, lo]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)).sort((a, b) => a - b);
     const form = L.fields.find(f => f[0] === 'form');
@@ -28,7 +32,7 @@ for (const [id, L] of Object.entries(K.LAYOUTS)) {
 {
     const v = { form: 1, step: 3, wheel: 2, struct: 1, gate: 0xa5, mux: 4, slot: 2, scale: 3, core: 0x04112233 };
     const w = K.pack('EINSTEIN2', v);
-    check('SHD-CCP-core\'s golden tile, in both layouts', K.hex(w) === '169A542304112233' && K.hex(K.downgrade(w)) === '69A5412304112233' && K.pack('EINSTEIN1', v) === K.downgrade(w));
+    check('SHD-CCP-core\'s golden tile, in layout 1 and the legacy layout', K.hex(w) === '169A542304112233' && K.hex(K.downgrade(w)) === '69A5412304112233' && K.pack('EINSTEIN1', v) === K.downgrade(w));
     let same = 0;
     for (let i = 0; i < 500; i++) {
         const x = word(), a = K.unpack('EINSTEIN2', x), b = O.decodeTile(x);
@@ -77,7 +81,7 @@ for (const [id, L] of Object.entries(K.LAYOUTS)) {
         K.lint([[48, 8]]) === 'fixed_header_overwrite' && K.lint([[0, 8], [4, 8]]) === 'field_overlap' && K.lint([[60, 8]]) === 'field_out_of_bounds');
     check('the mode rule', [0, 3, 4, 7, 8, 11, 12, 14, 15].map(K.mode).join() === '1,1,2,2,3,3,4,4,5');
     check('the Triple Quad: a 3-4-5 triangle and three points on a line', K.tripleQuad([0, 0, 0], [3, 0, 0], [3, 4, 0]).area16 === 576 && K.tripleQuad([0, 0, 0], [1, 1, 1], [2, 2, 2]).area16 === 0);
-    check('the octree and Hurwitz rules of the default kernels', K.checkDefault('ADDRESS', { level: 2, X: 65536, Y: 0, Z: 0 }) === null && K.checkDefault('ADDRESS', { level: 2, X: 1, Y: 0, Z: 0 }) && K.checkDefault('SIGNAL', { A_w: 1, B_i: 2, C_j: 1, D_k: 1 }));
+    check('the octree and Hurwitz rules of the mode kernels', K.checkDefault('ADDRESS', { level: 2, X: 65536, Y: 0, Z: 0 }) === null && K.checkDefault('ADDRESS', { level: 2, X: 1, Y: 0, Z: 0 }) && K.checkDefault('SIGNAL', { A_w: 1, B_i: 2, C_j: 1, D_k: 1 }));
     check('Owl\'s codex packet for the quaternion (1, 0, 0, 0)', K.hex(K.codex([1, 0, 0, 0])) === '03C0000138000000', K.hex(K.codex([1, 0, 0, 0])));
 }
 {
@@ -89,6 +93,8 @@ for (const [id, L] of Object.entries(K.LAYOUTS)) {
     for (let i = 0; i < 500; i++) { const w = word(), a = K.unpack('STYLED', w), b = S.read(w); if (a.style === b.id && a.on === b.flag && ['form', 'parity', 'spin', 'core', 'amount', 'freq', 'amp'].every(k => a[k] === b[k])) fields++; }
     check('style words: the names, fields and rules of the Geometric Semiotics page', K.STYLES.slice(1).join() === S.STYLES.map(s => s.name).join() && rules === 65536 && fields === 500, `${rules} payloads`);
     check('the style word in the lab is "rain CAUSES", 60%', K.hex(S.wordFor('rain', 2, 600)) === '9889CE71261658AA');
+    check('Kind 10: the Form tells a link from a style word, and each keeps its own rules', K.checkSemiotic(0x9889CE71261658AAn) === null && K.checkSemiotic(K.styleLink({ from: 0, to: 1, style: 2 })) === null &&
+        K.checkSemiotic(K.pack('LINK', {})) === 'a link needs a style' && K.checkSemiotic(K.pack('LINK', { reserved: 1, style: 2, on: 1 })) !== null && K.checkSemiotic(K.pack('STYLED', { form: 9, style: 25, on: 1 })) !== null);
     const th = K.unpack('STYLED', K.pack('BLACKWELL', { form: 2, payload16: 0x7468 }));
     check('a codex word for "th" passes the style rules, so the Kind is needed', K.checkStyle(th) === null && K.STYLES[th.style] === 'RESULT OF' && th.amount === 104);
 }

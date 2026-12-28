@@ -50,6 +50,25 @@ check('24 styles, numbered in order, each with a definition and an example', S.S
     check('other Kinds are refused, and so is a last word that points to nothing', !!S.open(S.seal(env.slice(1, -1), 3)).error && !!S.open(S.say([['rain', 2, 600]])).error);
 }
 {
+    const tiles = [0x380000103F4CCCCDn, 0x380000203F000000n];
+    let same = 0;
+    for (const id of ids) for (const [from, to, back] of [[0, 1, 1], [65535, 0, 0], [7, 40000, 255]]) {
+        const w = S.linkFor(from, to, id, id * 40, back), a = S.readLink(w), b = K.unpack('LINK', w);
+        if (w === K.styleLink({ from, to, style: id, amount: id * 40, back }) && K.parityOk(w) && K.checkSemiotic(w) === null && a.from === from && a.to === to && a.back === back && b.from === from && b.to === to && b.back === back && b.style === a.id && a.id === id) same++;
+    }
+    check('style links: this page and the kernel layout page write the same word', same === 72);
+    check('SHD-CCP\'s example link, word 0 CAUSES word 1, 60%, one segment back', S.hex(S.linkFor(0, 1, 2, 600)) === 'F000000001165801');
+    const link = S.linkFor(0, 1, 2, 600), env = S.seal([link], 10, 1);
+    check('a link to two Einstein tiles in the segment before is read; the tiles are not touched', !S.open(env, [tiles.length]).error && String(S.seal(tiles, 9).slice(1, -1)) === String(tiles));
+    let fixed = 0;
+    for (let b = 0; b < 64; b++) { const e = env.slice(); e[1] ^= 1n << BigInt(b); const r = S.open(e, [2]); if (!r.error && r.body[0] === link) fixed++; }
+    check('any one flipped bit in a link is repaired', fixed === 64);
+    const bad = [S.open(env), S.open(env, [1]), S.open(S.seal([link ^ (3n << 56n)]), [2]), S.open(S.seal([S.packWord({ form: 15, core: 1 })]), [2]), S.open(S.seal([S.wordFor('rain', 2), S.linkFor(0, 0, 2, 0, 0)]))];
+    check('a link to nowhere, with reserved bits, without a style, or as the target of a styled word is refused', bad.every(r => r.error), bad.map(r => r.error).join('; '));
+    const own = S.open(S.seal([S.wordFor('rain'), S.wordFor('flood'), S.linkFor(0, 1, 2, 0, 0)]));
+    check('style words and links share a segment, told apart by the Form', !own.error && own.words[2].to === 1 && own.words[0].core === S.crystal32(S.utf8('rain')));
+}
+{
     const syms = S.AMINO.map(a => a.sym), std = [...new Set(S.CODE.replace(/\*/g, ''))];
     check('24 different parallels: the 20 standard amino acids, U, O, fMet and stop', new Set(syms).size === 24 && std.length === 20 && [...std, 'U', 'O', 'fM', '■'].every(x => syms.includes(x)) && S.AMINO.every((a, i) => a.id === i + 1));
     check('every parallel says how it works, why it matches and where it breaks', S.AMINO.every(a => a.how && a.match && a.differs && ['strong', 'fair', 'loose'].includes(a.fit)));

@@ -190,9 +190,9 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
             <h2>The kernel layout</h2>
             <div class="box answer">
                 <h4>What has to change</h4>
-                <p><strong>The Form ID stays as it is, at bits 63&ndash;60.</strong> It has four bits, so it can name 16 things and never 24. The style goes in the 16-bit payload, at bits 23&ndash;8, and the stream that holds these words needs its own Kind number so readers know to look there.</p>
+                <p><strong>The Form ID stays as it is, at bits 63&ndash;60.</strong> It has four bits, so it can name 16 things and never 24. The style goes in the 16-bit payload, at bits 23&ndash;8, and the stream that holds these words has its own Kind number, 10, so readers know to look there. Kind 10 has two layouts, the <strong>style word</strong> and the <strong>style link</strong>. They are numbers 11 and 12 of the twelve default layouts that every BioChain repository shares.</p>
             </div>
-            <p>The strips show the Blackwell word, bit 63 on the left. The word itself keeps its size, its parity bit and all its other fields.</p>
+            <p>The strips show the Blackwell word and the style word made from it, bit 63 on the left. The word itself keeps its size, its parity bit and all its other fields.</p>
             <div class="scroll"><div>
                 <div class="name">Today</div><div id="before"></div>
                 <div class="name">With a style</div><div id="after"></div>
@@ -211,30 +211,44 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
             </div>
             <p>The rules on the three fields help, but <span id="legal"></span> of all possible payloads still pass them. The stream has to say what it holds. All 16 Forms already have meanings, and SHD-CCP&rsquo;s own rule is that new data gets a <strong>Kind</strong>, a number in the stream&rsquo;s header.</p>
 
-            <h3>The five changes</h3>
+            <h3>The rules of Kind 10</h3>
             <ol>
-                <li><strong>Register a new Kind.</strong> The next free number is 10. This page calls it <code>SEMIOTIC_WORDS</code>. It is a proposal and is not in the registry yet.</li>
+                <li><strong>Declare the Kind.</strong> The stream&rsquo;s header says Kind 10, <code>SEMIOTIC_WORDS</code>. SHD-CCP&rsquo;s registry lists it.</li>
                 <li><strong>Inside that Kind, read the payload as style, flag and amount.</strong> Everywhere else the payload keeps its present meaning.</li>
                 <li><strong>Refuse anything out of range,</strong> and refuse a style with the flag off, or a flag with no style.</li>
-                <li><strong>Let order carry the direction.</strong> A styled word points to the word after it. A plain word ends the statement.</li>
+                <li><strong>Let order carry the direction.</strong> A styled word points to the style word after it. A plain word ends the statement.</li>
+                <li><strong>Let the Form pick the layout.</strong> Form 15 is a style link. Any other Form is a style word.</li>
                 <li><strong>Keep the turn out of the core.</strong> The 32-bit core holds the thing being talked about. A quarter turn needs &radic;&frac12;, which the core&rsquo;s 8-bit numbers can only round, and half of the styles are not turns at all.</li>
             </ol>
 
-            <h3>The other two layouts</h3>
-            <p>The same 16 bits also fit the other two word families if they ever need a style. Both are options and would each need a Kind of their own.</p>
+            <h3>The style link</h3>
+            <p>A style word can only point to its neighbour, and both must be Blackwell words. The second layout of Kind 10 removes that limit. A <strong>style link</strong> names two words by their position in the stream and gives the style between them. The two words can use any layout, and they do not change, so their hashes and signatures still hold.</p>
             <div class="scroll"><div>
-                <div class="name">Meaning kernel <small>style in the 16-bit context, bits 47&ndash;32</small></div><div id="mean"></div>
-                <div class="name">Einstein tile <small>a Form 15 tile between two ordinary tiles, style in bits 15&ndash;0 of the core</small></div><div id="tile"></div>
+                <div class="name">Style word <small>Form 0 to 14, default layout 11</small></div><div id="l-word"></div>
+                <div class="name">Style link <small>Form 15, default layout 12</small></div><div id="l-link"></div>
             </div></div>
-            <p>In the Einstein tile, the fixed header stays untouched, which is what Kernel-Registry&rsquo;s checker requires.</p>
+            <div class="table"><table><thead><tr><th>Bits</th><th>Field</th><th>Values</th></tr></thead><tbody>
+                <tr><td class="num">63&ndash;60</td><td><strong>Form</strong></td><td>15. In Kind 10 this is what tells a link from a style word.</td></tr>
+                <tr><td class="num">58&ndash;56</td><td><strong>Reserved</strong></td><td>0. Anything else is refused.</td></tr>
+                <tr><td class="num">55&ndash;40</td><td><strong>From</strong></td><td>Position of the first word in its segment, counted from 0.</td></tr>
+                <tr><td class="num">39&ndash;24</td><td><strong>To</strong></td><td>Position of the second word in the same segment.</td></tr>
+                <tr><td class="num">23&ndash;8</td><td><strong>Style, on, amount</strong></td><td>Exactly as in a style word. A link must have a style.</td></tr>
+                <tr><td class="num">7&ndash;0</td><td><strong>Back</strong></td><td>How many segments back the two words are. 0 is the link&rsquo;s own segment.</td></tr>
+            </tbody></table></div>
+            <p>Here two Einstein tiles from an agent travel in one segment, and a link in the next segment relates them.</p>
+            <div class="box">
+                <div class="row"><label for="k-style">Style<select id="k-style"></select></label></div>
+                <div id="link" aria-live="polite"></div>
+            </div>
+            <p>A link names positions, not contents. If the words are moved or new ones are put between them, the link must be written again.</p>
 
-            <h3>What each repository would need</h3>
+            <h3>What each repository needs</h3>
             <div class="table"><table><thead><tr><th>Repository</th><th>Change</th></tr></thead><tbody>
-                <tr><td><strong>SHD-CCP</strong></td><td>Add Kind 10 to <code>carrier_kinds.json</code> and describe it in <code>stream_interop.md</code>.</td></tr>
-                <tr><td><strong>BioChain-AI</strong></td><td>None to the packer, which already writes any 16-bit payload. Add one function to write and check the style field.</td></tr>
+                <tr><td><strong>SHD-CCP</strong></td><td>Holds the rules: Kind 10 in <code>carrier_kinds.json</code>, both layouts in <code>default_layouts.md</code>, and a reader in <code>layouts.py</code>.</td></tr>
+                <tr><td><strong>BioChain-AI</strong></td><td>None to the packer, which already writes any 16-bit payload. It needs one function to write and check the style field when it starts to produce styles.</td></tr>
                 <tr><td><strong>Owl-Academy</strong></td><td>None until it wants to write styled words. Its text packets stay in Kind 2.</td></tr>
                 <tr><td><strong>Ebayednoob</strong></td><td>This page holds a working writer and reader to copy from.</td></tr>
-                <tr><td><strong>The other eight</strong></td><td>None. They use Einstein tiles or no words at all, and should skip a Kind they do not know.</td></tr>
+                <tr><td><strong>The other eight</strong></td><td>None. They use Einstein tiles or no words at all, and should skip a Kind they do not know. A style link can relate their tiles without a change on their side.</td></tr>
             </tbody></table></div>
         </section>
 
@@ -304,7 +318,7 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
             <div class="panel" role="tabpanel" id="p-stop" aria-labelledby="t-stop" tabindex="0" hidden>
                 <p>The comparison is a way to explain and remember the styles. It is not evidence that they are correct.</p>
                 <ul>
-                    <li><strong>Proteins fold. Streams do not.</strong> Much of what a protein does comes from units far apart in the chain meeting in space. A styled word only affects the next word.</li>
+                    <li><strong>Proteins fold. Streams do not.</strong> Much of what a protein does comes from units far apart in the chain meeting in space. A styled word only affects the next word. A style link can reach further, but someone has to write it. It does not form by itself.</li>
                     <li><strong>An amino acid has many jobs.</strong> Glycine quiets nerves, makes chains flexible and fills tight corners. Each card uses one job. A style has one meaning.</li>
                     <li><strong>Partners are not reactions.</strong> Every turn or skew can be undone exactly. Turning phenylalanine into tyrosine cannot.</li>
                     <li><strong>Mirror forms are something else.</strong> Life builds proteins almost entirely from left-handed amino acids. The mirror forms are written with a D, as in D-alanine, which has nothing to do with style D1. A style&rsquo;s partner is its reverse move, not its mirror image.</li>
@@ -334,6 +348,7 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
                 <li><a href="https://biochainai.github.io/Ebayednoob/Geometric%20Computation/Geometric%20Semiotics/Geometric%20Semiotic%20Logic%20Operands.html">Geometric Semiotic Logic Operands</a>, the original paper with the 24 styles</li>
                 <li><a href="https://biochainai.github.io/Ebayednoob/Pages/Kernel%20Layout/">The Kernel Layout</a>, every word family across the repositories</li>
                 <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/stream_interop.md">SHD-CCP stream interop</a>, the Kinds and the envelope</li>
+                <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md">SHD-CCP default layouts</a>, the twelve layouts and the full rules of Kind 10</li>
                 <li><a href="https://github.com/BioChainAI/BioChain-AI/blob/main/protocol/shdccp_kernel.py">BioChain-AI kernel</a>, the Blackwell word</li>
                 <li><a href="https://arxiv.org/abs/hep-ph/9808385">Beneke and others, 1998</a>, the B<sub>s</sub> calculation with diagrams D1 to D12</li>
             </ul>
@@ -458,12 +473,30 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
     }
     const crystalPacket = bytes => { const sum = bytes.reduce((s, x) => s + x, 0) & 255; return packWord({ form: 9, core: crystal32(bytes), payload: bytes.length, freq: sum >> 3, amp: sum & 7 }); };
 
-    // ---- the stream: SHD-CCP stream_interop.md. Kind 10 is proposed on this page and is not registered yet.
+    // ---- the stream: SHD-CCP stream_interop.md. Kind 10 is SEMIOTIC_WORDS, 00_Ontology_Core/default_layouts.md.
     const KIND = 10;
-    const header = (n, kind = KIND) => (0xFn << 60n) | (1n << 58n) | (BigInt(kind) << 48n) | BigInt(8 * n);
-    const seal = (words, kind = KIND) => { const h = header(words.length, kind); return [h, ...words, words.reduce((x, w) => x ^ w, h)]; };
+    const header = (n, kind = KIND, seq = 0) => (0xFn << 60n) | (1n << 58n) | (BigInt(kind) << 48n) | (BigInt(seq) << 32n) | BigInt(8 * n);
+    const seal = (words, kind = KIND, seq = 0) => { const h = header(words.length, kind, seq); return [h, ...words, words.reduce((x, w) => x ^ w, h)]; };
     const say = (words) => seal(words.map(([t, id, amount]) => wordFor(t, id, amount)));
-    function open(env) {
+    // the style link: Form 15, two word positions in the place of the core, and how many segments back they are
+    const LINK_FIELDS = [['form', 63, 60], ['parity', 59, 59], ['reserved', 58, 56], ['from', 55, 40], ['to', 39, 24], ['id', 23, 19], ['flag', 18, 18], ['amount', 17, 8], ['back', 7, 0]];
+    const isLink = w => w >> 60n === 15n;
+    const readLink = w => Object.fromEntries(LINK_FIELDS.map(([n, hi, lo]) => [n, get(w, hi, lo)]));
+    function linkFor(from, to, id, amount = 0, back = 1) {
+        if (![from, to].every(x => Number.isInteger(x) && x >= 0 && x < 65536)) throw new RangeError('a position is 0 to 65,535');
+        if (!Number.isInteger(back) || back < 0 || back > 255) throw new RangeError('a link reaches 0 to 255 segments back');
+        if (!id) throw new RangeError('a link needs a style');
+        return packWord({ form: 15, core: from * 65536 + to, payload: encStyle(id, amount), freq: back >> 3, amp: back & 7 });
+    }
+    // sizes: the word counts of the segments before this one, nearest first
+    function checkLink(w, own, sizes = []) {
+        const f = readLink(w), n = f.back ? sizes[f.back - 1] : own;
+        if (f.reserved) return 'bits 58 to 56 of a link must be 0';
+        if (!f.id) return 'a link needs a style';
+        if (n === undefined) return `there is no segment ${f.back} back`;
+        return f.from < n && f.to < n ? null : `the link points past the end of its segment, which has ${n} word${n === 1 ? '' : 's'}`;
+    }
+    function open(env, sizes = []) {
         const h = env[0], kind = get(h, 57, 48), body = env.slice(1, -1);
         if (h >> 60n !== 0xFn) return { error: 'the first word is not a Carrier' };
         if (kind !== KIND) return { error: `Kind ${kind} does not hold style words` };
@@ -478,9 +511,11 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
         for (const [i, w] of body.entries()) {
             const f = read(w), err = checkStyle(get(w, 23, 8));
             if (err) return { error: `word ${i + 1}: ${err}` };
-            if (f.id && i === body.length - 1) return { error: 'the last word points to nothing' };
+            const bad = isLink(w) && checkLink(w, body.length, sizes);
+            if (bad) return { error: `word ${i + 1}: ${bad}` };
+            if (!isLink(w) && f.id && (i === body.length - 1 || isLink(body[i + 1]))) return { error: i === body.length - 1 ? 'the last word points to nothing' : `word ${i + 1} points to a link, not to a style word` };
         }
-        return { words: body.map(read), body, fixed };
+        return { words: body.map(w => (isLink(w) ? readLink(w) : read(w))), body, fixed };
     }
 
     // ---- the genetic code (NCBI table 1), first, second and third base in the order T, C, A, G
@@ -609,7 +644,7 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
     const amino = id => AMINO[id - 1];
     const codons = a => (a.sym === '■' ? codonsOf('*') : a.sym === 'U' ? ['UGA'] : a.sym === 'O' ? ['UAG'] : codonsOf(a.sym === 'fM' ? 'M' : a.sym));
 
-    return { FAMILIES, STYLES, style, partner, reduce, qmul, norm, then, matrix, TURNS, named, sameTurn, distinctTurns, angle, encStyle, splitStyle, checkStyle, FIELDS, get, read, ones, evenOnes, hex, utf8, crystal32,
+    return { FAMILIES, STYLES, style, partner, reduce, qmul, norm, then, matrix, TURNS, named, sameTurn, distinctTurns, angle, encStyle, splitStyle, checkStyle, FIELDS, LINK_FIELDS, isLink, readLink, linkFor, checkLink, get, read, ones, evenOnes, hex, utf8, crystal32,
         packWord, wordFor, crystalPacket, KIND, header, seal, say, open, CODE, codonsOf, codonChanges, styleChanges, AMINO, amino, codons };
 });
 </script>
@@ -753,8 +788,19 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
     const STYLED = [...BW, ...FIELD(8), ...TAIL];
     $('before').innerHTML = strip([...BW, ['payload', 23, 8, C.plain], ...TAIL]);
     $('after').innerHTML = strip(STYLED);
-    $('mean').innerHTML = strip([['Form 8', 63, 60, C.form, 1], ['check', 59, 48, C.plain], ...FIELD(32), ['signified', 31, 16, C.core], ['signifier', 15, 0, C.core]]);
-    $('tile').innerHTML = strip([['Form F', 63, 60, C.form, 1], ['header, unchanged', 59, 32, C.plain], ['zero', 31, 16, C.plain], ...FIELD(0)]);
+    const LINK = [['Form', 63, 60, C.form, 1], ['P', 59, 59, C.plain], ['zero', 58, 56, C.plain], ['from', 55, 40, C.core], ['to', 39, 24, C.core], ...FIELD(8), ['back', 7, 0, C.plain]];
+    $('l-word').innerHTML = strip(STYLED);
+    $('l-link').innerHTML = strip(LINK);
+    // PolyShard-Agent's Form 3 tiles for message 1 (confidence 0.8) and message 2 (confidence 0.5), at step 4
+    const TILES = [0x380000103F4CCCCDn, 0x380000203F000000n];
+    $('k-style').innerHTML = S.STYLES.map(s => `<option value="${s.id}"${s.id === 23 ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
+    function drawLink() {
+        const id = +$('k-style').value, w = S.linkFor(0, 1, id), a = S.seal(TILES, 9, 0), b = S.seal([w], 10, 1), r = S.open(b, [2]), f = S.readLink(w), line = (x, t) => `${S.hex(x)} <span class="dim">${t}</span>`;
+        $('link').innerHTML = `<div class="scroll"><div>${strip(LINK, { Form: 'F', P: f.parity, zero: f.reserved, from: f.from, to: f.to, style: f.id, on: f.flag, amount: f.amount, back: f.back })}</div></div>
+            <div class="out">${[line(a[0], 'header, segment 0, Kind 9: Einstein tiles'), line(a[1], 'word 0: an agent is 80% sure'), line(a[2], 'word 1: the same agent is 50% sure'), line(a[3], 'check word'), line(b[0], 'header, segment 1, Kind 10'), line(b[1], 'the style link, one segment back'), line(b[2], 'check word')].join('<br>')}<br>
+            <span class="${r.error ? 'bad' : 'good'}">${r.error ? esc(r.error) : `Reads: tile 0 ${esc(S.style(r.words[0].id).name)} tile 1`}</span></div>`;
+    }
+    $('k-style').addEventListener('change', drawLink); drawLink();
     const STREAMS = [
         { label: 'A styled word: rain CAUSES …', w: S.wordFor('rain', 2, 600), kind: 10, truth: 'A style word. It belongs in a Kind 10 stream, and this reading is right.' },
         { label: 'BioChain text packet, 720 bytes', w: S.crystalPacket(Array.from({ length: 720 }, (_, i) => i & 255)), kind: 2, truth: 'The payload is a text length, 720 bytes. It is not an amount.' },
@@ -789,7 +835,7 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
             item('<strong>Turn each name into a core.</strong> The 32-bit core is a fingerprint of the text. It cannot be turned back into text, so a list of names travels with the stream.', `<div class="out">${esc(a)} = ${S.hex(BigInt(S.crystal32(S.utf8(a))), 8)}<br>${esc(b)} = ${S.hex(BigInt(S.crystal32(S.utf8(b))), 8)}</div>`),
             item(`<strong>Write the style field.</strong> Five bits for ${esc(s.name)}, one bit to say a style is on, ten bits for the amount.`, `<div class="half">${[...bits].map((x, i) => `<i style="--c:${i < 5 ? C.style : i < 6 ? C.flag : C.amount}">${x}</i>`).join('')}<em style="grid-column:span 5">style ${id}</em><em>on</em><em style="grid-column:span 10">amount ${amount}</em></div>`),
             item('<strong>Pack both words.</strong> The first carries the style and points to the next word. The second is plain, so the statement ends there. The parity bit P makes the number of ones even.', `<div class="scroll"><div>${strip(STYLED, vals(env[1]))}<div style="height:6px"></div>${strip(STYLED, vals(env[2]))}</div></div>`),
-            item('<strong>Put a header in front and a check word behind.</strong> The header says Kind 10. The last word is all the others combined with XOR.', `<div class="out">${h(env[0])} <span class="dim">header, Kind ${S.get(env[0], 57, 48)}, ${S.get(env[0], 31, 0)} bytes</span><br>${h(env[1])} <span class="dim">${esc(a)}, styled</span><br>${h(env[2])} <span class="dim">${esc(b)}, plain</span><br>${h(env[3])} <span class="dim">check word</span></div>`),
+            item('<strong>Put a header in front and a check word behind.</strong> The header says Kind 10, <code>SEMIOTIC_WORDS</code>. The last word is all the others combined with XOR.', `<div class="out">${h(env[0])} <span class="dim">header, Kind ${S.get(env[0], 57, 48)}, ${S.get(env[0], 31, 0)} bytes</span><br>${h(env[1])} <span class="dim">${esc(a)}, styled</span><br>${h(env[2])} <span class="dim">${esc(b)}, plain</span><br>${h(env[3])} <span class="dim">check word</span></div>`),
             item('<strong>Read it back.</strong> The reader checks the Kind, the length, both parities and the style rules before it trusts anything.', `<div class="out">${flip ? `<span class="bad">Arrived damaged: ${h(sent[1])}</span><br>` : ''}${got.fixed ? `<span class="good">Word ${got.fixed.word + 1}, bit ${got.fixed.bit} was flipped. Repaired.</span><br>` : ''}<span class="${r ? 'good' : 'bad'}">${esc(back)}</span></div>`),
         ].join('');
     }
@@ -831,7 +877,7 @@ ol.walk p { margin: 0 0 8px; max-width: 700px; }
 })();
 </script>
 <!-- page-chrome:start -->
-<script type="module" src="../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Kernel&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Kernel%20Layout/index.html&quot;,&quot;label&quot;:&quot;The kernel layout&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;One 64-bit word across twelve repositories, with every calculation live&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/explainers/shdccp.html&quot;,&quot;label&quot;:&quot;Eight layouts, before the move&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The survey that led to one place for the Form ID&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Geometric semiotics: the 24 styles&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Each style defined, stored in the word and compared with an amino acid&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;}]},{&quot;label&quot;:&quot;Built on it&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The engine that writes the Einstein tile&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Memory cells as Form 5 tiles&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Tree addresses for nouns and the Owl bridge&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Abrahamic%20Cube/index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Verse tiles and the reader that asks for the Kind&quot;,&quot;section&quot;:&quot;Systems&quot;}]}]"></script>
+<script type="module" src="../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Kernel&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Kernel%20Layout/index.html&quot;,&quot;label&quot;:&quot;The kernel layout&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The twelve default layouts of one 64-bit word, with every calculation live&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/explainers/shdccp.html&quot;,&quot;label&quot;:&quot;Eight layouts, before the move&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The survey that led to one place for the Form ID&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;Geometric semiotics: the 24 styles&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Each style defined, stored in the word and compared with an amino acid&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;}]},{&quot;label&quot;:&quot;Built on it&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The engine that writes the Einstein tile&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Memory cells as Form 5 tiles&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Tree addresses for nouns and the Owl bridge&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Abrahamic%20Cube/index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Verse tiles and the reader that asks for the Kind&quot;,&quot;section&quot;:&quot;Systems&quot;}]}]"></script>
 <!-- page-chrome:end -->
 </body>
 </html>

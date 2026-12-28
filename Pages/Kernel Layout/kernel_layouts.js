@@ -1,13 +1,14 @@
-// The 64-bit layouts used across the BioChain repositories, as data, with the calculations each repository does on them.
+// The twelve default 64-bit layouts of the BioChain repositories and the legacy one, as data, with the calculations each
+// repository does on them. The list is SHD-CCP's 00_Ontology_Core/default_layouts.json; n is the number there.
 //
 // Every layout is a list of fields [name, label, high bit, low bit, colour]; bit 0 is the least significant. The Form ID
-// is at bits 63..60 in all of them except EINSTEIN1, the monograph's own layout, which is kept so old tiles can be read.
+// is at bits 63..60 in all of them except EINSTEIN1, the monograph's own layout: number 13, legacy, for reference only.
 // Words are BigInt. Nothing here touches the page: tests/kernel-layout.cjs runs the same code in Node against the
 // published golden words and orbital_core.js. Sources, all at SHD-CCP decision D1 (2026-12-12) or later:
 //   EINSTEIN2, EINSTEIN1   SHD-CCP-core spec/shdccp_einstein_v2.json, _v1.json
-//   default kernels        SHD-CCP SHD-CCP_Kernel_Ontology/00_Ontology_Core/five_canonical_modes.md
+//   mode kernels           SHD-CCP SHD-CCP_Kernel_Ontology/00_Ontology_Core/five_canonical_modes.md
 //   BLACKWELL              BioChain-AI protocol/shdccp_kernel.py
-//   STYLED                 Pages/Geometric Semiotics/index.html (proposed as Kind 10, not registered in SHD-CCP)
+//   STYLED, LINK           SHD-CCP SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md (Kind 10)
 //   RFC01                  SHD-CCP geometric-engine-spec/rfcs/01_einstein_tile_64bit.md (0.2.0)
 //   VERSE                  Pages/Abrahamic Cube/scripture/reader/verse_reader.py
 //   CODEX                  Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py
@@ -19,30 +20,32 @@
     const FORM = ['form', 'Form', 63, 60, 'form'];
     const faces = Array.from({ length: 12 }, (_, i) => ['face' + (12 - i), 'F' + (12 - i), 59 - 5 * i, 55 - 5 * i, i % 2 ? 'a' : 'b']);
     const LAYOUTS = {
-        EINSTEIN2: { name: 'Einstein tile', kind: 'EINSTEIN2_TILES (9)', who: 'Eight repositories, from the calculator to the agents',
+        EINSTEIN2: { n: 1, name: 'Einstein tile', kind: 'EINSTEIN2_TILES (9)', who: 'Eight repositories, from the calculator to the agents',
             fields: [FORM, ['step', 'step', 59, 57, 'halo'], ['wheel', 'wheel', 56, 54, 'halo'], ['struct', 'st', 53, 52, 'halo'], ['gate', 'gate', 51, 44, 'gate'],
                 ['mux', 'index', 43, 40, 'ctrl'], ['slot', 'slot', 39, 36, 'ctrl'], ['scale', 'scale', 35, 32, 'ctrl'], ['core', 'core', 31, 0, 'core']] },
-        BLACKWELL: { name: 'Blackwell word', kind: 'SHDCCP2_STREAM (2), BLACKWELL_WORDS (3)', who: 'BioChain-AI kernel and biochains, Owl Academy, the Mind’s Eye bridges',
+        BLACKWELL: { n: 2, name: 'Blackwell word', kind: 'SHDCCP2_STREAM (2), BLACKWELL_WORDS (3)', who: 'BioChain-AI kernel and biochains, Owl Academy, the Mind’s Eye bridges',
             fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['spin', 'spin', 58, 56, 'halo'], ['quat32', 'quaternion', 55, 24, 'core'], ['payload16', 'payload', 23, 8, 'ctrl'], ['freq', 'freq', 7, 3, 'gate'], ['amp', 'amp', 2, 0, 'gate']] },
-        STYLED: { name: 'Style word', kind: 'SEMIOTIC_WORDS (10, proposed)', who: 'Proposed: a Blackwell word that carries one of the 24 styles',
-            fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['spin', 'spin', 58, 56, 'halo'], ['core', 'core', 55, 24, 'core'], ['style', 'style', 23, 19, 'style'], ['on', 'on', 18, 18, 'style'], ['amount', 'amount', 17, 8, 'style'], ['freq', 'freq', 7, 3, 'gate'], ['amp', 'amp', 2, 0, 'gate']] },
-        SIGNAL: { name: 'I Signal', mode: 1, form: 1, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms 0–3', signed: true,
+        SIGNAL: { n: 3, name: 'I Signal', mode: 1, form: 1, kind: 'FIVE_MODES_TILES (1)', who: 'Mode kernel, Forms 0–3', signed: true,
             fields: [FORM, ['A_w', 'A', 59, 45, 'a'], ['B_i', 'B', 44, 30, 'b'], ['C_j', 'C', 29, 15, 'a'], ['D_k', 'D', 14, 0, 'b']] },
-        ADDRESS: { name: 'II Address', mode: 2, form: 4, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms 4–7',
+        ADDRESS: { n: 4, name: 'II Address', mode: 2, form: 4, kind: 'FIVE_MODES_TILES (1)', who: 'Mode kernel, Forms 4–7',
             fields: [FORM, ['level', 'level', 59, 54, 'halo'], ['Z', 'Z', 53, 36, 'a'], ['Y', 'Y', 35, 18, 'b'], ['X', 'X', 17, 0, 'a']] },
-        MEANING: { name: 'III Meaning', mode: 3, form: 8, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms 8–B',
+        MEANING: { n: 5, name: 'III Meaning', mode: 3, form: 8, kind: 'FIVE_MODES_TILES (1)', who: 'Mode kernel, Forms 8–B',
             fields: [FORM, ['ecc', 'ECC', 59, 48, 'par'], ['Q3', 'context', 47, 32, 'a'], ['Q2', 'signified', 31, 16, 'b'], ['Q1', 'signifier', 15, 0, 'a']] },
-        MEMORY: { name: 'IV Memory', mode: 4, form: 12, kind: 'FIVE_MODES_TILES (1)', who: 'Default kernel, Forms C–E', fields: [FORM, ...faces] },
-        CARRIER: { name: 'V Carrier', mode: 5, form: 15, kind: 'the header of every envelope', who: 'Default kernel, Form F',
+        MEMORY: { n: 6, name: 'IV Memory', mode: 4, form: 12, kind: 'FIVE_MODES_TILES (1)', who: 'Mode kernel, Forms C–E', fields: [FORM, ...faces] },
+        CARRIER: { n: 7, name: 'V Carrier', mode: 5, form: 15, kind: 'the header of every envelope', who: 'Mode kernel, Form F',
             fields: [FORM, ['frame', 'fr', 59, 58, 'halo'], ['kind', 'Kind', 57, 48, 'gate'], ['sequence', 'sequence', 47, 32, 'ctrl'], ['payload', 'payload', 31, 0, 'core']] },
-        RFC01: { name: 'RFC 01 tile', kind: 'conformance vectors', who: 'SHD-CCP’s six language bindings', fields: [FORM, ['halo', 'halo', 59, 52, 'halo'], ['payload', 'payload', 51, 0, 'core']] },
-        VERSE: { name: 'Verse tile', kind: 'BIBLE_VERSE_ADDRESS', who: 'Canon Atlas, scripture explorer', form: 5,
+        RFC01: { n: 8, name: 'RFC 01 tile', kind: 'conformance vectors', who: 'SHD-CCP’s six language bindings', fields: [FORM, ['halo', 'halo', 59, 52, 'halo'], ['payload', 'payload', 51, 0, 'core']] },
+        VERSE: { n: 9, name: 'Verse tile', kind: 'BIBLE_VERSE_ADDRESS', who: 'Canon Atlas, scripture explorer', form: 5,
             fields: [FORM, ['r1', '0', 59, 56, 'zero'], ['gate', 'gate', 55, 48, 'gate'], ['r2', '0', 47, 44, 'zero'], ['scheme', 'sch', 43, 40, 'ctrl'], ['witness', 'wit', 39, 36, 'ctrl'], ['scale', '0', 35, 32, 'zero'],
                 ['r3', '', 31, 30, 'zero'], ['rx', 'mod 881', 29, 20, 'core'], ['ry', 'mod 883', 19, 10, 'core'], ['rz', 'mod 887', 9, 0, 'core']] },
-        CODEX: { name: 'Owl codex packet', kind: 'text_to_codex.py files', who: 'Owl Academy’s Ontological Codex',
+        CODEX: { n: 10, name: 'Owl codex packet', kind: 'text_to_codex.py files', who: 'Owl Academy’s Ontological Codex',
             fields: [FORM, ['scaler', 'scaler FP16', 59, 44, 'ctrl'], ['freq', 'freq', 43, 39, 'gate'], ['spin', 'spin', 38, 36, 'halo'], ['amp', 'amp', 35, 33, 'gate'], ['parity', 'P', 32, 32, 'par'],
                 ['W', 'W', 31, 24, 'core'], ['X', 'X', 23, 16, 'core'], ['Y', 'Y', 15, 8, 'core'], ['Z', 'Z', 7, 0, 'core']] },
-        EINSTEIN1: { name: 'Old Einstein tile', old: true, kind: 'EINSTEIN1_TILES (8)', who: 'The monograph, and tiles written before 27 December 2026. Read only',
+        STYLED: { n: 11, name: 'Style word', kind: 'SEMIOTIC_WORDS (10)', who: 'Kind 10: a Blackwell word that carries one of the 24 styles',
+            fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['spin', 'spin', 58, 56, 'halo'], ['core', 'core', 55, 24, 'core'], ['style', 'style', 23, 19, 'style'], ['on', 'on', 18, 18, 'style'], ['amount', 'amount', 17, 8, 'style'], ['freq', 'freq', 7, 3, 'gate'], ['amp', 'amp', 2, 0, 'gate']] },
+        LINK: { n: 12, name: 'Style link', form: 15, kind: 'SEMIOTIC_WORDS (10)', who: 'Kind 10: a style between two words of any layout',
+            fields: [FORM, ['parity', 'P', 59, 59, 'par'], ['reserved', '0', 58, 56, 'zero'], ['from', 'from', 55, 40, 'a'], ['to', 'to', 39, 24, 'b'], ['style', 'style', 23, 19, 'style'], ['on', 'on', 18, 18, 'style'], ['amount', 'amount', 17, 8, 'style'], ['back', 'back', 7, 0, 'gate']] },
+        EINSTEIN1: { n: 13, name: 'Legacy Einstein tile', old: true, kind: 'EINSTEIN1_TILES (8)', who: 'The monograph, and tiles written before 27 December 2026. For reference only, never written',
             fields: [['step', 'step', 63, 61, 'halo'], ['wheel', 'wheel', 60, 58, 'halo'], ['struct', 'st', 57, 56, 'halo'], ['gate', 'gate', 55, 48, 'gate'], ['mux', 'index', 47, 44, 'ctrl'], ['form', 'Form', 43, 40, 'form'],
                 ['slot', 'slot', 39, 36, 'ctrl'], ['scale', 'scale', 35, 32, 'ctrl'], ['core', 'core', 31, 0, 'core']] },
     };
@@ -146,6 +149,17 @@
         if (!style && amount) return 'an amount without a style';
         return null;
     }
+    // Kind 10 has two layouts and the Form tells them apart: 15 is a link, anything else is a style word
+    function checkSemiotic(w) {
+        const link = w >> 60n === 15n, v = unpack(link ? 'LINK' : 'STYLED', w), why = checkStyle(v);
+        if (why) return why;
+        if (link && v.reserved) return 'bits 58 to 56 of a link must be 0';
+        return link && !v.style ? 'a link needs a style' : null;
+    }
+    function styleLink({ from, to, style, amount = 0, back = 1 }) {
+        const w = pack('LINK', { from, to, style, on: 1, amount, back });
+        return parityOk(w) ? w : w | (1n << 59n);
+    }
     const parityOk = w => popcount(w) % 2 === 0;       // the Blackwell word's own check, bit 59 included
     const founder = (serial, tier) => pack('EINSTEIN2', { form: 2, slot: tier, core: crtCore(serial) });   // BioChain-AI founder_links.py
     function verse(book, chapter, v, token = 0, witness = 1, scheme = 5) {
@@ -174,5 +188,5 @@
         return null;
     };
     return { LAYOUTS, M64, M32, bits, hex, popcount, pack, unpack, upgrade, downgrade, mode, PRIMES, CRT_M, residues, crtCore, crtOf, garner, f32bits, f32of, qmul, qnorm, isHurwitz, hurwitzCore, hurwitzOf,
-        TICK_NS, observe, admit, quadrance, tripleQuad, voxel, LINT, lint, carrierHeader, envelope, STYLES, checkStyle, parityOk, founder, verse, verseOf, fp8, fp16, codex, checkDefault };
+        TICK_NS, observe, admit, quadrance, tripleQuad, voxel, LINT, lint, carrierHeader, envelope, STYLES, checkStyle, checkSemiotic, styleLink, parityOk, founder, verse, verseOf, fp8, fp16, codex, checkDefault };
 });

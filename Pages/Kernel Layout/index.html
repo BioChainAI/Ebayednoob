@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Kernel Layout - SHD-CCP across BioChain</title>
-    <meta name="description" content="How the 64-bit SHD-CCP word is laid out in every BioChain repository: the Form ID at bits 63 to 60, the five default kernels, the Einstein tile and the Blackwell word, with each repository's calculation live and one tile traced through all of them.">
+    <meta name="description" content="How the 64-bit SHD-CCP word is laid out in every BioChain repository: the Form ID at bits 63 to 60 and the twelve default layouts, with each repository's calculation live and one tile traced through all of them.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <header class="hero">
     <div class="eyebrow">SHD-CCP &middot; twelve repositories &middot; one word</div>
     <h1>The Kernel Layout</h1>
-    <p class="lede">The BioChain repositories share one 64-bit word. This page shows how it is laid out, what each repository calculates from it, and how one tile passes from an agent to storage. Every number in a dark box is computed on this page, and most boxes let you change the input.</p>
+    <p class="lede">The BioChain repositories share one 64-bit word. This page shows its twelve default layouts, what each repository calculates from it, and how one tile passes from an agent to storage. Every number in a dark box is computed on this page, and most boxes let you change the input.</p>
 </header>
 
 <div class="layout">
@@ -28,7 +28,7 @@
             <li><a href="#rule">1. One rule for every word</a></li>
             <li><a href="#kind">2. Why the Kind matters</a></li>
             <li><a href="#tile">3. The Einstein tile</a></li>
-            <li><a href="#five">4. The five default kernels</a></li>
+            <li><a href="#five">4. The five mode kernels</a></li>
             <li><a href="#cores">5. The calculations in the core</a></li>
             <li><a href="#trace">6. One tile, end to end</a></li>
             <li><a href="#repos">7. Repository by repository</a></li>
@@ -41,10 +41,12 @@
         <section class="chapter" id="rule">
             <div class="chapter-num">01</div>
             <h2>One rule for every word</h2>
-            <p class="chapter-intro">The first hex digit of every word is its <strong>Form ID</strong>. It sits at bits 63&ndash;60 in every layout that the repositories write today.</p>
-            <p>The strips below are drawn to scale, bit 63 on the left and bit 0 on the right. The gold column is the Form ID. Below it, each layout spends the other 60 bits in its own way.</p>
+            <p class="chapter-intro">The first hex digit of every word is its <strong>Form ID</strong>. It sits at bits 63&ndash;60 in all twelve default layouts.</p>
+            <p>The strips below are drawn to scale, bit 63 on the left and bit 0 on the right. The gold column is the Form ID. Each layout spends the other 60 bits in its own way.</p>
             <div class="scroll"><div class="in" id="overview"></div></div>
-            <p>This is <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/decisions/D1-form-id-position">decision D1</a>, made on 12 December 2026. Until 27 December some repositories still used the last strip, the layout from the Fifteen Lemmas monograph, with the Form ID in the middle at 43&ndash;40. A program that looked in the wrong place read a number that meant nothing.</p>
+            <p>This is <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/decisions/D1-form-id-position">decision D1</a>, made on 12 December 2026. The last strip is the <strong>legacy layout</strong> from the Fifteen Lemmas monograph, with the Form ID in the middle at 43&ndash;40. Some repositories wrote it until 27 December 2026. Nothing writes it now, and it is shown only so an old tile can be recognised.</p>
+            <h3 id="twelve">Why twelve are enough</h3>
+            <p>The set is closed: <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md">SHD-CCP lists the twelve</a>, and every word in the ecosystem uses one of them. New data does not get a thirteenth layout. It takes the one whose fields fit and gets a new <strong>Kind</strong>, a number that says how to read them (chapter 2). There are 1,022 Kinds to use. Data too big for one word takes several words in an envelope, and a style link can relate any two words without changing them. Adding or changing a layout needs a recorded decision.</p>
 
             <div class="lab">
                 <div class="lab-title">Lab &middot; read any word</div>
@@ -62,25 +64,25 @@
             <div class="chapter-num">02</div>
             <h2>Why the Kind matters</h2>
             <p class="chapter-intro">Sharing the position of the Form ID is only half of the job. The same Form number means different things in different layouts, so a stream also states its <strong>Kind</strong>.</p>
-            <p>Form 1 is a good example. In an Einstein tile it means &ldquo;the low 32 bits hold a Hurwitz quaternion in four bytes&rdquo;. In the default kernels it means &ldquo;the low 60 bits hold a Hurwitz quaternion in four 15-bit numbers&rdquo;. Nothing in the 64 bits says which one was meant. Try it in the lab above: change <em>Read as</em> and the same word gives different fields, and never an error.</p>
+            <p>Form 1 is a good example. In an Einstein tile it means &ldquo;the low 32 bits hold a Hurwitz quaternion in four bytes&rdquo;. In the mode kernels it means &ldquo;the low 60 bits hold a Hurwitz quaternion in four 15-bit numbers&rdquo;. Nothing in the 64 bits says which one was meant. Try it in the lab above: change <em>Read as</em> and the same word gives different fields, and never an error.</p>
             <p>The Kind is a number in the header of the stream, not in each word. SHD-CCP keeps the registry:</p>
             <div class="table-wrap"><table>
                 <thead><tr><th class="num">Kind</th><th>Name</th><th>What follows</th></tr></thead>
                 <tbody>
-                    <tr><td class="num">1</td><td class="mono">FIVE_MODES_TILES</td><td>Words in the five default kernels (chapter 4)</td></tr>
+                    <tr><td class="num">1</td><td class="mono">FIVE_MODES_TILES</td><td>Words in the five mode kernels, layouts 3 to 7 (chapter 4)</td></tr>
                     <tr><td class="num">2</td><td class="mono">SHDCCP2_STREAM</td><td>A biochain: Blackwell packets, each with its leftover bytes</td></tr>
                     <tr><td class="num">3</td><td class="mono">BLACKWELL_WORDS</td><td>Blackwell words, each with its own parity bit</td></tr>
                     <tr><td class="num">4</td><td class="mono">LEXICON2_TEXT</td><td>Lexicon text from Owl Academy</td></tr>
                     <tr><td class="num">5&ndash;7</td><td>held</td><td>Reserved for three proposed scripture Kinds</td></tr>
-                    <tr><td class="num">8</td><td class="mono">EINSTEIN1_TILES</td><td>Einstein tiles from before the move. Read only</td></tr>
-                    <tr><td class="num">9</td><td class="mono">EINSTEIN2_TILES</td><td>Einstein tiles as every repository writes them now (chapter 3)</td></tr>
-                    <tr><td class="num">10</td><td class="mono">SEMIOTIC_WORDS</td><td>Blackwell words that carry one of the 24 styles. Proposed, not registered yet</td></tr>
+                    <tr><td class="num">8</td><td class="mono">EINSTEIN1_TILES</td><td>The legacy layout. For reference only, never written</td></tr>
+                    <tr><td class="num">9</td><td class="mono">EINSTEIN2_TILES</td><td>Einstein tiles, layout 1 (chapter 3)</td></tr>
+                    <tr><td class="num">10</td><td class="mono">SEMIOTIC_WORDS</td><td>Relations in the 24 styles: layout 11, the style word, and layout 12, the style link</td></tr>
                 </tbody>
             </table></div>
-            <p>The verse tile&rsquo;s Kind, <code>BIBLE_VERSE_ADDRESS</code>, is used inside the Abrahamic Cube pages and has no registry number yet.</p>
+            <p>Three layouts have no registry number yet, so they cannot travel in an envelope: the RFC 01 tile, the verse tile and the Owl codex packet. The programs that use them name the layout themselves. The verse tile&rsquo;s name is <code>BIBLE_VERSE_ADDRESS</code>.</p>
 
-            <h3 id="style-words">Style words show why</h3>
-            <p><a href="../Geometric%20Semiotics/index.html">Geometric Semiotics</a> has 24 styles, each a relation such as CAUSES or PART OF. The Form ID has four bits and can name only 16 things, so it cannot hold a style, and it does not change. The style goes in the 16-bit payload of a Blackwell word:</p>
+            <h3 id="style-words">Kind 10: two layouts for the 24 styles</h3>
+            <p><a href="../Geometric%20Semiotics/index.html">Geometric Semiotics</a> has 24 styles, each a relation such as CAUSES or PART OF. The Form ID has four bits and can name only 16 things, so it cannot hold a style, and it does not change. The style goes in the 16-bit payload of a Blackwell word, and both Kind 10 layouts keep it in the same place:</p>
             <div class="table-wrap"><table>
                 <thead><tr><th>Bits</th><th>Field</th><th>Values</th></tr></thead>
                 <tbody>
@@ -89,14 +91,23 @@
                     <tr><td class="num">17&ndash;8</td><td>Amount</td><td>0 to 1000, in tenths of a percent. 0 means not stated</td></tr>
                 </tbody>
             </table></div>
-            <p>Other words already use those bits. BioChain-AI&rsquo;s codex word for the letters &ldquo;th&rdquo; has a payload that also reads as a valid &ldquo;RESULT OF, 10.4%&rdquo;. Only the Kind tells a reader which one it is, so style words are proposed as Kind 10. Every other Blackwell word keeps its payload as it is.</p>
-            <p>To try it, choose the style word in the lab above, then change <strong>Read as</strong> to the Blackwell word. The Geometric Semiotics page defines all 24 styles and gives the full rules.</p>
+            <p>Other words already use those bits. BioChain-AI&rsquo;s codex word for the letters &ldquo;th&rdquo; has a payload that also reads as a valid &ldquo;RESULT OF, 10.4%&rdquo;. Only the Kind tells a reader which one it is, so words with a style have their own, Kind 10. Every other Blackwell word keeps its payload as it is.</p>
+            <p>Inside Kind 10 the Form tells the two layouts apart, so one stream can hold both:</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Layout</th><th>Form</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td>11. Style word</td><td>0&ndash;14</td><td>Holds a thing and points to the word after it: &ldquo;rain CAUSES &hellip;&rdquo;. Only works between neighbouring style words</td></tr>
+                    <tr><td>12. Style link</td><td>15</td><td>Holds two positions, <em>from</em> and <em>to</em>, in one segment of the stream, up to 255 segments back. Relates words of any layout, such as two Einstein tiles, and leaves them as they are</td></tr>
+                </tbody>
+            </table></div>
+            <p>Because a link changes neither word, their hashes and signatures still hold. A link names positions, not contents, so it must be written again if the words move.</p>
+            <p>To try it, choose a style word or a style link in the lab above, then change <strong>Read as</strong>. The Geometric Semiotics page defines all 24 styles and gives the full rules.</p>
         </section>
 
         <section class="chapter" id="tile">
             <div class="chapter-num">03</div>
             <h2>The Einstein tile</h2>
-            <p class="chapter-intro">This is the working tile of the ecosystem, <code>SHDCCP-EINSTEIN-2</code>. The calculator writes it, the agents send it, and the runtime will compute on it.</p>
+            <p class="chapter-intro">Layout 1 is the working tile of the ecosystem, <code>SHDCCP-EINSTEIN-2</code>. The calculator writes it, the agents send it, and the runtime will compute on it.</p>
             <div class="scroll"><div class="in" id="tile-strip"></div></div>
             <div class="table-wrap"><table>
                 <thead><tr><th>Bits</th><th>Field</th><th>What it says</th><th>Where the mathematics is</th></tr></thead>
@@ -113,13 +124,13 @@
                 </tbody>
             </table></div>
             <p>Bits 59&ndash;52 together are the <strong>South Halo</strong>. A receiver can drop a tile from the wrong step or partner by comparing that one byte. Shifting right by 52 gives the Form and the halo in one number.</p>
-            <h3>Old tiles convert exactly</h3>
+            <h3>Legacy tiles convert exactly</h3>
             <p>Both layouts hold the same fields at the same widths. The Form moved to the front, and the five fields above its old place moved down by four bits. Bits 39&ndash;0 did not move. In hex, <strong>the sixth digit moves to the front</strong>.</p>
             <div class="lab">
                 <div class="lab-title">Lab &middot; convert a tile</div>
                 <div class="lab-row">
-                    <label for="cv-old">Old layout <input class="t w" id="cv-old" value="69A5412304112233" maxlength="18" spellcheck="false" autocomplete="off"></label>
-                    <label for="cv-new">New layout <input class="t w" id="cv-new" value="169A542304112233" maxlength="18" spellcheck="false" autocomplete="off"></label>
+                    <label for="cv-old">Legacy layout <input class="t w" id="cv-old" value="69A5412304112233" maxlength="18" spellcheck="false" autocomplete="off"></label>
+                    <label for="cv-new">Layout 1 <input class="t w" id="cv-new" value="169A542304112233" maxlength="18" spellcheck="false" autocomplete="off"></label>
                 </div>
                 <div class="scroll"><div class="in" id="cv-strips"></div></div>
                 <div class="out" id="cv-out" aria-live="polite"></div>
@@ -128,8 +139,8 @@
 
         <section class="chapter" id="five">
             <div class="chapter-num">04</div>
-            <h2>The five default kernels</h2>
-            <p class="chapter-intro">SHD-CCP sorts all words into five modes, one for each Platonic solid. Each mode has one default kernel: the layout that every reader of Kind 1 must know.</p>
+            <h2>The five mode kernels</h2>
+            <p class="chapter-intro">SHD-CCP sorts all words into five modes, one for each Platonic solid. Each mode has one default kernel, which every reader of Kind 1 must know. They are layouts 3 to 7.</p>
             <div class="calc">mode = 5              if Form = 15
 mode = floor(Form / 4) + 1   otherwise</div>
             <div class="table-wrap"><table>
@@ -142,16 +153,16 @@ mode = floor(Form / 4) + 1   otherwise</div>
                     <tr><td>V Carrier</td><td>Octahedron</td><td class="mono">F</td><td>Form 15, frame, Kind, sequence, length</td><td>The header of an envelope around another stream</td><td>&ndash;</td></tr>
                 </tbody>
             </table></div>
-            <p>The solids pair up as duals: Address with Carrier, Meaning with Memory, and Signal with itself. SHD-CCP marks the mode table as a definition and the default kernels as heuristic. Only the Meaning kernel is in the validation stage and marked computed so far.</p>
+            <p>The solids pair up as duals: Address with Carrier, Meaning with Memory, and Signal with itself. SHD-CCP marks the mode table as a definition and their kernels as heuristic. Only the Meaning kernel is in the validation stage and marked computed so far.</p>
             <div class="lab">
-                <div class="lab-title">Lab &middot; build a default kernel</div>
+                <div class="lab-title">Lab &middot; build a mode kernel</div>
                 <div class="lab-row" id="dk-tabs" role="group" aria-label="Default kernel"></div>
                 <div class="lab-row" id="dk-fields"></div>
                 <div class="scroll"><div class="in" id="dk-strip"></div></div>
                 <div class="out" id="dk-out" aria-live="polite"></div>
             </div>
-            <div class="callout note"><div class="label">Default kernels and Einstein tiles</div>
-                <p>These are two families that share the position of the Form ID. A default kernel uses all 60 remaining bits for data. An Einstein tile spends 28 of them on a fixed header and keeps 32 for the core. The Carrier is where they meet: a Mode V word is the header that announces a stream of Einstein tiles.</p></div>
+            <div class="callout note"><div class="label">Mode kernels and Einstein tiles</div>
+                <p>These are two families that share the position of the Form ID. A mode kernel uses all 60 remaining bits for data. An Einstein tile spends 28 of them on a fixed header and keeps 32 for the core. The Carrier is where they meet: a Mode V word is the header that announces a stream of Einstein tiles.</p></div>
         </section>
 
         <section class="chapter" id="cores">
@@ -213,7 +224,7 @@ n    = a + 881&middot;u&#8322; + 881&middot;883&middot;u&#8323;</div>
                     <label for="tr-s">Message number <input class="t s" id="tr-s" type="number" min="1" step="1" value="1"></label>
                     <label for="tr-p">Point <input class="t" id="tr-p" value="1, 2, 3" autocomplete="off"></label>
                 </div>
-                <div class="lab-row"><button class="chip" id="tr-bad" type="button" aria-pressed="false">Flip one bit on the way</button><button class="chip" id="tr-old" type="button" aria-pressed="false">Send the old layout</button></div>
+                <div class="lab-row"><button class="chip" id="tr-bad" type="button" aria-pressed="false">Flip one bit on the way</button><button class="chip" id="tr-old" type="button" aria-pressed="false">Send the legacy layout</button></div>
                 <div class="scroll"><div class="in" id="tr-strip"></div></div>
             </div>
             <ol class="steps">
@@ -226,7 +237,7 @@ n    = a + 881&middot;u&#8322; + 881&middot;883&middot;u&#8323;</div>
                 <li><strong>SHD-CCP wraps it for storage or exchange.</strong> A Carrier word goes in front and names Kind 9. A closing word makes the whole column XOR to zero.<div class="out" id="tr7"></div></li>
                 <li><strong>A hash chain seals it.</strong> The calculators and Geometric-Labs both hash tiles into a SHA-256 chain. Here is the chain over this tile and its eleven neighbours, slots 0 to 11.<div class="out" id="tr8"></div></li>
             </ol>
-            <p>The two switches show who catches what. A flipped bit in the core still gives a valid tile, so the tile checks pass it. The message signature, the closing word and the hash each catch it. A tile in the old layout is refused because the message names its layout.</p>
+            <p>The two switches show who catches what. A flipped bit in the core still gives a valid tile, so the tile checks pass it. The message signature, the closing word and the hash each catch it. A tile in the legacy layout is refused because the message names its layout.</p>
         </section>
 
         <section class="chapter" id="repos">
@@ -236,7 +247,7 @@ n    = a + 881&middot;u&#8322; + 881&middot;883&middot;u&#8323;</div>
 
             <div class="repo" id="r-shdccp"><h3>SHD-CCP <span class="status s-done">working</span></h3>
                 <div class="files">SHD-CCP_Kernel_Ontology/00_Ontology_Core/ &middot; geometric-engine-spec/rfcs/01 &middot; five-modes/</div>
-                <p>The rule book. It holds decision D1, the five default kernels, the Kind registry, and RFC 01 with bindings in Python, JavaScript, C, Rust, Java and Elixir. RFC 01 fixes only the Form and the halo, and leaves the other 52 bits to the Form.</p>
+                <p>The rule book. It holds decision D1, the twelve default layouts, the Kind registry, and RFC 01 with bindings in Python, JavaScript, C, Rust, Java and Elixir. RFC 01 fixes only the Form and the halo, and leaves the other 52 bits to the Form.</p>
                 <div class="calc">envelope = H, B&#8321; &hellip; B&#8345;, T     T = H &oplus; B&#8321; &oplus; &hellip; &oplus; B&#8345;</div>
                 <div class="out" id="c-shdccp"></div></div>
 
@@ -280,7 +291,7 @@ world point = R&middot;p + t     (R has only &minus;1, 0, 1 and R&middot;R&#7488
 
             <div class="repo" id="r-labs"><h3>Geometric-Labs <span class="status s-done">working</span></h3>
                 <div class="files">src/geometric_labs/tile_codec.py, hurwitz.py, garner_crt.py &middot; spec_sync/ &middot; ecosystem/</div>
-                <p>The independent check. It packs Forms 1, 2 and 3 with its own code, pins sixteen golden tiles, and tests the other repositories at fixed commits. It refuses any that still name the old layout.</p>
+                <p>The independent check. It packs Forms 1, 2 and 3 with its own code, pins sixteen golden tiles, and tests the other repositories at fixed commits. It refuses any that still name the legacy layout.</p>
                 <div class="calc">halo match: (tile &gt;&gt; 52) &amp; 255 = expected
 &tau;&#8321;&#8322; = SHA-256(G&#8321;&#8322;)     &tau;&#8342; = SHA-256(G&#8342; &#8214; &tau;&#8342;&#8330;&#8321;)     root = &tau;&#8321;</div>
                 <div class="out" id="c-labs"></div></div>
@@ -307,7 +318,7 @@ link tile = 2&middot;2&#8310;&#8304; + tier&middot;2&sup3;&#8310; + remainders(s
 
             <div class="repo" id="r-ebay"><h3>Ebayednoob <span class="status s-done">working</span></h3>
                 <div class="files">scripts/geometric-build/orbital_core.js &middot; Pages/Geometric Calculator/ &middot; Pages/Engram Minds Eye/</div>
-                <p>The source of the mathematics. One file, <code>orbital_core.js</code>, packs tiles for the four orbital calculators and the Mind&rsquo;s Eye, and this page calls that same file. The <a href="../Geometric%20Calculator/index.html">calculator</a> fingerprints any text into a tile. The Mind&rsquo;s Eye stores each memory cell as two Form 5 tiles, and it still opens and verifies files saved in the old layout.</p>
+                <p>The source of the mathematics. One file, <code>orbital_core.js</code>, packs tiles for the four orbital calculators and the Mind&rsquo;s Eye, and this page calls that same file. The <a href="../Geometric%20Calculator/index.html">calculator</a> fingerprints any text into a tile. The Mind&rsquo;s Eye stores each memory cell as two Form 5 tiles, and it still opens and verifies files saved in the legacy layout.</p>
                 <div class="calc">root = SHA-256 chain over (tile &#8214; exact value), so a change too small for a float still changes the root</div>
                 <div class="out" id="c-ebay"></div></div>
         </section>
@@ -344,10 +355,10 @@ link tile = 2&middot;2&#8310;&#8304; + tier&middot;2&sup3;&#8310; + remainders(s
             <h2>What it does not do</h2>
             <ul>
                 <li><strong>It does not give Forms one meaning.</strong> The position is shared. The meaning still depends on the Kind.</li>
-                <li><strong>The bits cannot say which layout wrote them.</strong> An old tile read as a new one gives wrong fields and no error. Streams have to name their layout.</li>
+                <li><strong>The bits cannot say which layout wrote them.</strong> A legacy tile read as a new one gives wrong fields and no error. Streams have to name their layout.</li>
                 <li><strong>An Einstein tile has no check of its own.</strong> Blackwell words carry a parity bit; Einstein tiles rely on the envelope, the signature or the hash chain around them.</li>
                 <li><strong>The South Halo is a filter, not a security check.</strong> Each value is shared by 2<sup>56</sup> words. Hashes and signatures do the real work.</li>
-                <li><strong>Hashes made over old tiles stay old.</strong> Changing the layout changes the bytes, so a root made before the move only checks against tiles in the old layout.</li>
+                <li><strong>Hashes made over legacy tiles stay with them.</strong> Changing the layout changes the bytes, so a root made before the move only checks against tiles in the legacy layout.</li>
                 <li><strong>The papers keep the old table.</strong> Fifteen Lemmas &sect;6.1, Table 4, shows the Form ID at 43&ndash;40 and has not been rewritten.</li>
                 <li><strong>Two older pages have not moved.</strong> SHD-CCP&rsquo;s explainer has a teaching mode with the Form at 47&ndash;44, and Geometric Calculator V2 has no Form ID at all.</li>
             </ul>
@@ -358,13 +369,13 @@ link tile = 2&middot;2&#8310;&#8304; + tier&middot;2&sup3;&#8310; + remainders(s
             <h2>How to check this page</h2>
             <p>The layouts and calculations are in one small file, <a href="kernel_layouts.js"><code>kernel_layouts.js</code></a>. Its test compares them with the words that the other repositories publish and with this site&rsquo;s own cores:</p>
             <div class="calc">node "Pages/Kernel Layout/tests/kernel-layout.cjs"</div>
-            <p>It checks SHD-CCP-core&rsquo;s golden tile in both layouts, the biochain check word, a tile that PolyShard-Agent wrote and the Orchestrator admitted, a Founder tile, an Owl codex packet, the style word rules, and that all 64 bits of every layout are used exactly once.</p>
+            <p>It checks SHD-CCP-core&rsquo;s golden tile in both layouts, the biochain check word, a tile that PolyShard-Agent wrote and the Orchestrator admitted, a Founder tile, an Owl codex packet, the rules for style words and style links, and that all 64 bits of every layout are used exactly once. A nightly check compares the list with SHD-CCP&rsquo;s.</p>
             <p>To see how the layouts looked before the move, read the <a href="../Hyperbolic%20Lexicon/explainers/shdccp.html#layouts">Lexicon&rsquo;s survey of eight layouts</a>.</p>
         </section>
     </main>
 </div>
 <!-- page-chrome:start -->
-<script type="module" src="../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Kernel&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;The kernel layout&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;One 64-bit word across twelve repositories, with every calculation live&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/explainers/shdccp.html&quot;,&quot;label&quot;:&quot;Eight layouts, before the move&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The survey that led to one place for the Form ID&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Geometric%20Semiotics/index.html&quot;,&quot;label&quot;:&quot;Geometric semiotics: the 24 styles&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Each style defined, stored in the word and compared with an amino acid&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;}]},{&quot;label&quot;:&quot;Built on it&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The engine that writes the Einstein tile&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Memory cells as Form 5 tiles&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Tree addresses for nouns and the Owl bridge&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Abrahamic%20Cube/index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Verse tiles and the reader that asks for the Kind&quot;,&quot;section&quot;:&quot;Systems&quot;}]}]"></script>
+<script type="module" src="../../assets/js/page-chrome.js" data-position="top" data-menus="[{&quot;label&quot;:&quot;Kernel&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;index.html&quot;,&quot;label&quot;:&quot;The kernel layout&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The twelve default layouts of one 64-bit word, with every calculation live&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/explainers/shdccp.html&quot;,&quot;label&quot;:&quot;Eight layouts, before the move&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;The survey that led to one place for the Form ID&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;},{&quot;href&quot;:&quot;../Geometric%20Semiotics/index.html&quot;,&quot;label&quot;:&quot;Geometric semiotics: the 24 styles&quot;,&quot;icon&quot;:&quot;book&quot;,&quot;note&quot;:&quot;Each style defined, stored in the word and compared with an amino acid&quot;,&quot;section&quot;:&quot;Kernel Layout&quot;}]},{&quot;label&quot;:&quot;Built on it&quot;,&quot;icon&quot;:&quot;calc&quot;,&quot;items&quot;:[{&quot;href&quot;:&quot;../Geometric%20Calculator/index.html&quot;,&quot;label&quot;:&quot;Geometric Harmonics Calculator&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;The engine that writes the Einstein tile&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Engram%20Minds%20Eye/index.html&quot;,&quot;label&quot;:&quot;Engram Mind's Eye&quot;,&quot;icon&quot;:&quot;eye&quot;,&quot;note&quot;:&quot;Memory cells as Form 5 tiles&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Oracles/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Oracles&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;The norm-5 tree&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Hyperbolic%20Lexicon/index.html&quot;,&quot;label&quot;:&quot;Hyperbolic Lexicon&quot;,&quot;icon&quot;:&quot;hyper&quot;,&quot;note&quot;:&quot;Tree addresses for nouns and the Owl bridge&quot;,&quot;section&quot;:&quot;Systems&quot;},{&quot;href&quot;:&quot;../Abrahamic%20Cube/index.html&quot;,&quot;label&quot;:&quot;Abrahamic Cube&quot;,&quot;icon&quot;:&quot;engine&quot;,&quot;note&quot;:&quot;Verse tiles and the reader that asks for the Kind&quot;,&quot;section&quot;:&quot;Systems&quot;}]}]"></script>
 <!-- page-chrome:end -->
 </body>
 </html>
